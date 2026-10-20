@@ -103,7 +103,7 @@ Twelve fictional employees, qualifications, gaps, operations/history, sample doc
 
 ## Testing and verification
 
-Latest clean-publication verification: **137 automated tests, eight Edge browser suites, and a 2,001-record persistence/recovery smoke test passed**. The current local feature release includes recurring scheduling and draft/publication regressions; GitHub remains at the separately approved publication until another upload is authorized. Coverage includes roles, CRUD, scheduling conflicts, offer/accept/approve, private employee workflows, uploads, CSRF/revocation, stale updates, recovery and responsive layouts. [Detailed results and screenshots](AQUAOPS_PRODUCT_POLISH_REPORT.md).
+Latest local verification: **137 automated tests, eight Edge browser suites, and a 2,001-record persistence/recovery smoke test passed**. The current local feature release includes recurring scheduling and draft/publication regressions; GitHub remains at the separately approved publication until another upload is authorized. Coverage includes roles, CRUD, scheduling conflicts, offer/accept/approve, private employee workflows, uploads, CSRF/revocation, stale updates, recovery and responsive layouts. [Detailed results and screenshots](AQUAOPS_PRODUCT_POLISH_REPORT.md).
 
 ```powershell
 node --test tests/*.test.js

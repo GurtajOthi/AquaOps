@@ -2,6 +2,7 @@
 
 ## 2026-10-19 — Recurring schedules and draft publication (completed locally)
 
+- Verified implementation checkpoint: 2047e4f (local only).
 - Final gate: **137/137 automated tests**, **eight Edge browser suites** and the **2,001-record responsive/restart/full-recovery smoke** passed, zero browser page errors. The final recurring suite was rerun after additional-position validation. Added 23 recurrence/API cases beyond the prior 114-test publication baseline. Source/PowerShell parsing and Git whitespace checks passed; fictional draft/template/calendar screenshots were visually reviewed.
 - Completion: recurrence options in new shift forms and Schedule; direct Copy Week / Schedule Templates / Saved Drafts controls; private persisted drafts, row review/edit/skip/unfilled, explicit revalidated Publish Schedule; occurrence/future/all-future edits, bulk changes and replacement patterns; archived cancellations and immutable publication reviews. Employees see only published shifts. Legacy Shift/Coverage patterns also require publication.
 - Coverage accuracy: distinct named positions require matching explicit published assignments; recommendation approval carries the position/series. Equal unfilled positions group headcount. One employee cannot fill a multi-position row; ambiguous partial overlaps of additional positions require aligned periods or distinct names. Existing unlabeled/general coverage rules preserve their behavior.
