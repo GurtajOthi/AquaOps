@@ -46,3 +46,7 @@ An endpoint inside a repeated hour has no stored UTC offset to distinguish the f
 - Manager home and employee portal layouts were preserved; no real operational records were used in tests. Existing actual and demo databases were backed up and retained without reseeding.
 
 Native dialogs, labels, focus and responsive checks are verified behaviors, not a substitute for independent accessibility, privacy, security or municipal operational review.
+
+## Current date/time display and preferences
+
+Both role calendars default to 12-hour AM/PM: 8:00 AM, 12:00 PM, 2:00 PM; midnight is 12:00 AM. Settings → Time display can persist a 24-hour preference. Narrow events use compact a/p labels, with full dates/times in keyboard-accessible details. All 24 hours, overlap lanes, overnight splitting and DST warning geometry remain unchanged. Dates use Oct 18, 2026 display; native date/time values, scheduling calculations and exported CSV retain their original ISO/machine values. [Verification and screenshots](AQUAOPS_UI_CONSISTENCY_REPORT.md).

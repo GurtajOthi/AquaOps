@@ -1,5 +1,10 @@
 # AquaOps master roadmap
 
+## Final UI consistency — Oct 20, 2026
+
+Complete locally: conventional settings gear, centralized human-readable dates throughout live routes, coordinated Quick Actions/bell/account menus, and 12-hour calendar default with persistent 24-hour option. Acceptance evidence: 148 automated tests, ten Edge suites and 2,001-record recovery smoke; raw records/native values/CSV unchanged. [Report and screenshots](AQUAOPS_UI_CONSISTENCY_REPORT.md). Protocol 13; no data migration or external publication.
+
+
 ## 2026-10-20 UX expedition
 
 Implemented shared role-aware header/settings, actionable credential reminders with seven-day deduplication, supervisor equipment verification and explicit links, response-first employee requests, and shared Day/Week time-grid calendar. Acceptance criteria and the 20 requested QA gates are mapped to tests in AQUAOPS_UX_REFINEMENT_REPORT.md. Original three-column dashboard, recommendations, recurring drafts/publication and private employee scope are preserved. No additional runtime dependencies. Protocol 12; full snapshots include new preferences/reminder/verification history. Independent deployment/privacy/safety review remains outside local readiness.
@@ -68,3 +73,5 @@ Audit evidence: all repository source, tests, brief, README, progress, pilot che
 Local single-facility product, not a multi-tenant hosted platform. Separate facility databases/ports are the isolation boundary; no user-controlled database switching. Before network/sole-system use: independent security/privacy/regulatory review, TLS/secure cookies, managed backups, retention/purge rules, credential verification, emergency procedures, accessibility review, and multi-user operational rehearsal. No external AI, messages, deployment or GitHub push is authorized.
 
 Validated local implementation checkpoint: `d4658b1`. Public GitHub history was not updated by this UX release.
+
+Validated local implementation checkpoint: `f147cfa`. No GitHub push or deployment.

@@ -1,5 +1,10 @@
 # AquaOps local release readiness
 
+## Current local UI release — protocol 13
+
+Shared conventional gear, consistent human-readable dates, 12/24-hour calendars and coordinated accessible menu dismissal are implemented and tested. **148 automated tests, ten Edge suites, 2,001-record scale/recovery smoke pass**. Refer to AQUAOPS_UI_CONSISTENCY_REPORT.md for presentation/data invariants and screenshots. Native inputs, raw audit/API payloads and exports retain machine formats; existing facility workstation timezone/DST review requirements remain. Restart older preview processes. No change to production-readiness prerequisites or authorization to push/deploy.
+
+
 ## 2026-10-20 UX release — local scope
 
 Shared bell, role-aware Settings, actionable reminders, equipment verification, employee response hierarchy and read-only Day/Week calendar are implemented with API/browser tests. See AQUAOPS_UX_REFINEMENT_REPORT.md for evidence and screenshots. A read notification is not resolved work. A completed task is not verified equipment condition. A submitted credential is not a qualification until authorized review; strict verification is an optional facility policy. No external notifications or deployment. Restart older previews for protocol 12. Use full local snapshots for preferences, reminders, verification/audit and private employee history. Existing independent security/privacy/safety/deployment prerequisites remain in effect.
@@ -34,7 +39,7 @@ Recovery requires trusted completed snapshots, a new destination and session rev
 | Guided setup | Three guided sections, incomplete draft/resume, reviewed apply with existing-config confirmation; required/optional operational checklist and account links | API preservation/confirmation tests and browser onboarding save |
 | Persistence/recovery | SQLite WAL/full sync, revision/request conflicts, all-or-nothing changes; administrator UI/CLI verified full snapshots; private identity/evidence/mode checks | Backup API permissions/path tests, restart/recovery/damage/lock tests; browser snapshot create/verify |
 
-Most recent complete automated gate: **137/137 passed**. All eight Edge suites (operations, accounts, employee/manager, supplemental chemistry, recommendations, weekly time grid, product polish, recurring scheduling) and the 2,001-record responsive/restart/full-recovery smoke passed. Later final handoff/screenshot checks are recorded in the progress log; narrow tests are not a production assurance.
+Most recent complete automated gate: **148/148 passed**. All ten Edge suites (operations, accounts, employee/manager, supplemental chemistry, recommendations, weekly time grid, product polish, recurring scheduling, shared UX, final UI consistency) and the 2,001-record responsive/restart/full-recovery smoke passed. Later final handoff/screenshot checks are recorded in the progress log; narrow tests are not a production assurance.
 
 ## Implemented but needing facility/independent review
 
@@ -65,7 +70,9 @@ Jurisdiction-specific compliance, actual credential verification, certified chem
 - Real: `Start-AquaOps.cmd` / http://127.0.0.1:8000; existing credentials retained.
 - Demo: `Start-AquaOpsDemo.cmd` / http://127.0.0.1:8001; `demo.admin`, `demo.manager`, `demo.employee`, password `AquaOps-Demo-2026!` (demo only).
 - Admin/supervisor guide: `AQUAOPS_ADMIN_GUIDE.md`; employee guide: `AQUAOPS_EMPLOYEE_GUIDE.md`; owner review: `AQUAOPS_LOCAL_PILOT_CHECKLIST.md`.
-- Requirements: Node 24.14+ in the 24.x line; no runtime npm dependencies or cloud credentials. Protocol 12 requires restarting an older local server after code updates. Workspace v4 optional metadata and additive SQL tables migrate without deleting existing records. Never downgrade against live data.
+- Requirements: Node 24.14+ in the 24.x line; no runtime npm dependencies or cloud credentials. Protocol 13 requires restarting an older local server after code updates. Workspace v4 optional metadata and additive SQL tables migrate without deleting existing records. Never downgrade against live data.
 - Recovery: use `node tools/storage.cjs backup` and restore into a new directory. Browser JSON exports do not contain full account/portal history. Environment settings and test commands are in README.
 
 Validated local implementation checkpoint: `d4658b1`. Public GitHub history was not updated by this UX release.
+
+Validated local implementation checkpoint: `f147cfa`. No GitHub push or deployment.

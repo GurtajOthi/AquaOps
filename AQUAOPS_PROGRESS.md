@@ -1,5 +1,14 @@
 # AquaOps progress
 
+## Oct 20, 2026 — Final UI consistency (protocol 13)
+
+- Validated local implementation: **f147cfa**.
+- Checkpoint 6b0d654 and verified full snapshots at 18:15 UTC preserve actual revision 0/0 records, ordinary demo 5/125 (including the user-added request), presentation 3/122.
+- Implemented conventional shared gear, centralized civil-date/instant/time formatting, 12-hour AM/PM defaults with saved 24-hour preference, compact calendar clocks, and coordinated + New/bell/avatar outside/Escape/toggle/action/focus handling. Existing data, layouts and scheduling logic retained. Native input/API/export/identifier/raw JSON formats stay unchanged.
+- Verified **148/148 automated tests**, **all ten Edge browser suites** and **2,001-record scale/restart/full-recovery smoke**. New suite audits every manager/employee route plus administrator audit/full snapshots, confirms unchanged workspace data and raw CSV, and tests both calendar preferences, overnight year boundaries and header focus. No browser page errors.
+- See AQUAOPS_UI_CONSISTENCY_REPORT.md for exact behavior, audit coverage, updated fictional screenshots and remaining timezone/deployment review limits. After fresh 18:34 UTC verified snapshots, previews restarted on protocol 13: 8000 PID 29812, 8001 PID 25516, 8002 PID 19008 (verify identities before future stops). All 20 non-transient database tables match their pre-restart snapshot hashes in all three workspaces; integrity checks pass. Retained presentation manager login and human-readable dashboard dates were also verified in-app. All 66 JavaScript syntax checks, PowerShell parsing and Git whitespace checks pass. No push/deployment or demo reset.
+
+
 ## 2026-10-20 — Navigation, notifications, operations and employee UX
 
 - Fresh verified pre-restart backups at 08:43 UTC preserve actual revision 0 / 0 records, ordinary demo revision 5 / 125 records (including the user’s added request), presentation revision 3 / 122 records. After protocol-12 restart, exact workspace/user/file hashes match the snapshots and all three integrity checks pass. New preview PIDs: 8000 = 2164, 8001 = 11412, 8002 = 13144; verify process identities before any future stop. No demo reset or account/password change. The retained presentation manager login/header/dashboard were also checked through the in-app browser and left open.
