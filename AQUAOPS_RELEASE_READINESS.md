@@ -2,9 +2,15 @@
 
 Release candidate: 2026-10-19. Local workstation use only; no public deployment. See the final verification entries in `AQUAOPS_PROGRESS.md` for exact tested code checkpoints and runtime PIDs.
 
+## Recurring schedule release
+
+Implemented and tested locally: recurrence, Copy Week, template creation/application, private saved drafts, explicit revalidated publication, per-occurrence/future/whole-series editing/cancellation and pattern replacement. Published history retains its validation snapshot; cancelled/replaced occurrences remain archived. Separate named positions do not silently count one assignment twice. Existing schedules remain published; new generated shifts stay out of employee schedules until publication. Full snapshots/recovery include scheduling SQL history; operational JSON is insufficient. See AQUAOPS_RECURRING_SCHEDULING.md.
+
+Limits: 100 recurrence occurrences within 180 calendar days per batch; 500 draft rows, 50 template slots; ambiguous/skipped DST endpoints require correction/Skip. No indefinite automatic scheduling or external sends. Labels do not independently verify position qualifications or operating policies. No production/network approval or GitHub push accompanies this local feature.
+
 ## Product polish verification
 
-Calendar statuses/urgency/dense-event previews, actionable consolidated alerts, safe resumable setup drafts, employee retry/confirmation/mobile improvements, stricter full-recovery validation and independent presentation generations are verified. [Full polish report](AQUAOPS_PRODUCT_POLISH_REPORT.md) and [fictional walkthrough](AQUAOPS_DEMONSTRATION_SCRIPT.md) include acceptance evidence, screenshots and exact limitations. Protocol 10; original dashboards retained.
+Calendar statuses/urgency/dense-event previews, actionable consolidated alerts, safe resumable setup drafts, employee retry/confirmation/mobile improvements, stricter full-recovery validation and independent presentation generations are verified. [Full polish report](AQUAOPS_PRODUCT_POLISH_REPORT.md) and [fictional walkthrough](AQUAOPS_DEMONSTRATION_SCRIPT.md) include acceptance evidence, screenshots and exact limitations. Protocol 11; original dashboards retained.
 
 Recovery requires trusted completed snapshots, a new destination and session revocation; partial/live-WAL sources, malformed private history/accounts and unexpected SQL logic reject. In-flight revoked manager writes are denied. These checks do not replace independent security review or an off-device rehearsal. Public GitHub publication remains blocked by historical conversation-link privacy review.
 
@@ -23,7 +29,7 @@ Recovery requires trusted completed snapshots, a new destination and session rev
 | Guided setup | Three guided sections, incomplete draft/resume, reviewed apply with existing-config confirmation; required/optional operational checklist and account links | API preservation/confirmation tests and browser onboarding save |
 | Persistence/recovery | SQLite WAL/full sync, revision/request conflicts, all-or-nothing changes; administrator UI/CLI verified full snapshots; private identity/evidence/mode checks | Backup API permissions/path tests, restart/recovery/damage/lock tests; browser snapshot create/verify |
 
-Most recent complete automated gate: **110/110 passed**. All seven Edge suites (operations, accounts, employee/manager, supplemental chemistry, recommendations, weekly time grid, product polish) and the 2,001-record responsive/restart/full-recovery smoke passed. Later final handoff/screenshot checks are recorded in the progress log; narrow tests are not a production assurance.
+Most recent complete automated gate: **137/137 passed**. All eight Edge suites (operations, accounts, employee/manager, supplemental chemistry, recommendations, weekly time grid, product polish, recurring scheduling) and the 2,001-record responsive/restart/full-recovery smoke passed. Later final handoff/screenshot checks are recorded in the progress log; narrow tests are not a production assurance.
 
 ## Implemented but needing facility/independent review
 

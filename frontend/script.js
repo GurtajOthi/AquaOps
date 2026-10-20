@@ -28,7 +28,7 @@ async function mutate(url,method,data,expectedRevision=revision){
 }
 async function refresh(){if(user?.role==='employee'){employeeWorkspace=await api('/api/employee');state=M.blank();revision=employeeWorkspace.revision;AquaPortal.taskAssignments=[];}else{employeeWorkspace=null;const result=await api('/api/workspace');state=M.upgrade(result.state);revision=result.revision;AquaPortal.taskAssignments=result.taskAssignments||[];}tableViews.clear();}
 function authScreen(setup){
-  employeeWorkspace=null;AquaPortal.alertRows=[];AquaPortal.scheduleRows=[];AquaPortal.taskAssignments=[];AquaPortal.teamPermissions=[];AquaPortal.availabilityDraft=null;AquaPortal.showIneligible=false;AquaRecommendations.target='';AquaRecommendations.reviewAfterSave=false;AquaSchedule.reset();AquaAttention.reset();AquaSetup.step=1;portalLoad++;
+  employeeWorkspace=null;AquaPortal.alertRows=[];AquaPortal.scheduleRows=[];AquaPortal.taskAssignments=[];AquaPortal.teamPermissions=[];AquaPortal.availabilityDraft=null;AquaPortal.showIneligible=false;AquaRecommendations.target='';AquaRecommendations.reviewAfterSave=false;AquaSchedule.reset();AquaRecurring.reset();AquaAttention.reset();AquaSetup.step=1;portalLoad++;
   sessionEpoch++;clearTimeout(expiryTimer);expiryTimer=null;user=null;csrf='';state=M.blank();revision=0;editing=null;patternDraft=null;document.title='AquaOps • Sign in';$('#session-bar').innerHTML='';document.querySelectorAll('nav').forEach(nav=>nav.hidden=true);$('#workspace-tools').hidden=true;
   logFilters={search:'',from:'',to:''};scheduleFilters={from:'',through:'',staffId:'',search:''};listFilters={documents:{search:'',category:''},inventory:{search:'',stock:''},incidents:{search:'',status:'',severity:''}};
   tableViews.clear();
@@ -49,7 +49,7 @@ async function checkSession(){
   return sessionCheck;
 }
 async function signedIn(session){sessionEpoch++;user=session.user;csrf=session.csrf;armSessionExpiry(session.expiresAt);await refresh();AquaPortal.navigation();document.querySelectorAll('nav').forEach(nav=>nav.hidden=false);$('#workspace-tools').hidden=user.role!=='admin';if(user.role==='employee'&&!location.hash.startsWith('#my-')&&location.hash!=='#alerts')history.replaceState(null,'','#my-dashboard');if(user.role!=='employee'&&location.hash.startsWith('#my-'))history.replaceState(null,'','#dashboard');render();}
-async function boot(){try{const session=await api('/api/session');if(session.app!=='AquaOps'||session.protocol!==10)throw Error('The running server is outdated. Stop the previous AquaOps server and relaunch.');$('#demo-indicator').hidden=!session.demo;if(session.user)await signedIn(session);else authScreen(session.setupRequired);}catch(e){notice(`Cannot connect to AquaOps: ${e.message} Start node server.js and reload.`);}}
+async function boot(){try{const session=await api('/api/session');if(session.app!=='AquaOps'||session.protocol!==11)throw Error('The running server is outdated. Stop the previous AquaOps server and relaunch.');$('#demo-indicator').hidden=!session.demo;if(session.user)await signedIn(session);else authScreen(session.setupRequired);}catch(e){notice(`Cannot connect to AquaOps: ${e.message} Start node server.js and reload.`);}}
 const table=(heads,rows)=>`<div class="table-wrapper"><table><thead><tr>${heads.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${heads.length}" class="empty">No records yet.</td></tr>`}</tbody></table></div>`;
 function pagedTable(kind,heads,records,rowHTML){
   const key=location.hash+'|'+kind,signature=JSON.stringify(records.map(r=>[r.source||'',r.id])),previous=tableViews.get(key),pages=Math.max(1,Math.ceil(records.length/50));
@@ -70,7 +70,7 @@ function form(kind,createLabel='Add record'){
   if(!canWrite(kind))return '';
   const record=editing?.kind===kind?state[kind].find(r=>r.id===editing.id):null;
   return `<form data-kind="${kind}" data-id="${esc(record?.id||'')}" class="editor">${kind==='chemistry'?'<p class="muted chemistry-help">Enter measurement time when back-recording a reading; blank uses saved time. Facility workstation local time applies. Saved time and user remain in history; readings are not automatically verified.</p>':''}${Object.entries(M.schemas[kind]).filter(([key])=>!(kind==='facility'&&key==='chemistryInterval'&&!isSupervisor())).map(([key,[label,type,required,min,max]])=>{
-    const v=record?.[key]??'', attrs=`name="${key}" ${required?'required':''}`;
+    const v=record?.[key]??'', attrs=`name="${key}" ${required&&!(kind==='shifts'&&!record&&key==='staffId')?'required':''}`;
     let input;
     if(key==='staffId')input=`<select ${attrs}><option value="">Select employee</option>${state.staff.map(p=>`<option value="${esc(p.id)}" ${p.id===v?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`;
     else if(key==='readingId')input=`<select ${attrs}><option value="">Select reading</option>${[...state.chemistry].reverse().map(r=>`<option value="${esc(r.id)}" ${r.id===v?'selected':''}>${esc(when(r))} · Cl ${r.chlorine} · pH ${r.ph}</option>`).join('')}</select>`;
@@ -80,7 +80,7 @@ function form(kind,createLabel='Add record'){
     else if(type==='textarea') input=`<textarea ${attrs} maxlength="10000">${esc(v)}</textarea>`;
     else input=`<input ${attrs} type="${type}" value="${esc(v)}" ${type==='number'?`step="any" ${min!==undefined?`min="${min}"`:''} ${max!==undefined?`max="${max}"`:''}`:'maxlength="10000"'}>`;
     return `<label${kind==='chemistry'&&key==='notes'?' class="chemistry-notes"':''}>${label}${input}</label>`;
-  }).join('')}${kind==='chemistry'?additionalChemistryFields(record):''}${kind==='tasks'?`<label>Associated equipment (optional)<select name="equipmentId"><option value="">No equipment association</option>${state.equipment.map(eq=>`<option value="${esc(eq.id)}" ${record?.equipmentId===eq.id?'selected':''}>${esc(eq.name)}</option>`).join('')}</select></label>${isSupervisor()?`<label>Private employee portal assignment<select name="portalStaffId"><option value="">No private portal assignment</option>${state.staff.map(p=>`<option value="${esc(p.id)}" ${(AquaPortal.taskAssignments||[]).some(a=>a.taskId===record?.id&&a.staffId===p.id)?'selected':''}>${esc(p.name)}${p.status==='Inactive'?' (inactive)':''}</option>`).join('')}</select><small>Explicit identity assignment overrides the display owner above.</small></label>`:''}`:''}${kind==='documents'?`<label>Access<select name="access"><option>All staff</option><option ${record?.access==='Supervisors'?'selected':''}>Supervisors</option></select></label>`:''}<div class="toolbar"><button type="submit">${record?'Save changes':esc(createLabel)}</button>${record?button('cancel',kind,'','Cancel'):''}</div></form>`;
+  }).join('')}${kind==='shifts'&&!record&&isSupervisor()?AquaRecurring.recurrenceFields()+'<p class="muted">New shifts are saved as drafts. Leave Employee blank for an unfilled position; publish after review.</p>':''}${kind==='chemistry'?additionalChemistryFields(record):''}${kind==='tasks'?`<label>Associated equipment (optional)<select name="equipmentId"><option value="">No equipment association</option>${state.equipment.map(eq=>`<option value="${esc(eq.id)}" ${record?.equipmentId===eq.id?'selected':''}>${esc(eq.name)}</option>`).join('')}</select></label>${isSupervisor()?`<label>Private employee portal assignment<select name="portalStaffId"><option value="">No private portal assignment</option>${state.staff.map(p=>`<option value="${esc(p.id)}" ${(AquaPortal.taskAssignments||[]).some(a=>a.taskId===record?.id&&a.staffId===p.id)?'selected':''}>${esc(p.name)}${p.status==='Inactive'?' (inactive)':''}</option>`).join('')}</select><small>Explicit identity assignment overrides the display owner above.</small></label>`:''}`:''}${kind==='documents'?`<label>Access<select name="access"><option>All staff</option><option ${record?.access==='Supervisors'?'selected':''}>Supervisors</option></select></label>`:''}<div class="toolbar"><button type="submit">${record?'Save changes':kind==='shifts'?'Save schedule draft':esc(createLabel)}</button>${record?button('cancel',kind,'','Cancel'):''}</div></form>`;
 }
 function recordTable(kind,rows=state[kind]){
   const schema=M.schemas[kind];
@@ -116,7 +116,7 @@ function render(){
   patternDraft=null;
   const page=location.hash.slice(1)||'dashboard';
   if(user.role==='employee'&&!page.startsWith('my-')&&page!=='alerts'){location.hash='my-dashboard';return;}
-  if(user.role!=='employee'&&!['dashboard','tasks','reports','documents','inventory','inspections','staff','operations','settings','incidents','people','alerts','onboarding','schedule','recommendations'].includes(page)){location.hash='dashboard';return;}
+  if(user.role!=='employee'&&!['dashboard','tasks','reports','documents','inventory','inspections','staff','operations','settings','incidents','people','alerts','onboarding','schedule','recommendations','recurring'].includes(page)){location.hash='dashboard';return;}
   document.title=`AquaOps • ${page[0].toUpperCase()+page.slice(1)}`;
   document.querySelectorAll('nav a').forEach(a=>{const active=a.hash==='#'+page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   renderAccount();
@@ -126,6 +126,7 @@ function render(){
   if(page==='recommendations'){if(isSupervisor())AquaRecommendations.load();else $('#content').innerHTML=card('Restricted','Supervisor access required.');return;}
   if(page==='people'){if(isSupervisor())AquaPortal.people();else $('#content').innerHTML=card('Restricted','Supervisor access required.');return;}
   if(page==='onboarding'){if(isSupervisor())AquaPortal.loadOnboarding();else $('#content').innerHTML=card('Restricted','Supervisor access required.');return;}
+  if(page==='recurring'){if(isSupervisor())AquaRecurring.load();else $('#content').innerHTML=card('Restricted','Supervisor access required.');return;}
   if(page==='schedule'){if(isSupervisor())AquaPortal.managerSchedule();else $('#content').innerHTML=card('Restricted','Supervisor access required.');return;}
   let html='';
   if(page==='dashboard'){
@@ -179,7 +180,7 @@ function syncPatternFields(){const f=$('form[data-kind="pattern-preview"]');if(!
 function invalidatePattern(){patternDraft=null;if($('#pattern-preview'))$('#pattern-preview').innerHTML='';}
 function patternPreview(plan){
   const newRows=plan.rows.filter(r=>!r.duplicate).length,blocked=plan.rows.filter(r=>r.blocked).length;
-  return `<p><strong>${newRows}</strong> new rows · ${plan.rows.filter(r=>r.duplicate).length} already recorded · ${blocked} blocked</p>${table(['Start','End','Result','Review notes'],plan.rows.map(r=>`<tr><td>${esc(r.record.start)}</td><td>${esc(r.record.end)}</td><td>${r.duplicate?'Already recorded':r.blocked?'Blocked':'Ready'}</td><td>${esc(r.issues.join('; ')||'—')}</td></tr>`))}<button type="button" data-action="apply-pattern" ${blocked||!newRows?'disabled':''}>Apply previewed pattern</button>`;
+  return `<p><strong>${newRows}</strong> new rows · ${plan.rows.filter(r=>r.duplicate).length} already recorded · ${blocked} blocked</p>${table(['Start','End','Result','Review notes'],plan.rows.map(r=>`<tr><td>${esc(r.record.start)}</td><td>${esc(r.record.end)}</td><td>${r.duplicate?'Already recorded':r.blocked?'Blocked':'Ready'}</td><td>${esc(r.issues.join('; ')||'—')}</td></tr>`))}<button type="button" data-action="apply-pattern" ${(!newRows||blocked&&!['shifts','coverage'].includes(plan.kind))?'disabled':''}>${['shifts','coverage'].includes(plan.kind)?'Save pattern as draft':'Apply previewed pattern'}</button>`;
 }
 let analyticsRequest=0;
 async function renderAnalytics(){
@@ -304,6 +305,8 @@ async function submitForm(e){
   const kind=f.dataset.kind,data=Object.fromEntries(new FormData(f));
   Object.keys(data).forEach(k=>{if(typeof data[k]==='string'&&!['password','current'].includes(k))data[k]=data[k].trim();});
   if(['login','setup'].includes(kind)){const session=await api('/api/'+kind,'POST',data);await signedIn(session);notice('Signed in.');return;}
+  if(kind.startsWith('recurring-')){await AquaRecurring.submit(kind.slice(10),data,f);return;}
+  if(kind==='shifts'&&!f.dataset.id&&isSupervisor()){await AquaRecurring.fromShift(data,f);return;}
   if(kind.startsWith('portal-')){await AquaPortal.submit(kind.slice(7),data,f);return;}
   if(kind==='account'){await api('/api/users','POST',data);f.reset();await loadSettings();notice('Account created.');return;}
   if(kind==='account-update'){await api('/api/users/'+f.dataset.id,'PATCH',{role:data.role,active:data.active==='true',staffId:data.staffId,password:data.password,version:f.dataset.version});render();notice('Account updated; its sessions have been revoked.');return;}
@@ -360,6 +363,7 @@ async function clickAction(e){
   if(action==='schedule-csv'){const rows=M.filterShifts(state,scheduleFilters);exportCsv('aquaops-schedule-'+today()+'.csv',['Employee','Role','Start (facility local)','End (facility local)','Coverage area','Required certifications','Current assignment review'],rows.map(s=>{const p=state.staff.find(p=>p.id===s.staffId);return [p?.name,p?.role,s.start,s.end,s.location,s.requirements,M.schedulingIssues(state,s.staffId,s).join('; ')||'No recorded conflict'];}));}
   if(action==='apply-pattern'){
     if(!patternDraft)throw Error('Preview the current pattern before applying it.');const draft=patternDraft;
+    if(['Shift','Coverage'].includes(draft.pattern.type)){const result=await api('/api/schedule/apply','POST',{pattern:draft.pattern,revision:draft.revision,clientKey:draft.clientKey||(draft.clientKey=crypto.randomUUID())});patternDraft=null;editing=null;await AquaRecurring.openDraft(result.draft.id);notice('Saved schedule draft from weekly pattern. Publish Schedule after review.');return;}
     if(confirm('Apply these previewed dated records? Existing rows will be preserved. Review any availability conflicts before approving.')){await mutate('/api/schedule/apply','POST',{pattern:draft.pattern},draft.revision);notice('Saved the weekly pattern. Existing dated records were preserved.');}
   }
   if(action==='progress')showTaskProgress(id);
@@ -372,6 +376,7 @@ async function clickAction(e){
   if(action==='logout'){await api('/api/logout','POST',{});state=M.blank();authScreen(false);notice('Signed out.');}
   if(action==='password')$('#password-form').innerHTML='<form data-kind="password" class="editor"><label>Current password<input name="current" type="password" required autocomplete="current-password"></label><label>New password<input name="password" type="password" required minlength="12" maxlength="256" autocomplete="new-password"></label><button type="submit">Save password</button></form>';
   if(action==='account'){const users=await api('/api/users'),target=users.find(u=>u.id===id);$('form[data-kind="account-update"]')?.remove();$('#accounts').insertAdjacentHTML('beforeend',`<form data-kind="account-update" data-id="${esc(id)}" data-version="${esc(target.version)}" class="editor"><strong>${esc(target.username)}</strong><label>Role<select name="role">${['admin','manager','operator','viewer'].map(r=>`<option ${r===target.role?'selected':''}>${r}</option>`).join('')}</select></label><label>Access<select name="active"><option value="true">Enabled</option><option value="false" ${!target.active?'selected':''}>Disabled</option></select></label><label>Reset password (optional)<input name="password" type="password" minlength="12" maxlength="256" autocomplete="new-password"></label><button type="submit">Update account</button></form>`);}
+  if(['edit','delete'].includes(action)&&['shifts','coverage'].includes(kind)&&state[kind].find(r=>r.id===id)?.seriesId){AquaRecurring.seriesTarget={recordId:id};AquaRecurring.go('series');return;}
   if(action==='edit'){if(kind==='shifts'&&location.hash==='#schedule')history.replaceState(null,'','#staff');editing={kind,id};render();const target=$(`form[data-kind="${kind}"]`);target?.scrollIntoView({block:'start'});target?.querySelector('input,select')?.focus();}
   if(action==='account'){const target=(await api('/api/users')).find(u=>u.id===id),f=$('form[data-kind="account-update"]');f.querySelector('[name="role"]').insertAdjacentHTML('beforeend',`<option ${target.role==='employee'?'selected':''}>employee</option>`);f.querySelector('button').insertAdjacentHTML('beforebegin',staffBindingSelect(target.staffId));}
   if(action==='cancel'){editing=null;render();}

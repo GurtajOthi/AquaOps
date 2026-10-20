@@ -35,3 +35,12 @@ backups/
 *.7z
 *.sql
 *.dump
+
+# Generated visual QA artifacts are retained privately during public history recovery.
+docs/review/**/*.png
+docs/review/**/*.jpg
+docs/review/**/*.jpeg
+docs/review/**/*.webp
+docs/review/**/*.gif
+docs/review/**/*.json
+docs/review/**/*.pdf

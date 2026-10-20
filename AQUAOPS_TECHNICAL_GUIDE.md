@@ -130,6 +130,10 @@ The separate `employee` role requires a unique explicit account-to-staff binding
 
 Permissions are enforced in the API, not only by hiding controls. Sessions expire after eight hours. The interface clears cached records/unsaved forms at expiry or after an unauthorized response; local session checks on focus and every minute while visible detect revocation or another tab signing out. Temporary connection failures preserve forms. Passwords use unique salts and scrypt hashes. Session cookies are HttpOnly and SameSite=Strict; writes require a session CSRF token and same-origin checks. The HTTP cookie intentionally has no Secure flag because this app runs on loopback HTTP only. TLS and secure cookies are required before any future network exposure; do not change the bind address as a deployment shortcut.
 
+## Recurring scheduling storage
+
+Protocol 11 adds separate schedule_drafts, schedule_templates, schedule_series and schedule_archive tables, plus optional Published/series/position metadata on confirmed shifts/requirements. Drafts are supervisor-only and never enter the employee workspace. Publication uses current revision and draft version checks inside a transaction, snapshots original edits and archives cancellations; repeat requests cannot publish twice. Full SQLite backup/recovery includes and validates these tables. Operational JSON cannot reconstruct them and rejects unknown linked series; use full recovery. The older weekly Shift/Coverage builder now saves drafts, while availability remains explicitly applied. See AQUAOPS_RECURRING_SCHEDULING.md.
+
 ## Persistence, migration and recovery
 
 - `data/aquaops.sqlite` stores workspace records, uploaded file bytes, account password hashes, sessions and full before/after audit entries. SQLite uses WAL mode and full synchronous transactions. Revision checks reject stale saves; refresh explicitly discards unsaved fields. A network error can leave the save outcome uncertain: refresh and check for the record before retrying.
@@ -170,7 +174,7 @@ node server.js
 
 After stopping that foreground test with Ctrl+C, restore or clear the temporary environment variables before normal startup. These backup/verify/restore workflows, including preserved login credentials and revoked sessions, are covered by isolated automated tests. Restore rejects partial snapshots, a source with uncheckpointed WAL records, malformed private requests/accounts, and unexpected SQL triggers/views/virtual tables. Use trusted completed snapshots; verification cannot make an untrusted file trustworthy. A backup is not a substitute for an off-device retention and recovery plan.
 
-Workspaces use **schema v4** with additive optional metadata and employee/portal SQL tables. v1/v2/v3 records upgrade without deleting data or inventing measurements. Do not downgrade against live data: older v4 code cannot enforce new employee policies or capture additional chemistry. Use verified backup copies for historical-version testing. Client/server protocol **10** and launcher checks reject stale running servers rather than silently mixing versions.
+Workspaces use **schema v4** with additive optional metadata and employee/portal SQL tables. v1/v2/v3 records upgrade without deleting data or inventing measurements. Do not downgrade against live data: older v4 code cannot enforce new employee policies or capture additional chemistry. Use verified backup copies for historical-version testing. Client/server protocol **11** and launcher checks reject stale running servers rather than silently mixing versions.
 
 ## Readiness checklist
 

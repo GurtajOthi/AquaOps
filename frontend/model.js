@@ -52,6 +52,7 @@
         }
         if(['shifts','availability','coverage'].includes(kind)&&row.start>=row.end) throw Error('Shift end must be after start.');
         if(kind==='coverage'&&!Number.isInteger(row.minimum))throw Error('Minimum staffing must be a whole number.');
+        if(['shifts','coverage'].includes(kind)){if(row.seriesId!==undefined&&!validId(row.seriesId))throw Error('Invalid schedule series identity.');if(row.recurring!==undefined&&typeof row.recurring!=='boolean')throw Error('Invalid recurrence marker.');if(row.position!==undefined&&(typeof row.position!=='string'||!row.position.trim()||row.position.length>150))throw Error('Invalid scheduling position.');if(row.scheduleStatus!==undefined&&row.scheduleStatus!=='Published')throw Error('Only published assignments belong in operational schedules.');}
         if(kind==='tasks'&&row.equipmentId!==undefined&&(typeof row.equipmentId!=='string'||(row.equipmentId&&!s.equipment.some(e=>e.id===row.equipmentId))))throw Error('Select existing equipment for this maintenance task.');
         if(kind==='chemistry'&&row.additional!==undefined){if(!Array.isArray(row.additional)||row.additional.length>30||new Set(row.additional.map(r=>r?.parameterId)).size!==row.additional.length)throw Error('Invalid additional measurement list.');for(const r of row.additional)if(!r||!validId(r.parameterId)||typeof r.name!=='string'||!r.name.trim()||r.name.length>150||typeof r.unit!=='string'||!r.unit.trim()||r.unit.length>40||![r.value,r.minimum,r.maximum].every(Number.isFinite)||r.minimum>r.maximum||typeof r.notes!=='string'||r.notes.length>2000)throw Error('Invalid saved additional measurement snapshot.');}
         if(kind==='facility'&&row.chemistryInterval!==undefined&&row.chemistryInterval!==''&&!Number.isInteger(row.chemistryInterval))throw Error('Chemistry reminder interval must be a whole number of minutes.');
@@ -136,7 +137,7 @@
     return issues;
   }
   function coverageGaps(s,rule){
-    const shifts=s.shifts.filter(t=>t.location.trim().toLowerCase()===rule.location.trim().toLowerCase()&&overlaps(t,rule)&&!missingQualifications(s,t.staffId,{...rule,end:t.end>rule.end?rule.end:t.end}).length&&!schedulingIssues(s,t.staffId,t).some(i=>/rest period|weekly hour|eligible for this/.test(i)));
+    const shifts=s.shifts.filter(t=>t.location.trim().toLowerCase()===rule.location.trim().toLowerCase()&&(!rule.position||String(t.position||'').trim().toLowerCase()===rule.position.trim().toLowerCase())&&overlaps(t,rule)&&!missingQualifications(s,t.staffId,{...rule,end:t.end>rule.end?rule.end:t.end}).length&&!schedulingIssues(s,t.staffId,t).some(i=>/rest period|weekly hour|eligible for this/.test(i)));
     const windows=s.availability.filter(a=>shifts.some(t=>t.staffId===a.staffId)&&overlaps(a,rule));
     const points=[...new Set([rule.start,rule.end,...[...shifts,...windows].flatMap(t=>[t.start<rule.start?rule.start:t.start,t.end>rule.end?rule.end:t.end])])].sort();
     return points.slice(0,-1).flatMap((start,i)=>{const end=points[i+1],count=new Set(shifts.filter(t=>t.start<=start&&t.end>=end&&!schedulingIssues(s,t.staffId,{...t,start,end,requirements:rule.requirements}).length).map(t=>t.staffId)).size;return count<rule.minimum?[{start,end,assigned:count,missing:rule.minimum-count}]:[];});

@@ -15,6 +15,10 @@ Facility Setup offers three guided sections. **Save setup draft** retains partia
 
 For a presentation that preserves the standard demo, use Start-AquaOpsPresentation.cmd and follow AQUAOPS_DEMONSTRATION_SCRIPT.md. Use completed full SQLite snapshots for recovery; partial/live-WAL sources and unexpected SQL logic are rejected.
 
+## Recurring schedule drafts
+
+Open Schedule for Recurring shifts, Copy Week, Schedule Templates and Saved Drafts. Create Shift now includes recurrence options and saves a draft. Expand draft rows to edit assignments/times/requirements or choose Skip/Unfilled; save changes before Publish Schedule. Publication checks current eligibility transactionally. Employees see only published shifts. Edit/Delete on recurring records opens occurrence/future/all-future scope review; historical records remain and cancellations are archived. See AQUAOPS_RECURRING_SCHEDULING.md for pattern replacement, named positions, limits and a fictional walkthrough. Use full SQLite snapshots to recover drafts/templates/series/history.
+
 ## Set up a facility
 
 1. Open **Facility Setup** as admin/manager. Review name, areas, local operating hours, roles, credential requirements, categories, procedure notes and optional chemistry interval. Existing configuration requires confirmation. Saving does not replace staff, shifts, thresholds or checklists.

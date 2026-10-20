@@ -2,6 +2,8 @@
 
 Your administrator creates an `employee` login linked to your staff record. Use that individual account; an operator/manager account has different access. Your private portal does not show colleague contacts, credentials or confidential incidents.
 
+Managers may prepare recurring schedules as drafts. Drafts do not appear in your confirmed assignments or available coverage. Only explicitly published assignments appear; new recurring assignments show their position and Published/Recurring context. Acceptance of a coverage offer still requires final supervisor approval.
+
 ## My Dashboard and schedule
 
 - **My Dashboard** shows upcoming assignments, open duties, active requests and facility announcements.

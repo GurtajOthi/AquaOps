@@ -25,8 +25,8 @@ $locationHash = [Security.Cryptography.SHA256]::Create()
 try { $expectedLocation = ([BitConverter]::ToString($locationHash.ComputeHash([Text.Encoding]::UTF8.GetBytes($resolvedData)))).Replace('-', '').ToLowerInvariant() } finally { $locationHash.Dispose() }
 $existing = $null
 try { $existing = Invoke-RestMethod -Uri "$address/api/session" -TimeoutSec 2 } catch { }
-if ($existing -and $existing.app -eq 'AquaOps' -and $existing.protocol -ne 10) { throw "An older AquaOps server is running at $address. Stop that server process and launch again. Existing records will be retained." }
-if ($existing -and $existing.app -eq 'AquaOps' -and $existing.protocol -eq 10) {
+if ($existing -and $existing.app -eq 'AquaOps' -and $existing.protocol -ne 11) { throw "An older AquaOps server is running at $address. Stop that server process and launch again. Existing records will be retained." }
+if ($existing -and $existing.app -eq 'AquaOps' -and $existing.protocol -eq 11) {
     if ($existing.dataLocation -ne $expectedLocation) { throw "AquaOps is running at $address with a different data directory. Stop that server before switching data, or choose another PORT to test the recovered copy." }
     Write-Host "AquaOps is already running: $address"
     if (-not $NoBrowser) { Start-Process $address }
@@ -44,7 +44,7 @@ $ready = $false
 for ($i = 0; $i -lt 30; $i++) {
     $aquaProcess.Refresh()
     if ($aquaProcess.HasExited) { throw "AquaOps could not start. Read $(Join-Path $aquaData 'server-error.log'). Another program may be using port $port." }
-    try { $session = Invoke-RestMethod -Uri "$address/api/session" -TimeoutSec 1; if ($session.app -eq 'AquaOps' -and $session.protocol -eq 10 -and $session.dataLocation -eq $expectedLocation) { $ready = $true; break }; Start-Sleep -Milliseconds 300 } catch { Start-Sleep -Milliseconds 300 }
+    try { $session = Invoke-RestMethod -Uri "$address/api/session" -TimeoutSec 1; if ($session.app -eq 'AquaOps' -and $session.protocol -eq 11 -and $session.dataLocation -eq $expectedLocation) { $ready = $true; break }; Start-Sleep -Milliseconds 300 } catch { Start-Sleep -Milliseconds 300 }
 }
 if (-not $ready) { throw 'AquaOps did not become ready. Check the server log.' }
 if ($session.setupRequired -and -not $NoPrompt) {

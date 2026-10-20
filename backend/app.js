@@ -99,6 +99,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
     return {name,type,bytes};
   }
   const portal=require('./portal').createPortal({db,load,save,transaction,audit,parseFile});
+  const scheduling=require('./recurring').createScheduling({db,load,save,transaction,audit});
   async function handle(req,res){
     const url=new URL(req.url,'http://localhost'),route=url.pathname;
     if(!route.startsWith('/api/'))return false;
@@ -106,7 +107,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       const mutating=!['GET','HEAD'].includes(req.method);
       if(mutating){const origin=req.headers.origin;const expected=`http://${req.headers.host}`;if((origin&&origin!==expected)||req.headers['sec-fetch-site']==='cross-site')fail(403,'Cross-site request denied.');if(req.headers['x-aquaops-client']!=='1')fail(403,'Missing application request header.');}
       let user=session(req);
-      if(route==='/api/session'&&req.method==='GET'){json(res,200,{app:'AquaOps',protocol:10,dataLocation,demo:demoMode,...(user?{user:publicUser(user),csrf:user.csrf,expiresAt:user.expires}:{user:null,setupRequired:!db.prepare('SELECT id FROM users LIMIT 1').get()})});return true;}
+      if(route==='/api/session'&&req.method==='GET'){json(res,200,{app:'AquaOps',protocol:11,dataLocation,demo:demoMode,...(user?{user:publicUser(user),csrf:user.csrf,expiresAt:user.expires}:{user:null,setupRequired:!db.prepare('SELECT id FROM users LIMIT 1').get()})});return true;}
       if(['/api/setup','/api/login'].includes(route)&&req.method==='POST'){
         const key=req.socket.remoteAddress,attempt=loginAttempts.get(key);if(attempt&&attempt.until>Date.now()&&attempt.count>=20)fail(429,'Too many authentication attempts. Wait 15 minutes.');
         loginAttempts.set(key,{count:(attempt?.until>Date.now()?attempt.count:0)+1,until:attempt?.until>Date.now()?attempt.until:Date.now()+900000});
@@ -132,6 +133,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       if(mutating&&req.headers['x-csrf-token']!==user.csrf)fail(403,'Session token is missing or expired. Reload and sign in again.');
       if(route==='/api/logout'&&req.method==='POST'){const token=(req.headers.cookie||'').match(/aquaops_session=([a-f0-9]{64})/);if(token)db.prepare('DELETE FROM sessions WHERE token=?').run(sha(token[1]));cookie(res,'');json(res,200,{ok:true});return true;}
       if(route==='/api/password'&&req.method==='POST'){const data=await body(req);if(!await checkPassword(data.current,user.password))fail(403,'Current password is incorrect.');const password=await hashPassword(data.password);transaction(()=>{db.prepare('UPDATE users SET password=? WHERE id=?').run(password,user.id);db.prepare('DELETE FROM sessions WHERE userId=?').run(user.id);audit(user.username,'Change own password',null,null);});json(res,200,startSession(res,user));return true;}
+      if(route==='/api/scheduling'||route.startsWith('/api/scheduling/')){const result=await scheduling.handle(route,req,user,mutating?await body(req):null);json(res,200,result);return true;}
       if(['/api/alerts','/api/employee','/api/management'].some(prefix=>route===prefix||route.startsWith(prefix+'/'))){const result=await portal.handle(route,req,user,mutating?await body(req):null);if(result===null)fail(404,'Portal route not found.');json(res,200,result);return true;}
       if(user.role==='employee'&&!/^\/api\/files\/[a-zA-Z0-9-]+$/.test(route))fail(403,'This action requires an operational or supervisor account. Use your employee portal.');
       if(route==='/api/workspace'&&req.method==='GET'){json(res,200,load());return true;}
@@ -180,6 +182,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
         if(user.role!=='admin')fail(403,'Administrator access required.');const data=await body(req),incoming=M.upgrade(data.state||data.workspace||data);const parsedFiles=(data.files||[]).map(f=>({id:f.id,...parseFile(f)}));
         if(!!incoming.demo!==demoMode)fail(409,'Demo and real facility records cannot be merged. Use their separate launchers and full recovery copies.');
         const result=transaction(()=>{const current=load();if(data.revision!==undefined&&data.revision!==current.revision)fail(409,'Workspace changed. Refresh before importing.');const next=structuredClone(current.state);
+          for(const row of [...incoming.shifts,...incoming.coverage])if(row.seriesId&&!db.prepare('SELECT id FROM schedule_series WHERE id=?').get(row.seriesId))fail(409,'Recurring schedules require full SQLite recovery so draft, series and cancellation history remain linked.');
           for(const kind of collections)for(const row of incoming[kind]){const existing=next[kind].find(r=>r.id===row.id);if(existing&&!same(existing,row))fail(409,`Conflicting ${kind} record. Import cancelled; no records changed.`);if(!existing)next[kind].push(row);}
           for(const key of ['schedulingPolicy','facilitySetup','chemistryParameters','coveragePolicy','setupDraft'])if(incoming[key]!==undefined){if(next[key]!==undefined&&!same(next[key],incoming[key]))fail(409,'Conflicting facility configuration. Import cancelled; no records changed.');next[key]=incoming[key];}
           for(const f of parsedFiles){if(typeof f.id!=='string'||!/^[a-zA-Z0-9-]{1,100}$/.test(f.id))fail(400,'Invalid file ID.');const existing=db.prepare('SELECT * FROM files WHERE id=?').get(f.id);if(existing&&!Buffer.from(existing.bytes).equals(f.bytes))fail(409,'Conflicting document file.');if(!existing)db.prepare('INSERT INTO files VALUES(?,?,?,?)').run(f.id,f.name,f.type,f.bytes);}
@@ -218,6 +221,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       if(['/api/schedule/preview','/api/schedule/apply'].includes(route)&&req.method==='POST'){
         if(!supervisor(user))fail(403,'Supervisor access required.');const data=await body(req);
         if(route.endsWith('/preview')){const {state,revision}=load();if(data.revision!==revision)fail(409,'Workspace changed. Refresh before previewing.');json(res,200,M.planPattern(state,data.pattern));return true;}
+        if(['Shift','Coverage'].includes(data.pattern?.type)){const result=await scheduling.handle('/api/scheduling/drafts',req,user,{revision:data.revision,clientKey:data.clientKey||sha(JSON.stringify([data.pattern,data.revision])),title:'Weekly '+data.pattern.type+' pattern',spec:{kind:'legacy',pattern:data.pattern}});json(res,201,result);return true;}
         const result=transaction(()=>{const {state,revision}=load();if(data.revision!==revision)fail(409,'Workspace changed. Refresh and preview again before applying.');const plan=M.planPattern(state,data.pattern);if(plan.rows.some(r=>r.blocked))fail(409,'Pattern contains blocked scheduling records. No rows were created; resolve the preview conflicts first.');const at=new Date().toISOString(),records=plan.rows.filter(r=>!r.duplicate).map(r=>({...r.record,createdBy:user.username,updatedBy:user.username,createdAt:at,updatedAt:at}));if(!records.length)fail(409,'Every pattern row already exists; no duplicate records were created.');state[plan.kind].push(...records);return save(state,revision,user,'Apply weekly scheduling pattern',null,{pattern:data.pattern,kind:plan.kind,createdIds:records.map(r=>r.id)});});json(res,201,result);return true;
       }
       if(candidates&&req.method==='GET'){
@@ -227,7 +231,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       const assign=route.match(/^\/api\/coverage\/([a-zA-Z0-9._-]+)\/assign$/);
       if(assign&&req.method==='POST'){
         if(!supervisor(user))fail(403,'Supervisor access required.');const data=await body(req);
-        const result=transaction(()=>{const {state,revision}=load();if(revision!==data.revision)fail(409,'Workspace changed. Refresh before approving.');const slot=state.coverage.find(c=>c.id===assign[1]);if(!slot)fail(404,'Coverage period not found.');if(Date.parse(slot.end)<=Date.now())fail(409,'Coverage period has ended.');if(!M.coverageGaps(state,slot).length)fail(409,'Coverage is already filled.');const issues=M.schedulingIssues(state,data.staffId,slot,{explicitAvailability:true});if(issues.length)fail(400,issues.join('; '));const at=new Date().toISOString(),shift={id:randomUUID(),staffId:data.staffId,start:slot.start,end:slot.end,location:slot.location,requirements:slot.requirements||'',createdAt:at,updatedAt:at,createdBy:user.username,updatedBy:user.username};state.shifts.push(shift);state.assignments.push({id:randomUUID(),coverageId:slot.id,staffId:data.staffId,shiftId:shift.id,actor:user.username,recordedAt:at});return save(state,revision,user,'Approve shift replacement',null,shift);});json(res,200,result);return true;
+        const result=transaction(()=>{const {state,revision}=load();if(revision!==data.revision)fail(409,'Workspace changed. Refresh before approving.');const slot=state.coverage.find(c=>c.id===assign[1]);if(!slot)fail(404,'Coverage period not found.');if(Date.parse(slot.end)<=Date.now())fail(409,'Coverage period has ended.');if(!M.coverageGaps(state,slot).length)fail(409,'Coverage is already filled.');const issues=M.schedulingIssues(state,data.staffId,slot,{explicitAvailability:true});if(issues.length)fail(400,issues.join('; '));const at=new Date().toISOString(),shift={id:randomUUID(),staffId:data.staffId,start:slot.start,end:slot.end,location:slot.location,requirements:slot.requirements||'',...(slot.seriesId?{seriesId:slot.seriesId,recurring:slot.recurring===true,position:slot.position||'Lifeguard',scheduleStatus:'Published'}:{}),createdAt:at,updatedAt:at,createdBy:user.username,updatedBy:user.username};state.shifts.push(shift);state.assignments.push({id:randomUUID(),coverageId:slot.id,staffId:data.staffId,shiftId:shift.id,actor:user.username,recordedAt:at});return save(state,revision,user,'Approve shift replacement',null,shift);});json(res,200,result);return true;
       }
       const progressRoute=route.match(/^\/api\/tasks\/([a-zA-Z0-9._-]+)\/progress$/);
       if(progressRoute&&req.method==='POST'){
@@ -245,6 +249,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
         const result=transaction(()=>{const {state,revision}=load();if(data.revision!==revision)fail(409,'Another user changed the workspace. Refresh data before retrying; your form has been kept.');const index=state[kind].findIndex(r=>r.id===id),old=index<0?null:state[kind][index];
           if(kind==='reports'&&!supervisor(user)&&(old?.category==='Incident'||data.record?.category==='Incident'))fail(403,'Incident records require supervisor access.');
           if(req.method!=='POST'&&!old)fail(404,'Record not found.');if(req.method==='POST'&&id)fail(400,'Invalid create URL.');
+          if(['shifts','coverage'].includes(kind)&&old?.seriesId)fail(409,'Use Schedule → Recurring scheduling to review and publish occurrence or series changes.');
           let record=null;
           if(req.method==='DELETE'){
             if(kind==='staff'&&(db.prepare('SELECT userId FROM account_staff WHERE staffId=?').get(id)||db.prepare('SELECT taskId FROM task_staff WHERE staffId=? LIMIT 1').get(id)||db.prepare("SELECT id FROM portal_requests WHERE json_extract(body,'$.staffId')=? LIMIT 1").get(id)||state.schedulingPolicy?.eligibility.some(p=>p.staffId===id)||state.inspections.some(i=>i.staffId===id)||state.shifts.some(s=>s.staffId===id)||state.qualifications.some(s=>s.staffId===id)||state.availability.some(s=>s.staffId===id)))fail(409,'Retain linked employee history. Mark this employee inactive instead.');

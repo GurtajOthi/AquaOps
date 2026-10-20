@@ -20,7 +20,7 @@ These screenshots come from isolated fictional fixtures. No real employee or fac
 
 ### Weekly scheduling
 
-![Weekly calendar with red coverage gaps and area-coloured assignments](docs/review/product-polish/calendar.png)
+[Weekly calendar with red coverage gaps and area-coloured assignments] (generated review artifact retained privately)
 
 ## Core features
 
@@ -36,6 +36,10 @@ These screenshots come from isolated fictional fixtures. No real employee or fac
 | Reliability | SQLite transactions, stale-write protection, audit history and verified full snapshots restored into new directories |
 
 Role-aware Quick Actions open working forms. **Action Required** consolidates operational issues with priority, explanations, read state and direct workflow links. Saved records resolve issues; marking an alert read does not resolve the work.
+
+## Recurring schedules and draft publication
+
+Open **Schedule → Recurring shifts**, **Copy Week**, **Schedule Templates** or **Saved Drafts**. Daily, weekly, biweekly and custom patterns preserve local clock times. Generated schedules are saved as private manager drafts; publication revalidates every assignment before employees can see it. Occurrence/future/entire-series edits preserve historical records and archive cancellations. Position-specific unfilled requirements connect to existing ranked replacements and approval. [Practical guide and demo](AQUAOPS_RECURRING_SCHEDULING.md).
 
 ## Explainable shift recommendations
 
@@ -99,7 +103,7 @@ Twelve fictional employees, qualifications, gaps, operations/history, sample doc
 
 ## Testing and verification
 
-Latest clean-publication verification: **114 automated tests, seven Edge browser suites, and a 2,001-record persistence/recovery smoke test passed**. This includes the 110 application tests plus four publication-audit regressions. Coverage includes roles, CRUD, scheduling conflicts, offer/accept/approve, private employee workflows, uploads, CSRF/revocation, stale updates, recovery and responsive layouts. [Detailed results and screenshots](AQUAOPS_PRODUCT_POLISH_REPORT.md).
+Latest clean-publication verification: **137 automated tests, eight Edge browser suites, and a 2,001-record persistence/recovery smoke test passed**. The current local feature release includes recurring scheduling and draft/publication regressions; GitHub remains at the separately approved publication until another upload is authorized. Coverage includes roles, CRUD, scheduling conflicts, offer/accept/approve, private employee workflows, uploads, CSRF/revocation, stale updates, recovery and responsive layouts. [Detailed results and screenshots](AQUAOPS_PRODUCT_POLISH_REPORT.md).
 
 ```powershell
 node --test tests/*.test.js
@@ -124,6 +128,7 @@ Remaining work includes independent security/privacy/accessibility and facility 
 ## Documentation
 
 - [Administrator guide](AQUAOPS_ADMIN_GUIDE.md) · [Employee guide](AQUAOPS_EMPLOYEE_GUIDE.md)
+- [Recurring schedules and publication](AQUAOPS_RECURRING_SCHEDULING.md)
 - [Team calendar](AQUAOPS_TEAM_SCHEDULE.md) · [Staffing recommendations](AQUAOPS_SHIFT_RECOMMENDATIONS.md)
 - [Technical setup, roles and recovery](AQUAOPS_TECHNICAL_GUIDE.md)
 - [Fictional demonstration](AQUAOPS_DEMONSTRATION_SCRIPT.md)

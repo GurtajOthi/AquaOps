@@ -11,11 +11,17 @@ Updated 2026-10-19. Preserve manager visual baseline `cb2c482` and later compact
 - Reliability: revoked in-flight writes, consistent full-snapshot validation, malformed request/account and WAL/partial/SQL-logic recovery rejection verified.
 - Demonstration: independently retained presentation generations on port 8002; fictional data only. See demonstration script and polish report for final evidence and remaining production blockers.
 
+## Recurring scheduling milestone — 2026-10-19
+
+Completed and tested locally: bounded daily/weekly/biweekly/custom recurrence; separate private drafts and explicit publication; per-occurrence/future/all-future edits, bulk changes and replacement patterns; archived cancellations; Copy Week preview/conflict resolution; employee-free reusable templates and date-range application; position-aware unfilled requirements and existing recommendation approval. Historical/active shifts remain protected. Current gates: 137 automated tests, eight Edge suites and 2,001-record recovery smoke. See AQUAOPS_RECURRING_SCHEDULING.md for exact controls, acceptance workflow, DST and generation limits.
+
+Acceptance evidence: new model/API/browser tests verify all recurrence frequencies, end/count bounds, overnight/DST rejection, employee draft invisibility, save/resume/edit/publish, single/future/whole-series operations and pattern replacement, copied-week duplicates, qualification/availability/rest/hour/area restrictions, concurrent publication, distinct positions, templates, preserved audit and full/damaged recovery. Existing application suites pass. Original dashboard/employee designs and data preserved; no push/deployment.
+
 ## Architecture and audit
 
-Node 24 built-in HTTP/SQLite; vanilla HTML/CSS/JS; no runtime packages. One facility per database/server. SQLite workspace v4, protocol 10, accounts/sessions/files/audit plus additive identity, request, task-binding, permission/preference, alert-read, announcement and mode tables. Existing operator/viewer are trusted shared roles; the separate linked employee role provides private access. Full backups include all tables; operational JSON exports omit account/portal SQL history. Existing local accounts/database remain untouched by synthetic tests.
+Node 24 built-in HTTP/SQLite; vanilla HTML/CSS/JS; no runtime packages. One facility per database/server. SQLite workspace v4, protocol 11, accounts/sessions/files/audit plus additive identity, request, task-binding, permission/preference, alert-read, announcement and mode tables. Existing operator/viewer are trusted shared roles; the separate linked employee role provides private access. Full backups include all tables; operational JSON exports omit account/portal SQL history. Existing local accounts/database remain untouched by synthetic tests.
 
-Audit evidence: all repository source, tests, brief, README, progress, pilot checklist and recent Git history inspected. Existing tests cover CRUD, authentication/CSRF, optimistic conflicts, inspections/evidence, scheduling/replacements, chemistry, inventory, upload privacy, JSON/full recovery, launcher, browser workflows and scale. Current final gate: 110 automated tests and seven Edge suites passed, plus the 2,001-record scale/restart/full-recovery smoke. Historical counts below describe earlier milestones.
+Audit evidence: all repository source, tests, brief, README, progress, pilot checklist and recent Git history inspected. Existing tests cover CRUD, authentication/CSRF, optimistic conflicts, inspections/evidence, scheduling/replacements, chemistry, inventory, upload privacy, JSON/full recovery, launcher, browser workflows and scale. Current final gate: 137 automated tests and eight Edge suites passed, plus the 2,001-record scale/restart/full-recovery smoke. Historical counts below describe earlier milestones.
 
 | Priority / feature | Current status | Dependencies | Acceptance criteria / evidence |
 | --- | --- | --- | --- |

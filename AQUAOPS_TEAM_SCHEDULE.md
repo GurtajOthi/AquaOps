@@ -2,6 +2,12 @@
 
 Sign in as a manager or administrator and open **Schedule** in the operations navigation. The local fictional demo is at `http://127.0.0.1:8001/#schedule`; the actual facility uses port 8000. Launchers remain `Start-AquaOpsDemo.cmd` and `Start-AquaOps.cmd`.
 
+## Recurring shifts, Copy Week and templates
+
+The weekly grid remains the default. Above it, use Recurring shifts, Copy Week, Schedule Templates or Saved Drafts. Draft overlays are amber/dashed and manager-only; confirmed shifts show Published, with repeat markers where appropriate. Click a draft to resume its row review, then explicitly Publish Schedule. Existing recurring record edits/deletions open scope selection. See AQUAOPS_RECURRING_SCHEDULING.md.
+
+Named-position requirements count only matching explicit published positions. Pre-existing general coverage rules retain their earlier behavior; unlabeled legacy shifts are not assumed to fill new named positions.
+
 ## Using the calendar
 
 - **Week** shows Monday–Sunday, with facility-workstation local clock hours on the left. **Previous week**, **Next week**, **Today** and the date picker navigate periods. In **Day** view the arrows move by one day.
