@@ -85,3 +85,14 @@ The browser's JSON export is an **operational merge**, not complete account/port
 - No npm: all startup, API tests and storage commands run directly with Node 24.14+ in the 24.x line.
 
 Consult `AQUAOPS_RELEASE_READINESS.md` before facility reliance. This remains a local supervised product, without network deployment, MFA, malware scanning, encryption, formal purge rules or tamper-proof audit.
+## Shared header and operational review (UX release)
+
+Use the bell for your unread notifications. Open it with Enter/Space, follow Review to the associated record, mark individual items/all as read, or open View All Notifications. Read status does not resolve an issue. The gear opens Settings; your display name and notification/detail time preferences affect your account only. Avatar retains password change, refresh and sign-out. Secondary navigation groups Operations, People & schedules and Facility.
+
+On Dashboard, use the Staff Roster, Maintenance Schedule, Pool Status, inspections, certification and Facility Logs headings. Coverage Map opens Team Schedule at the selected date. View Employee focuses that staff record.
+
+For a credential due within 30 days, Send Reminder records an in-app reminder for the active linked employee login. The same credential/expiry/recipient is limited to one reminder within seven days. A missing linked login produces an error, not a delivery claim. Review submitted renewal evidence in Requests & Team. Approval records a verified qualification; a file upload alone does not. In Scheduling Policy, choose whether valid recorded credentials are acceptable or supervisor verification is required. Review existing credentials before enabling the stricter rule: older records remain unverified and can become ineligible. Changing a verified record's identity/type/expiry/reference removes its verified status.
+
+Associate a maintenance task explicitly with equipment in its task form. Pool Operations → Equipment relationships & verification shows tasks and inspection findings connected through corrective tasks, with links and verification history. Similar names are not evidence of association. Completing a task does not update equipment condition. After approved physical checks, a supervisor expands Verify operational status, selects the observed status, records the procedure/observations and acknowledges any outstanding linked work before confirming Running. Stale revisions reject rather than overwrite newer work. These observations are records of human review, not automatic safety certification.
+
+Full recovery snapshots include account preferences, notification history, reminders and equipment verification. Operational JSON export does not reconstruct these private SQL histories. See AQUAOPS_UX_REFINEMENT_REPORT.md for verified workflows and remaining review requirements.

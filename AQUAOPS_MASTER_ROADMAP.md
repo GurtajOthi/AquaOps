@@ -1,5 +1,10 @@
 # AquaOps master roadmap
 
+## 2026-10-20 UX expedition
+
+Implemented shared role-aware header/settings, actionable credential reminders with seven-day deduplication, supervisor equipment verification and explicit links, response-first employee requests, and shared Day/Week time-grid calendar. Acceptance criteria and the 20 requested QA gates are mapped to tests in AQUAOPS_UX_REFINEMENT_REPORT.md. Original three-column dashboard, recommendations, recurring drafts/publication and private employee scope are preserved. No additional runtime dependencies. Protocol 12; full snapshots include new preferences/reminder/verification history. Independent deployment/privacy/safety review remains outside local readiness.
+
+
 Updated 2026-10-19. Preserve manager visual baseline `cb2c482` and later compact task/log refinements; never reset working code or populate real data with demo records.
 
 ## Product polish acceptance update
@@ -61,3 +66,5 @@ Audit evidence: all repository source, tests, brief, README, progress, pilot che
 ## Release boundaries
 
 Local single-facility product, not a multi-tenant hosted platform. Separate facility databases/ports are the isolation boundary; no user-controlled database switching. Before network/sole-system use: independent security/privacy/regulatory review, TLS/secure cookies, managed backups, retention/purge rules, credential verification, emergency procedures, accessibility review, and multi-user operational rehearsal. No external AI, messages, deployment or GitHub push is authorized.
+
+Validated local implementation checkpoint: `d4658b1`. Public GitHub history was not updated by this UX release.

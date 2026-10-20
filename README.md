@@ -103,7 +103,7 @@ Twelve fictional employees, qualifications, gaps, operations/history, sample doc
 
 ## Testing and verification
 
-Latest local verification: **137 automated tests, eight Edge browser suites, and a 2,001-record persistence/recovery smoke test passed**. The current local feature release includes recurring scheduling and draft/publication regressions; GitHub remains at the separately approved publication until another upload is authorized. Coverage includes roles, CRUD, scheduling conflicts, offer/accept/approve, private employee workflows, uploads, CSRF/revocation, stale updates, recovery and responsive layouts. [Detailed results and screenshots](AQUAOPS_PRODUCT_POLISH_REPORT.md).
+Latest local verification: **144 automated tests, nine Edge browser suites, and a 2,001-record persistence/recovery smoke test passed**. The current local feature release includes recurring scheduling and draft/publication regressions; GitHub remains at the separately approved publication until another upload is authorized. Coverage includes roles, CRUD, scheduling conflicts, offer/accept/approve, private employee workflows, uploads, CSRF/revocation, stale updates, recovery and responsive layouts. [Latest UX results and screenshots](AQUAOPS_UX_REFINEMENT_REPORT.md).
 
 ```powershell
 node --test tests/*.test.js
@@ -117,7 +117,7 @@ npm run test:browser
 node tests/scale.cjs
 ```
 
-If npm is unavailable, run the seven browser scripts listed in [package.json](package.json) directly with Node. Set `AQUAOPS_PLAYWRIGHT` to an existing Playwright package path if needed. Tests create ignored synthetic fixtures, not live facility records. The app itself requires no Playwright package.
+If npm is unavailable, run the nine browser scripts listed in [package.json](package.json) directly with Node. Set `AQUAOPS_PLAYWRIGHT` to an existing Playwright package path if needed. Tests create ignored synthetic fixtures, not live facility records. The app itself requires no Playwright package.
 
 ## Development status and limitations
 
@@ -128,6 +128,7 @@ Remaining work includes independent security/privacy/accessibility and facility 
 ## Documentation
 
 - [Administrator guide](AQUAOPS_ADMIN_GUIDE.md) · [Employee guide](AQUAOPS_EMPLOYEE_GUIDE.md)
+- [Navigation, notifications and employee calendar](AQUAOPS_UX_REFINEMENT_REPORT.md)
 - [Recurring schedules and publication](AQUAOPS_RECURRING_SCHEDULING.md)
 - [Team calendar](AQUAOPS_TEAM_SCHEDULE.md) · [Staffing recommendations](AQUAOPS_SHIFT_RECOMMENDATIONS.md)
 - [Technical setup, roles and recovery](AQUAOPS_TECHNICAL_GUIDE.md)

@@ -1,5 +1,14 @@
 # AquaOps progress
 
+## 2026-10-20 — Navigation, notifications, operations and employee UX
+
+- Fresh verified pre-restart backups at 08:43 UTC preserve actual revision 0 / 0 records, ordinary demo revision 5 / 125 records (including the user’s added request), presentation revision 3 / 122 records. After protocol-12 restart, exact workspace/user/file hashes match the snapshots and all three integrity checks pass. New preview PIDs: 8000 = 2164, 8001 = 11412, 8002 = 13144; verify process identities before any future stop. No demo reset or account/password change. The retained presentation manager login/header/dashboard were also checked through the in-app browser and left open.
+
+Validated implementation commit: **d4658b1** (local only).
+
+Implementation: shared bell/settings, exact dashboard links/date focus, actionable private credential reminders, explicit equipment verification/history, response-first employee home/request grouping, shared read-only employee Day/Week time grid. Recurring scheduling, recommendation engine and original dashboard design retained. Pre-change checkpoint 3487776 and verified actual/demo/presentation snapshots from 08:18 UTC preserved. New SQL tables are additive; existing records/accounts are not reseeded. See AQUAOPS_UX_REFINEMENT_REPORT.md for the requirement matrix, changed files, captures and limits. Final verification: **144/144 automated tests**, **all nine Edge browser suites**, **2,001-record scale/restart/full-recovery smoke**, 61 JavaScript syntax checks, PowerShell launcher parsing and Git whitespace checks passed. No browser page errors. Includes exact overnight employee geometry, every dashboard heading route/date focus, direct home acceptance → supervisor approval → private calendar, and strict credential upload/review/invalidation integration. Local-only work; public main/publication copy remains 0702489.
+
+
 ## 2026-10-19 — Recurring schedules and draft publication (completed locally)
 
 - Verified implementation checkpoint: 2047e4f (local only).
