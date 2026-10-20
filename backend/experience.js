@@ -2,7 +2,7 @@
 const {randomUUID,createHash}=require('node:crypto'),M=require('../frontend/model');
 const supervisor=u=>['admin','manager'].includes(u.role),fail=(status,message)=>{throw Object.assign(Error(message),{status});};
 const text=(v,label,max=2000)=>{if(typeof v!=='string'||!v.trim()||v.length>max)fail(400,'Enter '+label+'.');return v.trim();};
-const defaults={timeFormat:'auto',showInformational:true},validPrefs=p=>p&&['auto','12','24'].includes(p.timeFormat)&&typeof p.showInformational==='boolean';
+const defaults={timeFormat:'12',showInformational:true},validPrefs=p=>p&&['auto','12','24'].includes(p.timeFormat)&&typeof p.showInformational==='boolean';
 function validateStored(db,state){
  const tables=new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(r=>r.name));
  if(tables.has('account_preferences'))for(const r of db.prepare('SELECT * FROM account_preferences').all())if(!db.prepare('SELECT id FROM users WHERE id=?').get(r.userId)||!validPrefs(JSON.parse(r.body)))throw Error('Invalid account preferences in backup.');
@@ -15,7 +15,7 @@ function createExperience({db,load,save,transaction,audit,portal}){
  CREATE TABLE IF NOT EXISTS notification_seen(userId TEXT NOT NULL,alertId TEXT NOT NULL,firstSeenAt TEXT NOT NULL,PRIMARY KEY(userId,alertId));
  CREATE TABLE IF NOT EXISTS certification_reminders(id TEXT PRIMARY KEY,body TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS equipment_verifications(id TEXT PRIMARY KEY,body TEXT NOT NULL);`);
- const prefs=user=>({...defaults,...JSON.parse(db.prepare('SELECT body FROM account_preferences WHERE userId=?').get(user.id)?.body||'{}')}),rows=table=>db.prepare('SELECT body FROM '+table+' ORDER BY rowid DESC').all().map(r=>JSON.parse(r.body));
+ const prefs=user=>{const p={...defaults,...JSON.parse(db.prepare('SELECT body FROM account_preferences WHERE userId=?').get(user.id)?.body||'{}')};return {...p,timeFormat:p.timeFormat==='24'?'24':'12'};},rows=table=>db.prepare('SELECT body FROM '+table+' ORDER BY rowid DESC').all().map(r=>JSON.parse(r.body));
  const account=user=>{const current=db.prepare('SELECT id,username,name,role FROM users WHERE id=?').get(user.id),preferences=prefs(user),person=user.role==='employee'?portal.profile(user):null;return {user:current,profile:person?{id:person.id,name:person.name,role:person.role,email:person.email}:null,preferences,version:createHash('sha256').update(JSON.stringify([current,preferences,portal.linked(user)])).digest('hex')};};
  function notifications(user){
   const state=load().state,read=new Set(db.prepare('SELECT alertId FROM alert_reads WHERE userId=?').all(user.id).map(r=>r.alertId)),result=portal.alerts(user),staffId=user.role==='employee'?portal.profile(user).id:'';
