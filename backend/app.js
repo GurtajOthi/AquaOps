@@ -75,6 +75,16 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
     if(kind==='documents'&&old?.fileId){record.fileId=old.fileId;record.fileName=old.fileName;record.url='';for(const key of ['taskId','inspectionId','evidenceNotes','recordedAt'])if(old[key]!==undefined)record[key]=old[key];}
     if(kind==='tasks'&&old?.inspectionId)record.inspectionId=old.inspectionId;
     if(kind==='tasks')record.equipmentId=input.equipmentId??old?.equipmentId??'';
+    if(kind==='equipment'){
+      if(old&&old.status!=='Running'&&record.status==='Running')fail(409,'A supervisor must verify equipment operational status before returning it to Running.');
+      record.statusRecordedAt=old&&old.status===record.status?(old.statusRecordedAt||old.updatedAt||record.updatedAt):record.updatedAt;
+    }
+    if(kind==='qualifications'){
+      if(input.verificationStatus!==undefined&&input.verificationStatus!==(old?.verificationStatus||'Recorded'))fail(400,'Use the authorized credential review workflow to verify renewal evidence.');
+      record.verificationStatus=old?.verificationStatus||'Recorded';
+      if(old?.verificationStatus==='Verified'&&['staffId','name','expiry','reference'].some(key=>record[key]!==old[key]))record.verificationStatus='Recorded';
+      if(record.verificationStatus==='Verified')for(const key of ['verifiedAt','verifiedBy'])if(old[key])record[key]=old[key];
+    }
     if(kind==='chemistry')record.additional=M.captureAdditional(load().state,input.additional,old);
     if(kind==='tasks'&&old?.chemistryActionId)record.chemistryActionId=old.chemistryActionId;
     if(kind==='chemistryactions'&&old?.taskId)record.taskId=old.taskId;
@@ -100,6 +110,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
   }
   const portal=require('./portal').createPortal({db,load,save,transaction,audit,parseFile});
   const scheduling=require('./recurring').createScheduling({db,load,save,transaction,audit});
+  const experience=require('./experience').createExperience({db,load,save,transaction,audit,portal});
   async function handle(req,res){
     const url=new URL(req.url,'http://localhost'),route=url.pathname;
     if(!route.startsWith('/api/'))return false;
@@ -107,7 +118,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       const mutating=!['GET','HEAD'].includes(req.method);
       if(mutating){const origin=req.headers.origin;const expected=`http://${req.headers.host}`;if((origin&&origin!==expected)||req.headers['sec-fetch-site']==='cross-site')fail(403,'Cross-site request denied.');if(req.headers['x-aquaops-client']!=='1')fail(403,'Missing application request header.');}
       let user=session(req);
-      if(route==='/api/session'&&req.method==='GET'){json(res,200,{app:'AquaOps',protocol:11,dataLocation,demo:demoMode,...(user?{user:publicUser(user),csrf:user.csrf,expiresAt:user.expires}:{user:null,setupRequired:!db.prepare('SELECT id FROM users LIMIT 1').get()})});return true;}
+      if(route==='/api/session'&&req.method==='GET'){json(res,200,{app:'AquaOps',protocol:12,dataLocation,demo:demoMode,...(user?{user:publicUser(user),csrf:user.csrf,expiresAt:user.expires}:{user:null,setupRequired:!db.prepare('SELECT id FROM users LIMIT 1').get()})});return true;}
       if(['/api/setup','/api/login'].includes(route)&&req.method==='POST'){
         const key=req.socket.remoteAddress,attempt=loginAttempts.get(key);if(attempt&&attempt.until>Date.now()&&attempt.count>=20)fail(429,'Too many authentication attempts. Wait 15 minutes.');
         loginAttempts.set(key,{count:(attempt?.until>Date.now()?attempt.count:0)+1,until:attempt?.until>Date.now()?attempt.until:Date.now()+900000});
@@ -134,7 +145,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       if(route==='/api/logout'&&req.method==='POST'){const token=(req.headers.cookie||'').match(/aquaops_session=([a-f0-9]{64})/);if(token)db.prepare('DELETE FROM sessions WHERE token=?').run(sha(token[1]));cookie(res,'');json(res,200,{ok:true});return true;}
       if(route==='/api/password'&&req.method==='POST'){const data=await body(req);if(!await checkPassword(data.current,user.password))fail(403,'Current password is incorrect.');const password=await hashPassword(data.password);transaction(()=>{db.prepare('UPDATE users SET password=? WHERE id=?').run(password,user.id);db.prepare('DELETE FROM sessions WHERE userId=?').run(user.id);audit(user.username,'Change own password',null,null);});json(res,200,startSession(res,user));return true;}
       if(route==='/api/scheduling'||route.startsWith('/api/scheduling/')){const result=await scheduling.handle(route,req,user,mutating?await body(req):null);json(res,200,result);return true;}
-      if(['/api/alerts','/api/employee','/api/management'].some(prefix=>route===prefix||route.startsWith(prefix+'/'))){const result=await portal.handle(route,req,user,mutating?await body(req):null);if(result===null)fail(404,'Portal route not found.');json(res,200,result);return true;}
+      if(['/api/account','/api/notifications','/api/alerts','/api/experience','/api/employee','/api/management'].some(prefix=>route===prefix||route.startsWith(prefix+'/'))){const data=mutating?await body(req):null;let result=await experience.handle(route,req,user,data);if(result===null)result=await portal.handle(route,req,user,data);if(result===null)fail(404,'Portal route not found.');json(res,200,result);return true;}
       if(user.role==='employee'&&!/^\/api\/files\/[a-zA-Z0-9-]+$/.test(route))fail(403,'This action requires an operational or supervisor account. Use your employee portal.');
       if(route==='/api/workspace'&&req.method==='GET'){json(res,200,load());return true;}
       if(route==='/api/users'){
@@ -252,9 +263,9 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
           if(['shifts','coverage'].includes(kind)&&old?.seriesId)fail(409,'Use Schedule → Recurring scheduling to review and publish occurrence or series changes.');
           let record=null;
           if(req.method==='DELETE'){
-            if(kind==='staff'&&(db.prepare('SELECT userId FROM account_staff WHERE staffId=?').get(id)||db.prepare('SELECT taskId FROM task_staff WHERE staffId=? LIMIT 1').get(id)||db.prepare("SELECT id FROM portal_requests WHERE json_extract(body,'$.staffId')=? LIMIT 1").get(id)||state.schedulingPolicy?.eligibility.some(p=>p.staffId===id)||state.inspections.some(i=>i.staffId===id)||state.shifts.some(s=>s.staffId===id)||state.qualifications.some(s=>s.staffId===id)||state.availability.some(s=>s.staffId===id)))fail(409,'Retain linked employee history. Mark this employee inactive instead.');
+            if(kind==='staff'&&(db.prepare("SELECT id FROM certification_reminders WHERE json_extract(body,'$.staffId')=? LIMIT 1").get(id)||db.prepare('SELECT userId FROM account_staff WHERE staffId=?').get(id)||db.prepare('SELECT taskId FROM task_staff WHERE staffId=? LIMIT 1').get(id)||db.prepare("SELECT id FROM portal_requests WHERE json_extract(body,'$.staffId')=? LIMIT 1").get(id)||state.schedulingPolicy?.eligibility.some(p=>p.staffId===id)||state.inspections.some(i=>i.staffId===id)||state.shifts.some(s=>s.staffId===id)||state.qualifications.some(s=>s.staffId===id)||state.availability.some(s=>s.staffId===id)))fail(409,'Retain linked employee history. Mark this employee inactive instead.');
             if(kind==='tasks'&&(old.inspectionId||old.chemistryActionId||state.taskupdates.some(u=>u.taskId===id)))fail(409,'Tasks with corrective actions or progress history must be completed or reopened, not deleted.');
-            if(kind==='equipment'&&state.tasks.some(t=>t.equipmentId===id))fail(409,'Equipment with linked maintenance history must be retained. Record its current status instead.');
+            if(kind==='equipment'&&(state.tasks.some(t=>t.equipmentId===id)||db.prepare("SELECT id FROM equipment_verifications WHERE json_extract(body,'$.equipmentId')=? LIMIT 1").get(id)))fail(409,'Equipment with linked maintenance history must be retained. Record its current status instead.');
             if(kind==='chemistry'&&state.chemistryactions.some(a=>a.readingId===id))fail(409,'Readings with corrective actions must be retained.');
             if(kind==='chemistryactions')fail(409,'Corrective action history must be retained.');
             if(kind==='documents'&&state.taskupdates.some(u=>u.fileId&&u.fileId===old.fileId))fail(409,'Photos linked to task progress must be retained with their history.');

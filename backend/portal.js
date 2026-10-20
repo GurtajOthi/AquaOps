@@ -99,13 +99,13 @@ function createPortal({db,load,save,transaction,audit,parseFile}){
     }
     const decision=route.match(/^\/api\/(employee|management)\/requests\/([a-zA-Z0-9-]+)$/);
     if(decision&&req.method==='POST')return transaction(()=>{const row=requests().find(r=>r.id===decision[2]);if(!row)error(404,'Request not found.');if(data.version!==row.version)error(409,'Request changed. Refresh and review it.');const before=structuredClone(row),{state,revision}=load();
-      if(decision[1]==='employee'){if(user.role!=='employee'||row.staffId!==profile(user).id)error(404,'Request not found.');if(data.status==='Cancelled'&&['Pending','Offered','Accepted'].includes(row.status))row.status='Cancelled';else{if(row.kind!=='Offer'||row.status!=='Offered'||!['Accepted','Declined'].includes(data.status))error(400,'Only outstanding offers can be accepted or declined; pending requests may be cancelled.');row.status=data.status;}}
+      if(decision[1]==='employee'){if(user.role!=='employee'||row.staffId!==profile(user).id)error(404,'Request not found.');if(data.status==='Cancelled'&&((row.kind==='Offer'&&row.status==='Accepted')||(row.kind!=='Offer'&&row.status==='Pending')))row.status='Cancelled';else{if(row.kind!=='Offer'||row.status!=='Offered'||!['Accepted','Declined'].includes(data.status))error(400,'Only outstanding offers can be accepted or declined; pending requests may be cancelled.');row.status=data.status;}}
       else{if(!supervisor(user))error(403,'Supervisor access required.');if(!['Approved','Rejected'].includes(data.status)||!['Pending','Accepted'].includes(row.status)||(row.kind==='Offer'&&row.status!=='Accepted')||(row.kind==='Coverage'&&data.status==='Approved'))error(400,'Review a pending request or accepted offer; coverage requests require a replacement offer for approval.');row.decisionNotes=text(data.notes,'decision reason');
         if(data.status==='Approved'){
           const at=new Date().toISOString(),meta={createdAt:at,createdBy:user.username,updatedAt:at,updatedBy:user.username};if(!state.staff.some(p=>p.id===row.staffId&&p.status!=='Inactive'))error(409,'Employee is no longer active.');
           if(row.kind==='Time off')state.availability.push({id:randomUUID(),staffId:row.staffId,start:row.payload.start,end:row.payload.end,type:'Unavailable',notes:row.payload.notes,...meta});
           if(row.kind==='Maintenance')state.tasks.push({id:randomUUID(),name:'Reported concern: '+row.payload.notes.slice(0,150),status:'Scheduled',priority:'Normal',due:'',owner:'',category:'Maintenance',...meta});
-          if(row.kind==='Certification')state.qualifications.push({id:randomUUID(),staffId:row.staffId,name:row.payload.name,expiry:row.payload.expiry,reference:'Reviewed submission '+row.id,...meta});
+          if(row.kind==='Certification')state.qualifications.push({id:randomUUID(),staffId:row.staffId,name:row.payload.name,expiry:row.payload.expiry,reference:'Reviewed submission '+row.id,verificationStatus:'Verified',verifiedAt:meta.updatedAt,verifiedBy:user.username,...meta});
           if(['Offer','Volunteer'].includes(row.kind)){
             const source=row.sourceId?requests().find(r=>r.id===row.sourceId&&r.status==='Pending'):null,slot=row.sourceId?(source&&state.shifts.find(s=>s.id===row.targetId&&s.staffId===source.staffId)):state.coverage.find(c=>c.id===row.targetId);
             if(!slot||Date.parse(slot.end)<=Date.now()||(!source&&!M.coverageGaps(state,slot).length))error(409,'This coverage request is no longer available.');if(row.payload.start!==slot.start||row.payload.end!==slot.end||row.payload.location!==slot.location||(row.payload.requirements||'')!==(slot.requirements||''))error(409,'The offered period, area or requirements changed. Withdraw this request and issue a fresh offer for employee review.');const issues=M.schedulingIssues(state,row.staffId,slot,{explicitAvailability:true});if(issues.length)error(409,issues.join('; '));let shift;
@@ -121,6 +121,6 @@ function createPortal({db,load,save,transaction,audit,parseFile}){
     return null;
   }
   function privateFile(user,fileId){const rows=requests().filter(r=>r.payload.fileId===fileId);if(!rows.length)return null;return supervisor(user)||(user.role==='employee'&&rows.some(r=>r.staffId===profile(user).id));}
-  return {handle,linked,bind,profile,assigned,employeeData,candidates,privateFile};
+  return {handle,linked,bind,profile,assigned,employeeData,candidates,privateFile,alerts};
 }
 module.exports={createPortal};

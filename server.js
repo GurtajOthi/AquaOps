@@ -3,7 +3,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const files = { '/':'index.html', '/index.html':'index.html', '/style.css':'style.css', '/portal.css':'portal.css', '/schedule.css':'schedule.css', '/calendar.js':'calendar.js', '/recurrence.js':'recurrence.js', '/recurring.js':'recurring.js', '/recurring.css':'recurring.css', '/coverage-status.js':'coverage-status.js', '/attention.js':'attention.js', '/setup.js':'setup.js', '/schedule.js':'schedule.js', '/portal.js':'portal.js', '/recommendations.js':'recommendations.js', '/model.js':'model.js', '/script.js':'script.js' };
+const files = { '/time-grid.js':'time-grid.js', '/employee-calendar.js':'employee-calendar.js', '/ux.js':'ux.js', '/ux.css':'ux.css', '/':'index.html', '/index.html':'index.html', '/style.css':'style.css', '/portal.css':'portal.css', '/schedule.css':'schedule.css', '/calendar.js':'calendar.js', '/recurrence.js':'recurrence.js', '/recurring.js':'recurring.js', '/recurring.css':'recurring.css', '/coverage-status.js':'coverage-status.js', '/attention.js':'attention.js', '/setup.js':'setup.js', '/schedule.js':'schedule.js', '/portal.js':'portal.js', '/recommendations.js':'recommendations.js', '/model.js':'model.js', '/script.js':'script.js' };
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8'};
 const {createApp}=require('./backend/app');
 function createServer(options){
