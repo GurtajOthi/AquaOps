@@ -77,6 +77,6 @@ Validated local implementation checkpoint: `d4658b1`. Public GitHub history was 
 Validated local implementation checkpoint: `f147cfa`. No GitHub push or deployment.
 
 
-## Oct 28 UI/UX optimization — current milestone
+## Oct 28 UI/UX optimization — engineering verified
 
-Grouped navigation, actionable labeled coverage, equipment detail sheet, on-calendar planning/editing, next-shift-first employee home, compact request history and reviewed structured facility policy are implemented. Compatibility retains version-4 workspaces and original three-column layout. Shared policy checks now drive assignments and publication. See `AQUAOPS_PROGRESS.md`; final regression/visual verification is still in progress.
+Grouped navigation, actionable labeled coverage, equipment detail sheet, on-calendar planning/editing, next-shift-first employee home, compact request history and reviewed structured facility policy are implemented. Compatibility retains version-4 workspaces and original three-column layout. Shared policy checks now drive assignments and publication. Verified: 151 automated tests, eleven Edge suites, 2,001-record scale/restart/recovery, fictional before/after captures and unchanged retained database tables. See `AQUAOPS_UI_UX_OPTIMIZATION_REPORT.md`. Exact employee-board comparison remains pending because only the manager board was attached. No push/deployment.

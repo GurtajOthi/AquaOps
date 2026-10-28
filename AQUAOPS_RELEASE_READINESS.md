@@ -1,6 +1,10 @@
 # AquaOps local release readiness
 
-## Current local UI release — protocol 13
+## Current local UI release — protocol 14
+
+Grouped manager navigation, labeled coverage, equipment and scheduling sheets, next-shift-first employee home, compact request history and reviewed structured facility policy are implemented. **151 automated tests and eleven Edge browser suites pass**; see [optimization report](AQUAOPS_UI_UX_OPTIMIZATION_REPORT.md) for before/after captures, exact behavior and remaining review. The employee design board was not attached; comparison against it remains unverified. Existing accounts/records and the original dashboard are preserved. This remains a local single-facility release with independent security, privacy, accessibility and safety review prerequisites.
+
+### Previous local UI release — protocol 13
 
 Shared conventional gear, consistent human-readable dates, 12/24-hour calendars and coordinated accessible menu dismissal are implemented and tested. **148 automated tests, ten Edge suites, 2,001-record scale/recovery smoke pass**. Refer to AQUAOPS_UI_CONSISTENCY_REPORT.md for presentation/data invariants and screenshots. Native inputs, raw audit/API payloads and exports retain machine formats; existing facility workstation timezone/DST review requirements remain. Restart older preview processes. No change to production-readiness prerequisites or authorization to push/deploy.
 

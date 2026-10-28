@@ -100,3 +100,14 @@ Full recovery snapshots include account preferences, notification history, remin
 ## Date, clock and menu consistency (protocol 13)
 
 Use the conventional gear for Settings. Time display offers 12-hour AM/PM (default) or 24-hour for your account, including both manager/employee calendar axes, blocks and details. A saved 24-hour choice is retained; legacy Browser preference now uses the 12-hour default without rewriting its stored row. Date-only values are displayed as Oct 18, 2026 without timezone conversion; offset-bearing timestamps use facility workstation/browser local time. Keep that environment aligned to the facility. DST review flags still apply. Native inputs, raw audit/API data, exports and backup filenames retain machine formats. + New, bell and avatar share outside-click/Escape/toggle/switch behavior; no external message channel is introduced. See AQUAOPS_UI_CONSISTENCY_REPORT.md.
+
+
+## Optimized navigation and structured configuration (protocol 14)
+
+Use Operations for inspections/chemistry/incidents, People & Scheduling for staff/certifications/calendar/recommendations/requests, Maintenance for tasks/equipment/inventory, and Facility & Administration for documents/setup/settings. The bell opens recent notifications; View All opens Action Required. Menus support arrow keys, Home/End, Escape and outside-click dismissal.
+
+On Schedule, Add Shift, Recurring shifts, Copy Week, Apply Template and Review Draft Schedule open the planning sheet over the calendar. Save and review drafts, fix blocked rows, then explicitly Publish Schedule. Closing a sheet retains saved drafts and refreshes the calendar. Editing a calendar shift uses a sheet as well. Employees see only authorized published assignments.
+
+Facility Setup now starts with structured pool areas, positions and qualifications, maintenance categories and weekly operating hours. A closing clock before opening means overnight. Save structured draft to resume without activating rules. Review all choices and enforcement toggles, then confirm authorized review and Verify & apply. Area/hour/position checks and qualification requirements feed assignment/replacement/publication validation. Existing records and legacy narrative notes are retained, not inferred or rewritten. Historical or future records can need review under changed policy. Role labels are scheduling positions, not login permissions. Weekly hours do not include holiday exceptions.
+
+Expand operational controls to configure dated coverage, enter checklist items individually and review chemistry limits. A saved configuration is not proof of safety/compliance. Use approved facility procedures and the existing chemistry/credential verification controls. Click equipment in Pool Status for explicitly linked work, findings, evidence and status verification; completing a task does not establish equipment condition.

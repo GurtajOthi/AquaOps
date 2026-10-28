@@ -16,7 +16,7 @@ These screenshots come from isolated fictional fixtures. No real employee or fac
 
 ### Employee portal
 
-<img src="docs/review/ux/employee-dashboard.png" alt="Private mobile employee dashboard with response-first coverage offers and own shifts" width="390">
+<img src="docs/review/optimization/after-employee-mobile.png" alt="Private mobile employee dashboard with next confirmed shift, coverage offers and actionable duties" width="390">
 
 ### Weekly scheduling
 
@@ -26,7 +26,7 @@ These screenshots come from isolated fictional fixtures. No real employee or fac
 
 | Area | Implemented workflows |
 | --- | --- |
-| Managers and administrators | Staff Roster / Maintenance Schedule / Pool Status dashboard, Facility Logs, account management, permissions, guided facility setup with unapplied drafts |
+| Managers and administrators | Staff Roster / Maintenance Schedule / Pool Status dashboard, Facility Logs, account management, permissions, structured facility setup with inactive drafts, reviewed areas/hours/positions and qualification rules |
 | Private employee portal | Own shifts/week, availability and recurring patterns, time-off/coverage requests, offers, duties/photos, credential submissions, approved documents and authorized daily operations |
 | Staffing | Interactive day/week calendar, qualification-aware assignments, conflict detection, coverage requirements, urgency, explainable candidates and supervisor-approved replacements |
 | Operations | Timestamped chemistry and supplemental measurements, configurable limits, history/charts, corrective actions, equipment and maintenance progress/evidence |
@@ -39,7 +39,7 @@ Role-aware Quick Actions open working forms. **Action Required** consolidates op
 
 ## Recurring schedules and draft publication
 
-Open **Schedule → Recurring shifts**, **Copy Week**, **Schedule Templates** or **Saved Drafts**. Daily, weekly, biweekly and custom patterns preserve local clock times. Generated schedules are saved as private manager drafts; publication revalidates every assignment before employees can see it. Occurrence/future/entire-series edits preserve historical records and archive cancellations. Position-specific unfilled requirements connect to existing ranked replacements and approval. [Practical guide and demo](AQUAOPS_RECURRING_SCHEDULING.md).
+Open **People & Scheduling → Schedule**. **Add Shift**, **Recurring shifts**, **Copy Week**, **Apply Template** and **Review Draft Schedule** open a planning sheet on the calendar. Daily, weekly, biweekly and custom patterns preserve local clock times. Generated schedules are saved as private manager drafts; publication revalidates every assignment before employees can see it. Occurrence/future/entire-series edits preserve historical records and archive cancellations. Position-specific unfilled requirements connect to existing ranked replacements and approval. [Practical guide and demo](AQUAOPS_RECURRING_SCHEDULING.md).
 
 ## Explainable shift recommendations
 
@@ -103,7 +103,7 @@ Twelve fictional employees, qualifications, gaps, operations/history, sample doc
 
 ## Testing and verification
 
-Latest local verification: **148 automated tests, ten Edge browser suites, and a 2,001-record persistence/recovery smoke test passed**. The current local feature release includes recurring scheduling and draft/publication regressions; GitHub remains at the separately approved publication until another upload is authorized. Coverage includes roles, CRUD, scheduling conflicts, offer/accept/approve, private employee workflows, uploads, CSRF/revocation, stale updates, recovery and responsive layouts. [Latest UI results and screenshots](AQUAOPS_UI_CONSISTENCY_REPORT.md).
+Latest local verification: **151 automated tests, eleven Edge browser suites, and a 2,001-record persistence/recovery smoke test passed**. The current local feature release includes recurring scheduling and draft/publication regressions; This local release has not been pushed to GitHub. Coverage includes roles, CRUD, scheduling conflicts, offer/accept/approve, private employee workflows, uploads, CSRF/revocation, stale updates, recovery and responsive layouts. [Latest UI results and screenshots](AQUAOPS_UI_UX_OPTIMIZATION_REPORT.md).
 
 ```powershell
 node --test tests/*.test.js
@@ -117,17 +117,18 @@ npm run test:browser
 node tests/scale.cjs
 ```
 
-If npm is unavailable, run the ten browser scripts listed in [package.json](package.json) directly with Node. Set `AQUAOPS_PLAYWRIGHT` to an existing Playwright package path if needed. Tests create ignored synthetic fixtures, not live facility records. The app itself requires no Playwright package.
+If npm is unavailable, run the eleven browser scripts listed in [package.json](package.json) directly with Node. Set `AQUAOPS_PLAYWRIGHT` to an existing Playwright package path if needed. Tests create ignored synthetic fixtures, not live facility records. The app itself requires no Playwright package.
 
 ## Development status and limitations
 
 This is a locally usable MVP within the documented scope, not a hosted or production-certified system. Configured staffing and chemistry warnings do not prove compliance or pool safety. Authorized operators must verify credentials, thresholds, procedures and observations.
 
-Remaining work includes independent security/privacy/accessibility and facility safety review, protected off-device recovery rehearsal, network TLS/MFA/hosting, malware scanning, formal retention/purge, encrypted storage and scheduled off-device backups. Operating-hour/category notes are not a comprehensive policy engine. Offset-free timestamps need manual DST ambiguity review. No external invitations/SMS/email or generative AI are configured. [Release readiness](AQUAOPS_RELEASE_READINESS.md) lists exact boundaries.
+Remaining work includes independent security/privacy/accessibility and facility safety review, protected off-device recovery rehearsal, network TLS/MFA/hosting, malware scanning, formal retention/purge, encrypted storage and scheduled off-device backups. Reviewed structured settings enforce configured weekly hours, areas, positions and qualification requirements; legacy notes remain informational. Holiday exceptions and broader employment/safety policies need separate review. Offset-free timestamps need manual DST ambiguity review. No external invitations/SMS/email or generative AI are configured. [Release readiness](AQUAOPS_RELEASE_READINESS.md) lists exact boundaries.
 
 ## Documentation
 
 - [Administrator guide](AQUAOPS_ADMIN_GUIDE.md) · [Employee guide](AQUAOPS_EMPLOYEE_GUIDE.md)
+- [UI/UX optimization and verified before/after screenshots](AQUAOPS_UI_UX_OPTIMIZATION_REPORT.md)
 - [Date/time presentation, gear and header menus](AQUAOPS_UI_CONSISTENCY_REPORT.md)
 - [Navigation, notifications and employee calendar](AQUAOPS_UX_REFINEMENT_REPORT.md)
 - [Recurring schedules and publication](AQUAOPS_RECURRING_SCHEDULING.md)

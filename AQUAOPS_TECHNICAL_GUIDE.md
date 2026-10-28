@@ -6,7 +6,7 @@ For facility setup and a practical handover/recovery rehearsal, use [the local p
 
 ## Weekly Team Schedule
 
-Managers can open **Schedule** for a Monday–Sunday time grid with area-coloured shift blocks, overlap lanes, overnight continuations, filters, CSV, keyboard-accessible details/editing and mobile Day view. Dashed coverage warnings open the matching recommendation requirement. [Calendar guide and local-time/DST behavior](AQUAOPS_TEAM_SCHEDULE.md). The manager homepage and employee portal are unchanged.
+Managers can open **Schedule** for a Monday–Sunday time grid with area-coloured shift blocks, overlap lanes, overnight continuations, filters, CSV, keyboard-accessible details/editing and mobile Day view. Dashed coverage warnings open the matching recommendation requirement. [Calendar guide and local-time/DST behavior](AQUAOPS_TEAM_SCHEDULE.md). The compact original manager dashboard remains; the employee home leads with the next confirmed shift.
 
 ## Product polish and demonstration
 
@@ -240,3 +240,10 @@ frontend/time-grid.js extracts manager grid rendering/placement for the own-data
 ## Protocol 13: presentation-only consistency
 
 frontend/format.js centralizes civil date, local clock and offset instant presentation with cached Intl formatters. format.dateTime preserves offset-free DST endpoint components and localizes offset-bearing instants. frontend/presentation.js applies the same formatter to legacy/free-text display text and accessible labels without touching model state, attributes containing IDs/URLs, native editing values, code/JSON or exports. Structured date/time fields and calendars call the utility directly. backend/experience.js defaults clock preference to 12-hour, preserves explicit 24-hour choices and reads legacy auto as 12 without database migration. Preferences load before initial render. frontend/menus.js coordinates native details header menus without replacing their keyboard semantics. Protocol 13 launcher/client checks reject mixed old/new servers. No scheduling/eligibility/recurrence logic or workspace schema changed.
+
+
+## Reviewed structured policy (protocol 14)
+
+`frontend/facility-config.js` is shared by browser and server. Additive version-4 `facilityConfigDraft` is inactive; supervisor-reviewed `facilityConfig` supplies area/position/hour checks and baseline/position qualifications to the existing engine. POST `/api/management/facility-config-draft` and `/api/management/facility-config` require supervisor access, CSRF and the current revision; application also requires explicit review confirmation. Unfilled publication rows and generic coverage writes check enabled facility constraints. Legacy text is never inferred as policy, historical records remain and account roles are independent of positions.
+
+Calendar sheets reuse draft APIs and review rendering. Equipment sheets reuse explicit relationships and separately audited verification. Full backup/import compatibility retains optional settings; differing imported configuration is rejected instead of overwritten. Changed maintenance subcategories must be configured; historical classifications remain readable. See the optimization report for verification and limitations.

@@ -68,3 +68,10 @@ My Schedule now has Week (Monday–Sunday) and Day time-grid views, previous/nex
 ## Consistent dates and header menus
 
 Dates display as Oct 18, 2026; native date/time editing controls keep their original values and device-specific UI. Settings now uses a conventional gear. Choose 12-hour (default) or 24-hour in Time display; the preference applies to your own calendars, shift details and scheduling summaries after saving. Midnight is 12:00 AM and noon is 12:00 PM. Date/clock preferences never change an assignment. + New, the bell and avatar toggle normally, dismiss on outside click or Escape, and close each other when switched. Escape returns keyboard focus to the opening control; choosing a Quick Action focuses its workflow.
+
+
+## Optimized workday and request history
+
+My Dashboard places your next confirmed shift first, followed by coverage offers, accepted offers awaiting approval, due/overdue duties, certification reminders and announcements. Expand Update duty progress to save notes and completion; My Tasks retains progress-photo support. Submitting a credential does not verify it.
+
+Requests puts responses and manager approvals before coverage/volunteering workflows. Finalized records remain in counted Approved, Declined, Cancelled and Historical sections; expand a heading to review the full history. Accepted offers do not assign a shift until supervisor approval. Refresh your private schedule after approval; Day/Week details and coverage requests remain available. Notification read status acknowledges the message, not completion of the underlying work.
