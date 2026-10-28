@@ -1,5 +1,14 @@
 # AquaOps progress
 
+## Oct 28, 2026 — UI/UX optimization expedition (in progress, protocol 14)
+
+- Safety checkpoint **78cae19**; seven verified full database snapshots created at 07:56 UTC. Backup receipts are private under `.private-backups/optimization/backups.json`. Original `main.py` user edit remains unstaged. No retained data reset, GitHub push, deployment or external communication.
+- Implemented flat accessible manager navigation; labeled coverage indicators; clickable roster records and equipment; equipment detail/verification sheet; calendar planning/editing sheets using the existing draft/recurrence engine; next-shift-first employee dashboard with duty progress; pending-first requests and collapsed finalized history.
+- Added structured facility areas, roles/qualifications, weekly hours and maintenance categories, resumable inactive drafts and explicit authorized review. Shared scheduling eligibility and atomic publication enforce enabled rules; legacy notes and records are preserved. Added structured operational staffing/checklist/chemistry controls.
+- Evidence so far: original **148 automated tests pass**, **3 new policy/API/recovery tests pass**, new Edge optimization suite passes including setup draft/reload/review and unchanged assignments. Existing main, access, portal, chemistry, recommendations, calendar and polish browser suites pass; final recurrence/UX/consistency rerun is in progress. Before/after fictional screenshots are in `docs/review/optimization/`.
+- Only the manager design board was supplied in the goal attachment; employee work follows the explicit written hierarchy and existing branding. Final full verification, release documentation, retained-preview restart and completion audit remain.
+
+
 ## Oct 20, 2026 — Final UI consistency (protocol 13)
 
 - Validated local implementation: **f147cfa**.

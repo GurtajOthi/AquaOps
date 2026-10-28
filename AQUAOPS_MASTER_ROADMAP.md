@@ -75,3 +75,8 @@ Local single-facility product, not a multi-tenant hosted platform. Separate faci
 Validated local implementation checkpoint: `d4658b1`. Public GitHub history was not updated by this UX release.
 
 Validated local implementation checkpoint: `f147cfa`. No GitHub push or deployment.
+
+
+## Oct 28 UI/UX optimization — current milestone
+
+Grouped navigation, actionable labeled coverage, equipment detail sheet, on-calendar planning/editing, next-shift-first employee home, compact request history and reviewed structured facility policy are implemented. Compatibility retains version-4 workspaces and original three-column layout. Shared policy checks now drive assignments and publication. See `AQUAOPS_PROGRESS.md`; final regression/visual verification is still in progress.

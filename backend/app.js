@@ -67,6 +67,8 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
     if(!input||typeof input!=='object')fail(400,'Missing record.');
     const record={id:old?.id||randomUUID()};
     for(const key of Object.keys(M.schemas[kind]))record[key]=input[key]??'';
+    if(['shifts','coverage'].includes(kind)){const position=input.position??old?.position;if(position)record.position=position;}
+    if(kind==='tasks'){record.maintenanceCategory=input.maintenanceCategory??old?.maintenanceCategory??'';if(record.maintenanceCategory&&record.maintenanceCategory!==old?.maintenanceCategory&&!load().state.facilityConfig?.maintenanceCategories.includes(record.maintenanceCategory))fail(400,'Choose a configured maintenance category.');}
     if(kind==='staff')record.status=input.status||old?.status||'Active';
     if(['chemistry','reports','chemistryactions','incidents'].includes(kind)){record.recordedAt=old?old.recordedAt:new Date().toISOString();record.legacyTime=old?.legacyTime||'';}
     record.createdBy=old?(old.createdBy||''):user.username;
@@ -118,7 +120,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       const mutating=!['GET','HEAD'].includes(req.method);
       if(mutating){const origin=req.headers.origin;const expected=`http://${req.headers.host}`;if((origin&&origin!==expected)||req.headers['sec-fetch-site']==='cross-site')fail(403,'Cross-site request denied.');if(req.headers['x-aquaops-client']!=='1')fail(403,'Missing application request header.');}
       let user=session(req);
-      if(route==='/api/session'&&req.method==='GET'){json(res,200,{app:'AquaOps',protocol:13,dataLocation,demo:demoMode,...(user?{user:publicUser(user),csrf:user.csrf,expiresAt:user.expires}:{user:null,setupRequired:!db.prepare('SELECT id FROM users LIMIT 1').get()})});return true;}
+      if(route==='/api/session'&&req.method==='GET'){json(res,200,{app:'AquaOps',protocol:14,dataLocation,demo:demoMode,...(user?{user:publicUser(user),csrf:user.csrf,expiresAt:user.expires}:{user:null,setupRequired:!db.prepare('SELECT id FROM users LIMIT 1').get()})});return true;}
       if(['/api/setup','/api/login'].includes(route)&&req.method==='POST'){
         const key=req.socket.remoteAddress,attempt=loginAttempts.get(key);if(attempt&&attempt.until>Date.now()&&attempt.count>=20)fail(429,'Too many authentication attempts. Wait 15 minutes.');
         loginAttempts.set(key,{count:(attempt?.until>Date.now()?attempt.count:0)+1,until:attempt?.until>Date.now()?attempt.until:Date.now()+900000});
@@ -195,7 +197,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
         const result=transaction(()=>{const current=load();if(data.revision!==undefined&&data.revision!==current.revision)fail(409,'Workspace changed. Refresh before importing.');const next=structuredClone(current.state);
           for(const row of [...incoming.shifts,...incoming.coverage])if(row.seriesId&&!db.prepare('SELECT id FROM schedule_series WHERE id=?').get(row.seriesId))fail(409,'Recurring schedules require full SQLite recovery so draft, series and cancellation history remain linked.');
           for(const kind of collections)for(const row of incoming[kind]){const existing=next[kind].find(r=>r.id===row.id);if(existing&&!same(existing,row))fail(409,`Conflicting ${kind} record. Import cancelled; no records changed.`);if(!existing)next[kind].push(row);}
-          for(const key of ['schedulingPolicy','facilitySetup','chemistryParameters','coveragePolicy','setupDraft'])if(incoming[key]!==undefined){if(next[key]!==undefined&&!same(next[key],incoming[key]))fail(409,'Conflicting facility configuration. Import cancelled; no records changed.');next[key]=incoming[key];}
+          for(const key of ['schedulingPolicy','facilitySetup','chemistryParameters','coveragePolicy','setupDraft','facilityConfig','facilityConfigDraft'])if(incoming[key]!==undefined){if(next[key]!==undefined&&!same(next[key],incoming[key]))fail(409,'Conflicting facility configuration. Import cancelled; no records changed.');next[key]=incoming[key];}
           for(const f of parsedFiles){if(typeof f.id!=='string'||!/^[a-zA-Z0-9-]{1,100}$/.test(f.id))fail(400,'Invalid file ID.');const existing=db.prepare('SELECT * FROM files WHERE id=?').get(f.id);if(existing&&!Buffer.from(existing.bytes).equals(f.bytes))fail(409,'Conflicting document file.');if(!existing)db.prepare('INSERT INTO files VALUES(?,?,?,?)').run(f.id,f.name,f.type,f.bytes);}
           for(const d of next.documents)if(d.fileId&&!db.prepare('SELECT id FROM files WHERE id=?').get(d.fileId))fail(400,'Backup is missing a document file.');
           for(const update of next.taskupdates)if(update.fileId&&(!next.documents.some(d=>d.fileId===update.fileId)||!db.prepare('SELECT id FROM files WHERE id=?').get(update.fileId)))fail(400,'Backup is missing a linked task progress photo or document record.');
@@ -281,6 +283,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
               if(data.record.portalStaffId!==undefined){if(!supervisor(user))fail(403,'Only supervisors can assign private employee duties.');const staffId=data.record.portalStaffId;if(typeof staffId!=='string')fail(400,'Choose an employee identity.');if(staffId){const employee=state.staff.find(p=>p.id===staffId&&(p.status!=='Inactive'||bound===staffId));if(!employee)fail(400,'Choose an active employee for this duty.');db.prepare('INSERT INTO task_staff VALUES(?,?) ON CONFLICT(taskId) DO UPDATE SET staffId=excluded.staffId').run(record.id,staffId);record.owner=employee.name;}else db.prepare('DELETE FROM task_staff WHERE taskId=?').run(record.id);if(staffId!==(bound||''))audit(user.username,'Set private employee task binding',{taskId:record.id,staffId:bound||''},{taskId:record.id,staffId});}
               else if(bound&&old&&record.owner!==old.owner){db.prepare('DELETE FROM task_staff WHERE taskId=?').run(record.id);audit(user.username,'Clear employee task binding after owner change',{taskId:record.id,staffId:bound},null);}
             }
+            if(kind==='coverage'){const issues=require('../frontend/facility-config').issues(state.facilityConfig,record);if(issues.length)fail(400,issues.join('; '));}
             if(kind==='shifts'){const issues=M.schedulingIssues(state,record.staffId,record);if(issues.length)fail(400,issues.join('; '));}
             if(kind==='inventory')stockHistory(state,old,record,user,old?'Quantity edited':'Initial stock');
             if(kind==='chemistryactions')chemistryFollowup(state,record,old,user);

@@ -6,7 +6,7 @@ const {initializeDemo,password}=require('../tools/demo.cjs'),{createServer}=requ
  try{
   browser=await chromium.launch({headless:true,...(process.env.AQUAOPS_BROWSER_CHANNEL?{channel:process.env.AQUAOPS_BROWSER_CHANNEL}:{})});const manager=await browser.newPage({viewport:{width:1280,height:900}}),errors=[];manager.on('pageerror',e=>errors.push(e.message));manager.on('dialog',d=>d.accept());
   const login=async(p,username)=>{await p.goto(base);await p.getByLabel('Username',{exact:true}).fill(username);await p.getByLabel('Password',{exact:true}).fill(password);await p.getByRole('button',{name:'Sign in',exact:true}).click();await p.locator('nav[aria-label="Main navigation"]:visible').waitFor();};
-  const nav=async(p,name)=>{await p.getByRole('link',{name,exact:true}).first().click();await p.waitForFunction(()=>!busy);};
+  const nav=async(p,name)=>{await require('./navigation.cjs')(p,name);await p.waitForFunction(()=>!busy);};
   const submit=async(p,f,fields,button)=>{for(const [name,v]of Object.entries(fields)){const el=f.locator('[name="'+name+'"]');if(await el.evaluate(n=>n.tagName==='SELECT'))await el.selectOption(v);else await el.fill(v);}const response=p.waitForResponse(r=>r.url().includes('/api/')&&r.request().method()==='POST');await f.getByRole('button',{name:button,exact:true}).click();const result=await response;assert.ok(result.ok(),await result.text());await p.waitForFunction(()=>!busy);};
   const ready=()=>manager.locator('.recommendation-list .recommendation-candidate').first().waitFor();
   const workspace=()=>manager.evaluate(()=>fetch('/api/workspace').then(r=>r.json()));
