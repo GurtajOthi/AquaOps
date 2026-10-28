@@ -9,7 +9,7 @@ let sessionEpoch=0,expiryTimer=null,sessionCheck=null;
 let tableViews=new Map();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
-const notice=s=>{const message=$('#message');message.textContent=s;message.classList.toggle('message-success',/^(Saved |Signed |Account created|Account updated|Password changed|Latest facility data)/.test(s));};
+const notice=s=>{const message=$('#message');message.replaceChildren();message.classList.toggle('message-success',/^(Saved |Signed |Account created|Account updated|Password changed|Latest facility data)/.test(s));if(!s)return;const text=document.createElement('span'),dismiss=document.createElement('button');text.textContent=s;dismiss.type='button';dismiss.textContent='×';dismiss.setAttribute('aria-label','Dismiss status message');dismiss.onclick=()=>{message.replaceChildren();message.classList.remove('message-success');};message.append(text,dismiss);};
 const when=r=>r.recordedAt?AquaFormat.dateTime(r.recordedAt):`${AquaFormat.time(r.legacyTime)} (legacy; date unknown)`;
 const chemistryWhen=r=>M.chemistryTimestamp(r)===null?'Unknown measurement/save date':`${r.measuredAt?'Measured':'Saved'}: ${AquaFormat.dateTime(r.measuredAt||r.recordedAt)}`;
 const sourceTime=(kind,r)=>kind==='chemistry'?(M.chemistryTimestamp(r)===null?null:new Date(M.chemistryTimestamp(r)).toISOString()):r.recordedAt||r.updatedAt||null;
