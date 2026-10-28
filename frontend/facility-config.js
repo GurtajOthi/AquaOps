@@ -13,7 +13,7 @@
   if(!Array.isArray(c.hours)||c.hours.length!==7||c.hours.some((h,i)=>!h||h.day!==i||typeof h.closed!=='boolean'||Object.keys(h).some(k=>!['day','closed','start','end'].includes(k))||![h.start,h.end].every(v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v))||(!h.closed&&h.start===h.end)))throw Error('Enter seven distinct operating days and valid opening/closing times. Equal times are ambiguous; use closed or an explicit overnight interval.');
   if(['enforceAreas','enforceHours','enforceRoles'].some(k=>typeof c[k]!=='boolean'))throw Error('Choose explicit scheduling enforcement settings.');
   if(!draft&&(!c.areas.length||!c.roles.length))throw Error('Add at least one pool area and staff position before verification.');
-  if(c.reviewedAt!==undefined&&(!Number.isFinite(Date.parse(c.reviewedAt))||!name(c.reviewedBy)||!c.reviewedBy.trim()))throw Error('Invalid facility configuration review history.');
+  if(c.reviewedAt!==undefined&&(typeof c.reviewedAt!=='string'||!Number.isFinite(Date.parse(c.reviewedAt))||!name(c.reviewedBy)||!c.reviewedBy.trim()))throw Error('Invalid facility configuration review history.');
   return c;
  }
  const lower=v=>String(v||'').trim().toLowerCase();
