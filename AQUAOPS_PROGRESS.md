@@ -1,5 +1,13 @@
 # AquaOps progress
 
+## Oct 30–Nov 1, 2026 — Command search and guided onboarding (in progress)
+
+- New objective read from attachment 981e190a-a249-4ee9-ae47-862633fa20c4; both references inspected. Checkpoint b4d7c93 and three verified retained-data snapshots in .private-backups/search-onboarding/backups.json preserve actual/normal/presentation revisions 0/5/3 and counts 0/125/122. User main.py edit retained.
+- Global command palette implemented with shared header icon, Ctrl/Cmd K, keyboard navigation, Escape/outside dismissal, focus management, debounced server-backed groups and in-memory permitted recent actions. Search uses safe SQL field projections, Unicode folding, limits, parameter binding and role/record filters; no incident bodies, staff contacts/notes, query persistence or external provider. Existing forms, record focus, equipment sheets and calendar creation are reused.
+- Verified 152 automated tests (151 existing plus search authorization/relevance/privacy/isolation tests); browser-search.cjs passed manager/employee/admin keyboard, record/equipment/duty/own-shift, direct action and mobile flows. Search checkpoint is local only.
+- Next: implement six-step aggregate onboarding with staged configuration, resumable versioned drafts, review/impact warnings and explicit authorized atomic application; retain the existing advanced configuration APIs. Final full regression, screenshots and AQUAOPS_SEARCH_ONBOARDING_REPORT.md remain. No push or deployment.
+
+
 ## Oct 28, 2026 — UI/UX optimization (protocol 14; engineering verified)
 
 - Checkpoint **78cae19** preceded changes; implementation **32b3f70**, final fixes **06f5bd6**, dismissible feedback **4c945f0**. Preserved original dashboard; added grouped navigation, labeled coverage, equipment and calendar planning/editing sheets, next-shift-first employee home with duty progress, pending-first requests and compact history.

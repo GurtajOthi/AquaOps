@@ -111,6 +111,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
     return {name,type,bytes};
   }
   const portal=require('./portal').createPortal({db,load,save,transaction,audit,parseFile});
+  const search=require('./search').createSearch({db,load,portal});
   const scheduling=require('./recurring').createScheduling({db,load,save,transaction,audit});
   const experience=require('./experience').createExperience({db,load,save,transaction,audit,portal});
   async function handle(req,res){
@@ -120,7 +121,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       const mutating=!['GET','HEAD'].includes(req.method);
       if(mutating){const origin=req.headers.origin;const expected=`http://${req.headers.host}`;if((origin&&origin!==expected)||req.headers['sec-fetch-site']==='cross-site')fail(403,'Cross-site request denied.');if(req.headers['x-aquaops-client']!=='1')fail(403,'Missing application request header.');}
       let user=session(req);
-      if(route==='/api/session'&&req.method==='GET'){json(res,200,{app:'AquaOps',protocol:14,dataLocation,demo:demoMode,...(user?{user:publicUser(user),csrf:user.csrf,expiresAt:user.expires}:{user:null,setupRequired:!db.prepare('SELECT id FROM users LIMIT 1').get()})});return true;}
+      if(route==='/api/session'&&req.method==='GET'){json(res,200,{app:'AquaOps',protocol:15,dataLocation,demo:demoMode,...(user?{user:publicUser(user),csrf:user.csrf,expiresAt:user.expires}:{user:null,setupRequired:!db.prepare('SELECT id FROM users LIMIT 1').get()})});return true;}
       if(['/api/setup','/api/login'].includes(route)&&req.method==='POST'){
         const key=req.socket.remoteAddress,attempt=loginAttempts.get(key);if(attempt&&attempt.until>Date.now()&&attempt.count>=20)fail(429,'Too many authentication attempts. Wait 15 minutes.');
         loginAttempts.set(key,{count:(attempt?.until>Date.now()?attempt.count:0)+1,until:attempt?.until>Date.now()?attempt.until:Date.now()+900000});
@@ -144,6 +145,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       res.aquaUser=user;
       requestContext.getStore().user=user;
       if(mutating&&req.headers['x-csrf-token']!==user.csrf)fail(403,'Session token is missing or expired. Reload and sign in again.');
+      if(route==='/api/search'&&req.method==='POST'){const data=await body(req),current=session(req);if(!current)fail(401,'Sign in to use AquaOps.');json(res,200,search.search(current,data.query));return true;}
       if(route==='/api/logout'&&req.method==='POST'){const token=(req.headers.cookie||'').match(/aquaops_session=([a-f0-9]{64})/);if(token)db.prepare('DELETE FROM sessions WHERE token=?').run(sha(token[1]));cookie(res,'');json(res,200,{ok:true});return true;}
       if(route==='/api/password'&&req.method==='POST'){const data=await body(req);if(!await checkPassword(data.current,user.password))fail(403,'Current password is incorrect.');const password=await hashPassword(data.password);transaction(()=>{db.prepare('UPDATE users SET password=? WHERE id=?').run(password,user.id);db.prepare('DELETE FROM sessions WHERE userId=?').run(user.id);audit(user.username,'Change own password',null,null);});json(res,200,startSession(res,user));return true;}
       if(route==='/api/scheduling'||route.startsWith('/api/scheduling/')){const result=await scheduling.handle(route,req,user,mutating?await body(req):null);json(res,200,result);return true;}
