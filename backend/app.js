@@ -78,6 +78,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
     if(kind==='tasks'&&old?.inspectionId)record.inspectionId=old.inspectionId;
     if(kind==='tasks')record.equipmentId=input.equipmentId??old?.equipmentId??'';
     if(kind==='equipment'){
+      record.area=old?.area||'';record.archived=old?.archived||false;
       if(old&&old.status!=='Running'&&record.status==='Running')fail(409,'A supervisor must verify equipment operational status before returning it to Running.');
       record.statusRecordedAt=old&&old.status===record.status?(old.statusRecordedAt||old.updatedAt||record.updatedAt):record.updatedAt;
     }
@@ -111,6 +112,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
     return {name,type,bytes};
   }
   const portal=require('./portal').createPortal({db,load,save,transaction,audit,parseFile});
+  const onboarding=require('./onboarding').createOnboarding({load,save,transaction});
   const search=require('./search').createSearch({db,load,portal});
   const scheduling=require('./recurring').createScheduling({db,load,save,transaction,audit});
   const experience=require('./experience').createExperience({db,load,save,transaction,audit,portal});
@@ -145,6 +147,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       res.aquaUser=user;
       requestContext.getStore().user=user;
       if(mutating&&req.headers['x-csrf-token']!==user.csrf)fail(403,'Session token is missing or expired. Reload and sign in again.');
+      if(route.startsWith('/api/management/onboarding-wizard')){const result=await onboarding.handle(route,req,user,mutating?await body(req):null);json(res,200,result);return true;}
       if(route==='/api/search'&&req.method==='POST'){const data=await body(req),current=session(req);if(!current)fail(401,'Sign in to use AquaOps.');json(res,200,search.search(current,data.query));return true;}
       if(route==='/api/logout'&&req.method==='POST'){const token=(req.headers.cookie||'').match(/aquaops_session=([a-f0-9]{64})/);if(token)db.prepare('DELETE FROM sessions WHERE token=?').run(sha(token[1]));cookie(res,'');json(res,200,{ok:true});return true;}
       if(route==='/api/password'&&req.method==='POST'){const data=await body(req);if(!await checkPassword(data.current,user.password))fail(403,'Current password is incorrect.');const password=await hashPassword(data.password);transaction(()=>{db.prepare('UPDATE users SET password=? WHERE id=?').run(password,user.id);db.prepare('DELETE FROM sessions WHERE userId=?').run(user.id);audit(user.username,'Change own password',null,null);});json(res,200,startSession(res,user));return true;}
@@ -199,7 +202,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
         const result=transaction(()=>{const current=load();if(data.revision!==undefined&&data.revision!==current.revision)fail(409,'Workspace changed. Refresh before importing.');const next=structuredClone(current.state);
           for(const row of [...incoming.shifts,...incoming.coverage])if(row.seriesId&&!db.prepare('SELECT id FROM schedule_series WHERE id=?').get(row.seriesId))fail(409,'Recurring schedules require full SQLite recovery so draft, series and cancellation history remain linked.');
           for(const kind of collections)for(const row of incoming[kind]){const existing=next[kind].find(r=>r.id===row.id);if(existing&&!same(existing,row))fail(409,`Conflicting ${kind} record. Import cancelled; no records changed.`);if(!existing)next[kind].push(row);}
-          for(const key of ['schedulingPolicy','facilitySetup','chemistryParameters','coveragePolicy','setupDraft','facilityConfig','facilityConfigDraft'])if(incoming[key]!==undefined){if(next[key]!==undefined&&!same(next[key],incoming[key]))fail(409,'Conflicting facility configuration. Import cancelled; no records changed.');next[key]=incoming[key];}
+          for(const key of ['schedulingPolicy','facilitySetup','chemistryParameters','coveragePolicy','setupDraft','facilityConfig','facilityConfigDraft','facilityProfile','onboardingDraft','onboardingCompletion'])if(incoming[key]!==undefined){if(next[key]!==undefined&&!same(next[key],incoming[key]))fail(409,'Conflicting facility configuration. Import cancelled; no records changed.');next[key]=incoming[key];}
           for(const f of parsedFiles){if(typeof f.id!=='string'||!/^[a-zA-Z0-9-]{1,100}$/.test(f.id))fail(400,'Invalid file ID.');const existing=db.prepare('SELECT * FROM files WHERE id=?').get(f.id);if(existing&&!Buffer.from(existing.bytes).equals(f.bytes))fail(409,'Conflicting document file.');if(!existing)db.prepare('INSERT INTO files VALUES(?,?,?,?)').run(f.id,f.name,f.type,f.bytes);}
           for(const d of next.documents)if(d.fileId&&!db.prepare('SELECT id FROM files WHERE id=?').get(d.fileId))fail(400,'Backup is missing a document file.');
           for(const update of next.taskupdates)if(update.fileId&&(!next.documents.some(d=>d.fileId===update.fileId)||!db.prepare('SELECT id FROM files WHERE id=?').get(update.fileId)))fail(400,'Backup is missing a linked task progress photo or document record.');

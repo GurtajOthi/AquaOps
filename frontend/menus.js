@@ -1,6 +1,6 @@
 /* Coordinated native-details menus preserve built-in keyboard toggle semantics. */
 const AquaMenus={
- selector:'.notification-menu,.account-menu,#quick-actions,.navigation-menu',
+ selector:'.notification-menu,.account-menu,#quick-actions,.navigation-menu,.getting-started',
  closeOutside(target){for(const menu of document.querySelectorAll(this.selector))if(!menu.contains(target))menu.open=false;},
  closeAll(){for(const menu of document.querySelectorAll(this.selector))menu.open=false;}
 };
