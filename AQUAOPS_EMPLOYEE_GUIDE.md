@@ -75,3 +75,7 @@ Dates display as Oct 18, 2026; native date/time editing controls keep their orig
 My Dashboard places your next confirmed shift first, followed by coverage offers, accepted offers awaiting approval, due/overdue duties, certification reminders and announcements. Expand Update duty progress to save notes and completion; My Tasks retains progress-photo support. Submitting a credential does not verify it.
 
 Requests puts responses and manager approvals before coverage/volunteering workflows. Finalized records remain in counted Approved, Declined, Cancelled and Historical sections; expand a heading to review the full history. Accepted offers do not assign a shift until supervisor approval. Refresh your private schedule after approval; Day/Week details and coverage requests remain available. Notification read status acknowledges the message, not completion of the underlying work.
+
+## Find your work quickly
+
+Use the header search button before the bell, or Ctrl+K / Cmd+K. Type your shift area/date, assigned task or approved document name. Search suggestions show only your permitted pages and actions; arrows and Enter open a result, Escape closes, and clicking outside dismisses. Your own shift opens its read-only detail. Search does not give access to coworkers' private records, supervisor setup or confidential incidents. Recent action suggestions are kept only in memory. Existing task, checklist, chemistry and request permissions still apply.

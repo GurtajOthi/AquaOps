@@ -103,7 +103,7 @@ Twelve fictional employees, qualifications, gaps, operations/history, sample doc
 
 ## Testing and verification
 
-Latest local verification: **151 automated tests, eleven Edge browser suites, and a 2,001-record persistence/recovery smoke test passed**. The current local feature release includes recurring scheduling and draft/publication regressions; This local release has not been pushed to GitHub. Coverage includes roles, CRUD, scheduling conflicts, offer/accept/approve, private employee workflows, uploads, CSRF/revocation, stale updates, recovery and responsive layouts. [Latest UI results and screenshots](AQUAOPS_UI_UX_OPTIMIZATION_REPORT.md).
+Latest local verification: **157 automated tests, thirteen Edge browser suites, and a 2,001-record persistence/recovery smoke test passed**. The current local feature release includes recurring scheduling and draft/publication regressions; This local release has not been pushed to GitHub. Coverage includes roles, CRUD, scheduling conflicts, offer/accept/approve, private employee workflows, uploads, CSRF/revocation, stale updates, recovery and responsive layouts. [Search/onboarding results and screenshots](AQUAOPS_SEARCH_ONBOARDING_REPORT.md).
 
 ```powershell
 node --test tests/*.test.js
@@ -117,7 +117,7 @@ npm run test:browser
 node tests/scale.cjs
 ```
 
-If npm is unavailable, run the eleven browser scripts listed in [package.json](package.json) directly with Node. Set `AQUAOPS_PLAYWRIGHT` to an existing Playwright package path if needed. Tests create ignored synthetic fixtures, not live facility records. The app itself requires no Playwright package.
+If npm is unavailable, run the thirteen browser scripts listed in [package.json](package.json) directly with Node. Set `AQUAOPS_PLAYWRIGHT` to an existing Playwright package path if needed. Tests create ignored synthetic fixtures, not live facility records. The app itself requires no Playwright package.
 
 ## Development status and limitations
 
@@ -139,3 +139,11 @@ Remaining work includes independent security/privacy/accessibility and facility 
 - [Pilot checklist](AQUAOPS_LOCAL_PILOT_CHECKLIST.md) · [Release readiness](AQUAOPS_RELEASE_READINESS.md)
 
 Local databases, sessions/setup material, uploads, test fixtures and operational backups are excluded from publication. Never commit actual facility data or reuse demo credentials for real accounts.
+
+## Search and guided setup
+
+Use the header search icon or Ctrl+K / Cmd+K to find authorized records and actions. Arrow keys and Enter open results; Escape closes the palette. Staff, equipment, shifts, gaps, maintenance, inspections, chemistry, inventory and approved document metadata are role-filtered on the server. Employee search exposes only permitted own/assigned records. Incident contents and staff private fields are excluded. No external search provider or generative AI is involved.
+
+Facility Setup now guides supervisors through six steps: facility information, areas/equipment, staff/qualifications, scheduling, pool operations, and final review. Save progress resumes an inactive shared draft. Live settings change only after explicit authorized review, with confirmations for future scheduling effects and removals. Existing records and published shifts remain. The compact Getting Started menu disappears after completion. Timezone is metadata; keep server/browser clocks aligned with the facility. Wizard completion does not establish operational readiness or compliance.
+
+See [the feature report](AQUAOPS_SEARCH_ONBOARDING_REPORT.md) for acceptance evidence, fictional screenshots and limitations. Client/server protocol is 15; this release is local only.

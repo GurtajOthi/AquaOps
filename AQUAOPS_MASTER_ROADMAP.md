@@ -1,5 +1,12 @@
 # AquaOps master roadmap
 
+## Search and guided facility onboarding - November 1, 2026
+
+Complete and locally verified, protocol 15. Search depends on existing auth/navigation/record permissions; six-step setup depends on reviewed facility policy, eligibility and backup validation. Neither needs an external service. Acceptance: role/record/facility-safe bounded search, exact existing destinations, keyboard/mobile interaction; inactive resumable setup, required review/confirmations, retained accounts/history/shifts, configured areas in scheduling and future coverage checks. Evidence: 157 automated tests, thirteen Edge browser suites, 2,001-record search/restart/CSV/full-recovery smoke. Local checkpoints b4d7c93, bf2ea41 and 2c20a62; final documentation checkpoint follows. See AQUAOPS_SEARCH_ONBOARDING_REPORT.md for requirement-by-requirement evidence and fictional captures.
+
+Remaining priorities: independent security/privacy/accessibility/safety review; timezone-aware scheduling beyond workstation-local metadata; holiday exceptions; production hosting prerequisites. No invitation service or generative model is claimed. No GitHub publication/deployment. Existing UI roadmap entries below describe earlier releases.
+
+
 ## Final UI consistency — Oct 20, 2026
 
 Complete locally: conventional settings gear, centralized human-readable dates throughout live routes, coordinated Quick Actions/bell/account menus, and 12-hour calendar default with persistent 24-hour option. Acceptance evidence: 148 automated tests, ten Edge suites and 2,001-record recovery smoke; raw records/native values/CSV unchanged. [Report and screenshots](AQUAOPS_UI_CONSISTENCY_REPORT.md). Protocol 13; no data migration or external publication.

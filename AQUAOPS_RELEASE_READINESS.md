@@ -1,5 +1,14 @@
 # AquaOps local release readiness
 
+## Current local feature release - protocol 15
+
+**Complete and tested locally:** shared authorized global command search, direct navigation/actions, six-step staged facility onboarding, save/resume, review/confirmation, compatibility/recovery and scheduling integration. 157 automated tests, thirteen Edge suites and the 2,001-record search/persistence/recovery smoke pass. See AQUAOPS_SEARCH_ONBOARDING_REPORT.md for scope, screenshots and acceptance evidence. Original dashboard and private employee workflows remain.
+
+**Implemented with operational review required:** facility-specific chemistry limits, qualifications and hours/coverage policy. Configuration completion is not regulatory/safety approval. Timezone is validated metadata; existing calendars remain workstation/browser-local. New staff records require separate account and credential verification.
+
+**Not established:** independently audited production security/privacy/accessibility or regulatory readiness; multi-facility cloud tenancy, multi-timezone scheduling and holiday exceptions. No public deployment or external notifications. Earlier release notes below are historical.
+
+
 ## Current local UI release — protocol 14
 
 Grouped manager navigation, labeled coverage, equipment and scheduling sheets, next-shift-first employee home, compact request history and reviewed structured facility policy are implemented. **151 automated tests and eleven Edge browser suites pass**; see [optimization report](AQUAOPS_UI_UX_OPTIMIZATION_REPORT.md) for before/after captures, exact behavior and remaining review. The employee design board was not attached; comparison against it remains unverified. Existing accounts/records and the original dashboard are preserved. This remains a local single-facility release with independent security, privacy, accessibility and safety review prerequisites.
