@@ -20,6 +20,7 @@ function verifyBackup(file){
     const tables=new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(r=>r.name));
     require('../backend/experience').validateStored(db,state);
     require('../backend/employees').validateStored(db,state);
+    require('../backend/connected').validateStored(db,state);
     for(const [table,kind]of [['schedule_drafts','draft'],['schedule_templates','template'],['schedule_series','series'],['schedule_archive','archive']])if(tables.has(table))for(const row of db.prepare(`SELECT id,body FROM ${table}`).all()){const value=JSON.parse(row.body);if(value.id!==row.id)throw Error('Scheduling history identity mismatch.');require('../backend/recurring').validateStored(kind,value);}
     for(const row of [...state.shifts,...state.coverage])if(row.seriesId&&(!tables.has('schedule_series')||!db.prepare('SELECT id FROM schedule_series WHERE id=?').get(row.seriesId)))throw Error('Backup is missing recurring schedule series metadata.');
     if(state.demo&&(!tables.has('app_metadata')||db.prepare("SELECT value FROM app_metadata WHERE key='mode'").get()?.value!=='demo'))throw Error('Fictional demo backup is missing its persistent demo classification.');

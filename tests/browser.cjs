@@ -28,7 +28,8 @@ const {createServer}=require('../server');
       const layout=await page.locator('.original-dashboard > .card').evaluateAll(cards=>cards.map(c=>{const r=c.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width};}));
       assert.equal(layout.length,3);assert.ok(layout.every(c=>Math.abs(c.y-layout[0].y)<1),`Three columns at ${width}px`);
       assert.ok(layout[0].x<layout[1].x&&layout[1].x<layout[2].x);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-      assert.ok(await page.locator('.facility-logs').evaluate(e=>e.getBoundingClientRect().y)<750,`Compact empty dashboard at ${width}px`);
+      assert.ok(await page.locator('.original-dashboard').evaluate(e=>e.getBoundingClientRect().bottom)<750,`Compact original grid at ${width}px`);
+      await page.locator('#aqua-intelligence h2').waitFor();assert.ok(await page.locator('.facility-logs').evaluate(e=>e.getBoundingClientRect().top)>=await page.locator('#aqua-intelligence').evaluate(e=>e.getBoundingClientRect().bottom),`Logs follow Intelligence without overlap at ${width}px`);
       if(width===929)await page.screenshot({path:path.join(__dirname,'dashboard-empty-reference-width.png'),fullPage:true});
     }
     await page.setViewportSize({width:1280,height:900});
@@ -74,7 +75,7 @@ const {createServer}=require('../server');
     const templateId=await page.locator('#inspection-template option').nth(1).getAttribute('value');await page.locator('#inspection-template').selectOption(templateId);
     await fill('inspection',{'result-0':'Pass','notes-0':'Clear','result-1':'Fail','notes-1':'Replace damaged rescue tube',owner:'Sam',due:'2026-10-18',nextDue:'2026-10-18'},'Save inspection',201);
     assert.match(await page.locator('main').innerText(),/1 unresolved corrective actions/);
-    await page.locator('main details summary').click();assert.match(await page.locator('main details').innerText(),/Replace damaged rescue tube/);
+    await page.locator('[data-inspection] > summary').click();assert.match(await page.locator('[data-inspection]').innerText(),/Replace damaged rescue tube/);
     const inspectionId=await page.evaluate(()=>state.inspections[0].id),evidenceForm=page.locator(`form[data-kind="inspection-evidence"][data-id="${inspectionId}"]`);
     await evidenceForm.locator('[name="file"]').setInputFiles({name:'opening-evidence.txt',mimeType:'text/plain',buffer:Buffer.from('Opening evidence from browser')});
     await fill('inspection-evidence',{name:'Opening evidence',notes:'Checked rescue tube condition',access:'All staff'},'Attach evidence',201);
@@ -170,7 +171,7 @@ const {createServer}=require('../server');
     // Simulate another session updating the database while this page retains its revision.
     await nav('Tasks');await page.evaluate(async()=>{const s=await fetch('/api/session').then(r=>r.json()),w=await fetch('/api/workspace').then(r=>r.json());await fetch('/api/records/equipment',{method:'POST',headers:{'Content-Type':'application/json','X-AquaOps-Client':'1','X-CSRF-Token':s.csrf},body:JSON.stringify({revision:w.revision,record:{name:'Concurrent change',status:'Running',notes:'',nextDue:''}})});});
     await fill('tasks',{name:'Unsaved conflict task'},'Add record',409);assert.match(await page.locator('#message').innerText(),/Another user/);assert.equal(await page.locator('[name="name"]').inputValue(),'Unsaved conflict task');
-    const sessionMetadata=await page.evaluate(()=>fetch('/api/session').then(r=>r.json()));assert.equal(sessionMetadata.protocol,16);assert.ok(sessionMetadata.expiresAt>Date.now());
+    const sessionMetadata=await page.evaluate(()=>fetch('/api/session').then(r=>r.json()));assert.equal(sessionMetadata.protocol,17);assert.ok(sessionMetadata.expiresAt>Date.now());
     const sessionDb=new(require('node:sqlite').DatabaseSync)(path.join(dataDir,'aquaops.sqlite'));try{sessionDb.exec('UPDATE sessions SET expires=0');}finally{sessionDb.close();}
     await page.locator('.account-menu > summary').click();const expiredResponse=page.waitForResponse(r=>r.url().endsWith('/api/workspace'));await page.getByRole('button',{name:'Refresh data',exact:true}).click();assert.equal((await expiredResponse).status(),401);await page.getByRole('heading',{name:'Sign in to AquaOps',exact:true}).waitFor();await settled();
     assert.equal(await page.evaluate(()=>user),null);assert.equal(await page.evaluate(()=>state.tasks.length),0);assert.equal(await page.locator('[name="name"]').count(),0);assert.doesNotMatch(await page.locator('body').innerText(),/PRIVATE browser incident|Unsaved conflict task/);

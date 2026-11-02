@@ -1,5 +1,17 @@
 # AquaOps progress
 
+## November 2, 2026 — Intelligence and connected operations
+
+- Audited existing dashboard/portal, staff/onboarding/certifications, scheduling/recommendations, maintenance/equipment, inspections/chemistry/follow-ups, alerts/reports, search/setup, storage/auth/audit, tests/demo and documentation. Reused existing functionality; protected baseline with checkpoint 2fe8d42 and verified snapshots.
+- Added compact AquaOps Intelligence with source links, explicit rules/severity, filters, traceable acknowledgment/review, source-driven closure and changed-evidence reset. Original three-column dashboard/blue panel/Facility Logs remain.
+- Added 28-day deterministic assignment-readiness review and supervisor-initiated existing Coverage requests; offer acceptance and fresh supervisor approval still control assignment changes.
+- Added authorized employee/equipment chronological histories, 20-event keyset pagination/type filters, permitted evidence and current readiness summaries. No private incident/audit bodies exposed.
+- Connected existing inspection corrective tasks to equipment/employee and fingerprinted Pending/Verified/Changes requested work reviews. Existing operational equipment observation stays separate; completion does not auto-promote status.
+- Extended existing Reports with defined period metrics/equal prior period, current-snapshot labels, chart/data table, source drill-downs and CSV. Zoned instants preserved; legacy civil timestamps unchanged; uncertain hour totals withheld.
+- Verification: 173/173 automated tests, all 15 Edge browser suites and 2,001-record scale/recovery smoke pass. Fictional screenshots captured. Initial selector/CSV/environment issues corrected and rerun. No reported page errors.
+- Three retained databases: 23 original non-transient tables unchanged, two additive empty tables, revisions/record counts preserved. New full snapshots/restores passed, recovered sessions revoked. Original main.py user edit and local archives preserved. Previews now protocol 17 on existing ports, no reset/push/deployment.
+- Detailed report/acceptance/definitions: AQUAOPS_INTELLIGENCE_AND_CONNECTED_OPERATIONS_REPORT.md. Next: timezone migration and historical ledgers, multi-year retention/profiling, independent privacy/security/accessibility and supervised facility-policy/pilot review. Stop point: scoped local release verified; production and unsupported historical calculations explicitly remain outstanding.
+
 ## November 1, 2026 - employee UX final verification (protocol 16)
 
 - Completed responsive three-step employee creation and profile sections; optional secure portraits, normalized-email inspection/confirmation, isolated draft resume and idempotent final creation. Manager-entered credential evidence reuses protected Pending Certification requests and explicit supervisor approval; no automatic account, verified credential, availability assumption or invitation.
