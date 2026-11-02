@@ -1,5 +1,11 @@
 # AquaOps local release readiness
 
+## Current quality refinement — protocol 18
+
+**Complete and tested locally:** review note protection, source navigation/focus, stale pending versus accepted task work, facility-zoned instant formatting/DST labels, consistent focus/error/touch controls and measured formatter/request-local optimization. 177 automated tests, 16 Edge suites, 2,001-record persistence/recovery pass. Three retained databases preserve 25 non-transient table hashes; full snapshot/recovery verified. See AQUAOPS_PRODUCT_QUALITY_REPORT.md.
+
+**Unchanged prerequisites:** independent security/privacy/accessibility and device assessment, facility policy/regulatory review, protected backup retention and comprehensive zoned scheduling migration. Historical civil schedules are not converted. No production, safety, accessibility certification or hosted deployment is claimed.
+
 ## Current connected operations release — protocol 17
 
 **Complete and tested locally:** evidence-based dashboard insights/review lifecycle, proactive assignment-risk review and existing replacement approvals, authorized keyset employee/equipment timelines, explicit inspection/task/equipment workflow, fingerprinted supervisor work acceptance, source-defined period performance/chart/CSV. 173 automated tests, 15 Edge suites and 2,001-record scale/recovery smoke pass. See AQUAOPS_INTELLIGENCE_AND_CONNECTED_OPERATIONS_REPORT.md.

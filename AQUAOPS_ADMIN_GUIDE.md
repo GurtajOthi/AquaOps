@@ -1,5 +1,11 @@
 # AquaOps administrator and supervisor guide
 
+## Quality refinements and time display
+
+Intelligence keeps expanded evidence after a review save. Changing filters/view or refreshing asks before discarding unfinished notes; cancelling keeps them. Risk-dialog Escape/source navigation protects notes and returns keyboard focus when closed. Acknowledgment still does not complete operational work.
+
+Changed task evidence requires a fresh review request; current accepted work shows an acceptance summary. Equipment operational verification remains separate. Configure the facility timezone through reviewed onboarding for instant display; published civil schedules are unchanged. Calendar context explains any remaining local-zone mismatch. Review AQUAOPS_TIME_RULES.md before timezone changes or DST operation. No comprehensive schedule migration is implied.
+
 ## Connected operations (protocol 17)
 
 On Dashboard, AquaOps Intelligence shows three priorities. View All filters categories/status; expand Evidence & next action for the applied rule, dates, source records and workflow. Save Acknowledged/Under Review with a note. This does not resolve the operational condition; changed evidence returns to New. Review history remains traceable.

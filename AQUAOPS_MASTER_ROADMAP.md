@@ -1,5 +1,11 @@
 # AquaOps master roadmap
 
+## Product quality refinement — November 2, 2026 (protocol 18)
+
+Implemented/tested: unsaved-review guards, concise expanded intelligence context, dialog focus return, current/stale/accepted-work clarity, facility-zoned instant display with preserved civil data, shared compact control/focus/error styles, bounded formatter reuse and request-local notification state reuse. Baseline checkpoint 60d0a1f; implementation 9d770e6. Acceptance: 177 automated tests, 16 Edge suites, 2,001-record recovery smoke, 25 retained table hashes unchanged in all three workspaces. Detailed evidence/measurements: AQUAOPS_PRODUCT_QUALITY_REPORT.md; semantics: AQUAOPS_TIME_RULES.md.
+
+Next: independent accessibility/privacy/security and device review; explicit zoned scheduling migration/history disambiguation; multi-year retention/performance and supervised policy/usability pilot. No unrelated module, external dependency, push or deployment.
+
 ## Intelligence and connected operations — November 2, 2026
 
 Local protocol 17 complete within the documented scope. Original dashboard preserved; compact evidence-backed Intelligence, traceable review states, 28-day readiness forecasts, approval-safe proactive replacement requests, paginated private employee/equipment histories, explicit corrective-task equipment/employee association, fingerprinted work acceptance, and source-defined Reports comparisons/chart/CSV are integrated. Dependencies reuse current auth/CSRF/revision transactions, eligibility engine, protected files, existing requests and equipment verification; no new runtime service.

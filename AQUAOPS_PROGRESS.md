@@ -8,6 +8,7 @@
 - Shared instant formatting uses configured facility timezone, with explicit EDT/EST timeline labels. Civil schedules/expiry dates remain unchanged; calendars explain local arithmetic and mismatches. See AQUAOPS_TIME_RULES.md for migration boundaries.
 - Measured immutable formatter caching and request-local state sharing; no authorization/eligibility-result cache. Serial warm medians: Reports API 17.7→5.9ms, notifications 12.4→5.3ms, insights 12.1→9.2ms, 500 timeline stamps 37.4→3.2ms. Local synthetic observations only; search/large-directory speedups are not claimed.
 - Verification: 177 automated tests, all 16 Edge suites, final enhanced quality source/review/focus/stale-work journey and 2,001-record persistence/recovery smoke pass. Before/after fictional screenshots captured. Retained 25 non-transient table hashes match baseline in all three workspaces; main.py remains unchanged.
+- Implementation checkpoint 9d770e6. Final category/status/refresh cancellation and source/focus/stale-review browser checks passed; protocol 18 previews verified. Fresh full snapshots/restores retain all three workspaces, with recovered sessions revoked.
 - Final report: AQUAOPS_PRODUCT_QUALITY_REPORT.md. Remaining: comprehensive zoned-scheduling migration, independent assistive-technology/security/privacy review, operational validation, multi-year profiling/retention and deployment prerequisites. Local commits only, no push/deploy/reset.
 
 ## November 2, 2026 — Intelligence and connected operations

@@ -105,7 +105,7 @@ Twelve fictional employees, qualifications, gaps, operations/history, sample doc
 
 ## Testing and verification
 
-Latest local verification: **173 automated tests, fifteen Edge browser suites, and a 2,001-record persistence/recovery smoke test passed**. The current local feature release includes intelligence, connected histories, reviewed corrective work and recurring schedule publication. This local release has not been pushed to GitHub. Coverage includes roles, CRUD, scheduling conflicts, offer/accept/approve, private employee workflows, uploads, CSRF/revocation, stale updates, recovery and responsive layouts. [Connected operations verification and screenshots](AQUAOPS_INTELLIGENCE_AND_CONNECTED_OPERATIONS_REPORT.md).
+Latest local verification: **177 automated tests, sixteen Edge browser suites, and a 2,001-record persistence/recovery smoke test passed**. The current local feature release includes intelligence, connected histories, reviewed corrective work and recurring schedule publication. This local release has not been pushed to GitHub. Coverage includes roles, CRUD, scheduling conflicts, offer/accept/approve, private employee workflows, uploads, CSRF/revocation, stale updates, recovery and responsive layouts. [Quality verification and screenshots](AQUAOPS_PRODUCT_QUALITY_REPORT.md).
 
 ```powershell
 node --test tests/*.test.js
@@ -119,7 +119,7 @@ npm run test:browser
 node tests/scale.cjs
 ```
 
-If npm is unavailable, run the fifteen browser scripts listed in [package.json](package.json) directly with Node. Set `AQUAOPS_PLAYWRIGHT` to an existing Playwright package path if needed. Tests create ignored synthetic fixtures, not live facility records. The app itself requires no Playwright package.
+If npm is unavailable, run the sixteen browser scripts listed in [package.json](package.json) directly with Node. Set `AQUAOPS_PLAYWRIGHT` to an existing Playwright package path if needed. Tests create ignored synthetic fixtures, not live facility records. The app itself requires no Playwright package.
 
 ## Development status and limitations
 
@@ -148,7 +148,7 @@ Use the header search icon or Ctrl+K / Cmd+K to find authorized records and acti
 
 Facility Setup now guides supervisors through six steps: facility information, areas/equipment, staff/qualifications, scheduling, pool operations, and final review. Save progress resumes an inactive shared draft. Live settings change only after explicit authorized review, with confirmations for future scheduling effects and removals. Existing records and published shifts remain. The compact Getting Started menu disappears after completion. Timezone is metadata; keep server/browser clocks aligned with the facility. Wizard completion does not establish operational readiness or compliance.
 
-See [the feature report](AQUAOPS_SEARCH_ONBOARDING_REPORT.md) for acceptance evidence, fictional screenshots and limitations. Search/onboarding were introduced in protocol 15; the current local connected-operations release uses protocol 17.
+See [the feature report](AQUAOPS_SEARCH_ONBOARDING_REPORT.md) for acceptance evidence, fictional screenshots and limitations. Search/onboarding were introduced in protocol 15; the current local quality release uses protocol 18.
 
 ## Employee management
 
@@ -156,7 +156,7 @@ Staff now includes a compact **Add Employee** drawer: Basics, Qualifications, th
 
 Employee profiles organize existing overview, qualifications, availability, schedules, requests and relevant activity. Optional portraits support crop, reposition, zoom, replacement and removal. Sharp validates and re-encodes JPEG/PNG/WebP into protected WebP portraits/thumbnails; original images and EXIF are not retained. Portraits appear in compact roster rows, profile/account areas, shift details and replacement candidates. Employees can manage only their own photo and work email; supervisor-controlled fields and credential verification stay protected.
 
-See [the employee UX report](AQUAOPS_EMPLOYEE_UX_REDESIGN_REPORT.md) for fictional screenshots, verification and storage/recovery limitations. Full SQLite backups include private portraits and employee drafts; operational JSON is not a complete profile recovery format. This employee feature was introduced in protocol 16; the current connected-operations release uses protocol 17.
+See [the employee UX report](AQUAOPS_EMPLOYEE_UX_REDESIGN_REPORT.md) for fictional screenshots, verification and storage/recovery limitations. Full SQLite backups include private portraits and employee drafts; operational JSON is not a complete profile recovery format. This employee feature was introduced in protocol 16; the current quality release uses protocol 18.
 
 
 ## Intelligence and connected operations
@@ -168,3 +168,10 @@ A 28-day assignment review identifies expiry, verification-evidence, availabilit
 Reports now compare saved-record periods with precise metric definitions, source links, accessible chart data and CSV. Current snapshots are labeled separately from history; missing dates and unreliable timezone duration calculations are disclosed. No composite safety/compliance score or invented inspection completion baseline is generated.
 
 Protocol 17 verification: **173 automated tests, 15 Edge browser suites and the 2,001-record scale/recovery smoke passed**. [Implementation report, actual fictional screenshots, calculation rules and limitations](AQUAOPS_INTELLIGENCE_AND_CONNECTED_OPERATIONS_REPORT.md). Existing civil schedules remain workstation-local; this is not a complete timezone migration or production-readiness certification.
+
+
+## Product quality refinement
+
+Protocol 18 preserves the original dashboard and existing workflows while protecting unsaved Intelligence/risk-review notes, restoring dialog focus, clarifying stale versus accepted maintenance work, and using the configured facility timezone for actual instants. Civil schedules and expiry dates remain unchanged. Immutable formatter reuse and request-local state sharing improve measured local Reports/notification latency without caching eligibility decisions.
+
+**177 automated tests, 16 Edge suites and the 2,001-record persistence/recovery smoke pass.** [Quality report, before/after screenshots and measured results](AQUAOPS_PRODUCT_QUALITY_REPORT.md) · [Explicit time rules and remaining migration requirements](AQUAOPS_TIME_RULES.md). This remains a locally verified product, not an independently certified production release.

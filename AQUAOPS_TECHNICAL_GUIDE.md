@@ -1,5 +1,11 @@
 # AquaOps — local facility MVP
 
+## Product quality refinement (protocol 18)
+
+Shared formatters now accept a validated facility display zone, preserve civil/date-only values and expose zone-labeled instants. Bounded Intl caches store formatters only. Employee payload exposes timezone metadata only. Notification assembly reuses the loaded workspace inside the existing authorized transaction; no cross-request operational or eligibility cache is introduced.
+
+Task review projection adds matchesWork separately from current acceptance; old persisted rows need no migration. Intelligence/risk interactions protect unsaved forms and restore focus. frontend/quality.css provides shared refinements while retaining original dashboard geometry. There is no schema change. Full time rules, controlled measurements, executed tests and remaining review are in AQUAOPS_TIME_RULES.md and AQUAOPS_PRODUCT_QUALITY_REPORT.md.
+
 ## Connected operations architecture (protocol 17)
 
 `backend/operational-intelligence.js` contains pure evidence/forecast/metric rules; `backend/connected.js` applies supervisor/own-record authorization, lifecycle observation, keyset timeline projection, explicit linking, review fingerprints and existing Coverage-request integration. `frontend/connected.js` integrates the preserved dashboard, recommendations, existing equipment/profile sheets, corrective work and Reports; `connected.css` shares compact blue/white styling.

@@ -1,5 +1,9 @@
 # AquaOps employee guide
 
+## Facility time and retained schedules
+
+Saved event instants display in the configured facility timezone. Your confirmed civil shift clock times and certification dates remain as recorded. Calendar context explains the distinction; ask the responsible supervisor to review mismatches or ambiguous DST endpoints. This display improvement does not change an assignment, credential verification or acceptance/approval requirement.
+
 ## My activity history
 
 Open your own profile → Activity for permitted qualification, recorded expiry, availability, assignment and request history. Filter by type or Load older events. A recorded expiry is a saved milestone, not a decision about renewal or absence. Profile/account status remains separate from qualification verification and shift eligibility.
