@@ -1,5 +1,15 @@
 # AquaOps progress
 
+## November 1, 2026 - employee UX refinement (implementation milestone)
+
+- Audited canonical staff/qualification/availability models, private portal/account bindings, shared eligibility/recommendations, protected file storage and full recovery. Safety checkpoint cfec89f preceded work; verified retained-workspace snapshots remain private. Existing main.py edit preserved.
+- Added a responsive three-step Add Employee drawer, resumable separate drafts, normalized-email warnings and idempotent creation. New qualifications remain Recorded; evidence enters the existing protected Certification request/approval workflow without requiring a new login. No invitations are sent.
+- Added secure Sharp 0.35.5 portrait decoding/orientation normalization/crop/metadata removal with 384px/64px WebP outputs. New private profile/draft/image/creation-receipt tables are additive. Shared avatars integrate compact roster, profiles, account/employee home, shift details/agenda and recommendation candidates; ranking/eligibility engines are unchanged.
+- Own-profile service permits work email and photo only. Supervisor editing, record/photo/draft versions, protected file access, cleanup, duplicate warnings, no-photo creation, concurrent retry protection and full recovery are verified. Existing advanced forms remain available.
+- Three new API/image tests pass, including actual crop pixels, EXIF orientation, malformed/oversize input, immutable historical qualifications, explicit credential approval and private evidence. All fourteen Edge suites have passed; final employee/portal/polish reruns pass after focus/upload refinements. The 2,001-record responsive/search/export/restart/recovery smoke passes. Full current automated result and final report follow.
+- Dependency setup now requires npm install (or pnpm install --frozen-lockfile); no paid/external image service. Client/server protocol 16. Documentation, final retained-data verification and local preview refresh are being completed. No push, deployment or real data reset.
+
+
 ## November 1, 2026 - search/onboarding final verification (protocol 15)
 
 - Local implementation checkpoints: b4d7c93 safety snapshot, bf2ea41 authorized command search, 2c20a62 aggregate six-step guided setup. Five wizard tests now include locked measurement identities/units already used by historical readings; the server enforces the same safeguard as existing advanced chemistry controls, and the wizard makes used identity fields read-only.

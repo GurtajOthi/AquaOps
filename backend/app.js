@@ -113,6 +113,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
   }
   const portal=require('./portal').createPortal({db,load,save,transaction,audit,parseFile});
   const onboarding=require('./onboarding').createOnboarding({load,save,transaction});
+  const employees=require('./employees').createEmployees({db,load,save,transaction,audit,portal,parseFile});
   const search=require('./search').createSearch({db,load,portal});
   const scheduling=require('./recurring').createScheduling({db,load,save,transaction,audit});
   const experience=require('./experience').createExperience({db,load,save,transaction,audit,portal});
@@ -123,7 +124,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       const mutating=!['GET','HEAD'].includes(req.method);
       if(mutating){const origin=req.headers.origin;const expected=`http://${req.headers.host}`;if((origin&&origin!==expected)||req.headers['sec-fetch-site']==='cross-site')fail(403,'Cross-site request denied.');if(req.headers['x-aquaops-client']!=='1')fail(403,'Missing application request header.');}
       let user=session(req);
-      if(route==='/api/session'&&req.method==='GET'){json(res,200,{app:'AquaOps',protocol:15,dataLocation,demo:demoMode,...(user?{user:publicUser(user),csrf:user.csrf,expiresAt:user.expires}:{user:null,setupRequired:!db.prepare('SELECT id FROM users LIMIT 1').get()})});return true;}
+      if(route==='/api/session'&&req.method==='GET'){json(res,200,{app:'AquaOps',protocol:16,dataLocation,demo:demoMode,...(user?{user:publicUser(user),csrf:user.csrf,expiresAt:user.expires}:{user:null,setupRequired:!db.prepare('SELECT id FROM users LIMIT 1').get()})});return true;}
       if(['/api/setup','/api/login'].includes(route)&&req.method==='POST'){
         const key=req.socket.remoteAddress,attempt=loginAttempts.get(key);if(attempt&&attempt.until>Date.now()&&attempt.count>=20)fail(429,'Too many authentication attempts. Wait 15 minutes.');
         loginAttempts.set(key,{count:(attempt?.until>Date.now()?attempt.count:0)+1,until:attempt?.until>Date.now()?attempt.until:Date.now()+900000});
@@ -147,6 +148,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       res.aquaUser=user;
       requestContext.getStore().user=user;
       if(mutating&&req.headers['x-csrf-token']!==user.csrf)fail(403,'Session token is missing or expired. Reload and sign in again.');
+      if(route.startsWith('/api/employees')){const result=await employees.handle(route,req,user,mutating?await body(req):null);if(result?.image){res.writeHead(200,{'Content-Type':'image/webp','Content-Length':result.image.length,'Content-Security-Policy':"default-src 'none'"});res.end(result.image);}else json(res,200,result);return true;}
       if(route.startsWith('/api/management/onboarding-wizard')){const result=await onboarding.handle(route,req,user,mutating?await body(req):null);json(res,200,result);return true;}
       if(route==='/api/search'&&req.method==='POST'){const data=await body(req),current=session(req);if(!current)fail(401,'Sign in to use AquaOps.');json(res,200,search.search(current,data.query));return true;}
       if(route==='/api/logout'&&req.method==='POST'){const token=(req.headers.cookie||'').match(/aquaops_session=([a-f0-9]{64})/);if(token)db.prepare('DELETE FROM sessions WHERE token=?').run(sha(token[1]));cookie(res,'');json(res,200,{ok:true});return true;}
@@ -270,7 +272,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
           if(['shifts','coverage'].includes(kind)&&old?.seriesId)fail(409,'Use Schedule → Recurring scheduling to review and publish occurrence or series changes.');
           let record=null;
           if(req.method==='DELETE'){
-            if(kind==='staff'&&(db.prepare("SELECT id FROM certification_reminders WHERE json_extract(body,'$.staffId')=? LIMIT 1").get(id)||db.prepare('SELECT userId FROM account_staff WHERE staffId=?').get(id)||db.prepare('SELECT taskId FROM task_staff WHERE staffId=? LIMIT 1').get(id)||db.prepare("SELECT id FROM portal_requests WHERE json_extract(body,'$.staffId')=? LIMIT 1").get(id)||state.schedulingPolicy?.eligibility.some(p=>p.staffId===id)||state.inspections.some(i=>i.staffId===id)||state.shifts.some(s=>s.staffId===id)||state.qualifications.some(s=>s.staffId===id)||state.availability.some(s=>s.staffId===id)))fail(409,'Retain linked employee history. Mark this employee inactive instead.');
+            if(kind==='staff'&&(db.prepare('SELECT staffId FROM employee_profiles WHERE staffId=?').get(id)||db.prepare("SELECT id FROM certification_reminders WHERE json_extract(body,'$.staffId')=? LIMIT 1").get(id)||db.prepare('SELECT userId FROM account_staff WHERE staffId=?').get(id)||db.prepare('SELECT taskId FROM task_staff WHERE staffId=? LIMIT 1').get(id)||db.prepare("SELECT id FROM portal_requests WHERE json_extract(body,'$.staffId')=? LIMIT 1").get(id)||state.schedulingPolicy?.eligibility.some(p=>p.staffId===id)||state.inspections.some(i=>i.staffId===id)||state.shifts.some(s=>s.staffId===id)||state.qualifications.some(s=>s.staffId===id)||state.availability.some(s=>s.staffId===id)))fail(409,'Retain linked employee history. Mark this employee inactive instead.');
             if(kind==='tasks'&&(old.inspectionId||old.chemistryActionId||state.taskupdates.some(u=>u.taskId===id)))fail(409,'Tasks with corrective actions or progress history must be completed or reopened, not deleted.');
             if(kind==='equipment'&&(state.tasks.some(t=>t.equipmentId===id)||db.prepare("SELECT id FROM equipment_verifications WHERE json_extract(body,'$.equipmentId')=? LIMIT 1").get(id)))fail(409,'Equipment with linked maintenance history must be retained. Record its current status instead.');
             if(kind==='chemistry'&&state.chemistryactions.some(a=>a.readingId===id))fail(409,'Readings with corrective actions must be retained.');
