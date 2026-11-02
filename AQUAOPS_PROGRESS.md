@@ -10,6 +10,7 @@
 - Extended existing Reports with defined period metrics/equal prior period, current-snapshot labels, chart/data table, source drill-downs and CSV. Zoned instants preserved; legacy civil timestamps unchanged; uncertain hour totals withheld.
 - Verification: 173/173 automated tests, all 15 Edge browser suites and 2,001-record scale/recovery smoke pass. Fictional screenshots captured. Initial selector/CSV/environment issues corrected and rerun. No reported page errors.
 - Three retained databases: 23 original non-transient tables unchanged, two additive empty tables, revisions/record counts preserved. New full snapshots/restores passed, recovered sessions revoked. Original main.py user edit and local archives preserved. Previews now protocol 17 on existing ports, no reset/push/deployment.
+- Implementation checkpoint a718980. Final review corrected readiness summaries to exclude expired Verified credentials; all 173 automated tests and affected employee/connected browser suites passed again. Documentation and fictional captures finalized.
 - Detailed report/acceptance/definitions: AQUAOPS_INTELLIGENCE_AND_CONNECTED_OPERATIONS_REPORT.md. Next: timezone migration and historical ledgers, multi-year retention/profiling, independent privacy/security/accessibility and supervised facility-policy/pilot review. Stop point: scoped local release verified; production and unsupported historical calculations explicitly remain outstanding.
 
 ## November 1, 2026 - employee UX final verification (protocol 16)

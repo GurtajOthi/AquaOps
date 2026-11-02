@@ -1,5 +1,13 @@
 # AquaOps master roadmap
 
+## Intelligence and connected operations — November 2, 2026
+
+Local protocol 17 complete within the documented scope. Original dashboard preserved; compact evidence-backed Intelligence, traceable review states, 28-day readiness forecasts, approval-safe proactive replacement requests, paginated private employee/equipment histories, explicit corrective-task equipment/employee association, fingerprinted work acceptance, and source-defined Reports comparisons/chart/CSV are integrated. Dependencies reuse current auth/CSRF/revision transactions, eligibility engine, protected files, existing requests and equipment verification; no new runtime service.
+
+Acceptance: 173 automated tests, 15 Edge suites, 2,001-record responsive/persistence/recovery smoke; all pass. Three retained workspaces preserve 23 baseline non-transient tables and receive two empty additive history tables; full snapshots/recoveries verified. Evidence, definitions, fictional captures and requirement limits: AQUAOPS_INTELLIGENCE_AND_CONNECTED_OPERATIONS_REPORT.md. Initial checkpoint 2fe8d42; final implementation checkpoint recorded in Git.
+
+Next priorities: full timezone-aware scheduling migration; historical publication/inspection schedule and threshold-version ledgers; multi-year insight retention/performance; independent security/privacy/accessibility review and supervised facility-policy/usability pilot. No training ledger, retrospective compliance rate or competitor superiority is claimed. No push or deployment.
+
 ## Employee management UX - November 1, 2026
 
 Complete locally, protocol 16. Add Employee has Basics/Qualifications/Review, independent resumable drafts, probable-duplicate inspection and atomic/idempotent creation. Profiles reuse staff/qualifications/availability/scheduling/requests. Protected cropped portraits and initials integrate roster, profile/account, employee home, shift details and recommendation candidates without changing ranking or eligibility.

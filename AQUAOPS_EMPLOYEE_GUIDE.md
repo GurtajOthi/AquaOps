@@ -1,5 +1,11 @@
 # AquaOps employee guide
 
+## My activity history
+
+Open your own profile → Activity for permitted qualification, recorded expiry, availability, assignment and request history. Filter by type or Load older events. A recorded expiry is a saved milestone, not a decision about renewal or absence. Profile/account status remains separate from qualification verification and shift eligibility.
+
+A supervisor may initiate a future assignment review. Review any actual coverage offer in My Requests, then accept or decline through the existing workflow. Acceptance does not assign a shift; supervisor approval and fresh eligibility checks are still required. Other employees' private histories, equipment histories and manager intelligence/report aggregates remain restricted.
+
 Your administrator creates an `employee` login linked to your staff record. Use that individual account; an operator/manager account has different access. Your private portal does not show colleague contacts, credentials or confidential incidents.
 
 Managers may prepare recurring schedules as drafts. Drafts do not appear in your confirmed assignments or available coverage. Only explicitly published assignments appear; new recurring assignments show their position and Published/Recurring context. Acceptance of a coverage offer still requires final supervisor approval.

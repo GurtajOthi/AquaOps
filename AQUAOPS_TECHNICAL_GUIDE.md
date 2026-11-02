@@ -1,5 +1,15 @@
 # AquaOps — local facility MVP
 
+## Connected operations architecture (protocol 17)
+
+`backend/operational-intelligence.js` contains pure evidence/forecast/metric rules; `backend/connected.js` applies supervisor/own-record authorization, lifecycle observation, keyset timeline projection, explicit linking, review fingerprints and existing Coverage-request integration. `frontend/connected.js` integrates the preserved dashboard, recommendations, existing equipment/profile sheets, corrective work and Reports; `connected.css` shares compact blue/white styling.
+
+Additive `task_reviews` and `intelligence_state` tables retain review histories, actors and source evidence. The task review fingerprint covers current task content/progress, not equipment readiness. SQL audit projection excludes bodies/private incident actions; type/cursor filters precede the 21-row audit limit. One facility remains scoped to one database/server. No new external service or runtime dependency.
+
+Snapshots validate/include new tables while accepting older schemas without them. Use verified full SQLite snapshots for complete recovery; operational JSON excludes private workflow histories. Do not copy live WAL files as backups. Recovery always targets a new directory and revokes sessions.
+
+Facility-zoned instant display/report grouping does not migrate civil schedules. Ambiguous/nonexistent endpoints or facility/server zone mismatch withhold staff-hour totals. Existing recurrence/eligibility conventions still need a deliberate timezone migration. Full rule definitions, test results, privacy limits and scale considerations are in AQUAOPS_INTELLIGENCE_AND_CONNECTED_OPERATIONS_REPORT.md.
+
 A connected pool operations application for a supervised local workstation pilot. Builds on the original HTML/CSS/JavaScript dashboard with a Node.js backend and persistent SQLite database. No cloud services or build step. Install the pinned Sharp dependency for employee image processing.
 
 For facility setup and a practical handover/recovery rehearsal, use [the local pilot checklist](AQUAOPS_LOCAL_PILOT_CHECKLIST.md).

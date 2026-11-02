@@ -32,7 +32,8 @@ These screenshots come from isolated fictional fixtures. No real employee or fac
 | Operations | Timestamped chemistry and supplemental measurements, configurable limits, history/charts, corrective actions, equipment and maintenance progress/evidence |
 | Inspections | Custom opening/closing templates, retained results, failed-item corrective tasks and evidence attachments |
 | Records | Inventory adjustments/low stock, controlled document uploads, confidential incident submission and restricted review |
-| Reporting | Filtered operational summaries, staffing/replacement/certification forecasts, maintenance/inspection summaries and CSV |
+| Intelligence and traceability | Evidence-backed dashboard insights, proactive qualification/assignment review, authorized employee/equipment timelines, separate work acceptance and equipment verification |
+| Reporting | Filtered operational summaries, staffing/replacement/certification forecasts, source-defined period metrics, accessible chart data and CSV |
 | Reliability | SQLite transactions, stale-write protection, audit history and verified full snapshots restored into new directories |
 
 Role-aware Quick Actions open working forms. **Action Required** consolidates operational issues with priority, explanations, read state and direct workflow links. Saved records resolve issues; marking an alert read does not resolve the work.
@@ -104,7 +105,7 @@ Twelve fictional employees, qualifications, gaps, operations/history, sample doc
 
 ## Testing and verification
 
-Latest local verification: **161 automated tests, fourteen Edge browser suites, and a 2,001-record persistence/recovery smoke test passed**. The current local feature release includes recurring scheduling and draft/publication regressions; This local release has not been pushed to GitHub. Coverage includes roles, CRUD, scheduling conflicts, offer/accept/approve, private employee workflows, uploads, CSRF/revocation, stale updates, recovery and responsive layouts. [Employee UX verification and screenshots](AQUAOPS_EMPLOYEE_UX_REDESIGN_REPORT.md).
+Latest local verification: **173 automated tests, fifteen Edge browser suites, and a 2,001-record persistence/recovery smoke test passed**. The current local feature release includes intelligence, connected histories, reviewed corrective work and recurring schedule publication. This local release has not been pushed to GitHub. Coverage includes roles, CRUD, scheduling conflicts, offer/accept/approve, private employee workflows, uploads, CSRF/revocation, stale updates, recovery and responsive layouts. [Connected operations verification and screenshots](AQUAOPS_INTELLIGENCE_AND_CONNECTED_OPERATIONS_REPORT.md).
 
 ```powershell
 node --test tests/*.test.js
@@ -118,7 +119,7 @@ npm run test:browser
 node tests/scale.cjs
 ```
 
-If npm is unavailable, run the fourteen browser scripts listed in [package.json](package.json) directly with Node. Set `AQUAOPS_PLAYWRIGHT` to an existing Playwright package path if needed. Tests create ignored synthetic fixtures, not live facility records. The app itself requires no Playwright package.
+If npm is unavailable, run the fifteen browser scripts listed in [package.json](package.json) directly with Node. Set `AQUAOPS_PLAYWRIGHT` to an existing Playwright package path if needed. Tests create ignored synthetic fixtures, not live facility records. The app itself requires no Playwright package.
 
 ## Development status and limitations
 
@@ -147,7 +148,7 @@ Use the header search icon or Ctrl+K / Cmd+K to find authorized records and acti
 
 Facility Setup now guides supervisors through six steps: facility information, areas/equipment, staff/qualifications, scheduling, pool operations, and final review. Save progress resumes an inactive shared draft. Live settings change only after explicit authorized review, with confirmations for future scheduling effects and removals. Existing records and published shifts remain. The compact Getting Started menu disappears after completion. Timezone is metadata; keep server/browser clocks aligned with the facility. Wizard completion does not establish operational readiness or compliance.
 
-See [the feature report](AQUAOPS_SEARCH_ONBOARDING_REPORT.md) for acceptance evidence, fictional screenshots and limitations. Search/onboarding were introduced in protocol 15; the current local employee UX release uses protocol 16.
+See [the feature report](AQUAOPS_SEARCH_ONBOARDING_REPORT.md) for acceptance evidence, fictional screenshots and limitations. Search/onboarding were introduced in protocol 15; the current local connected-operations release uses protocol 17.
 
 ## Employee management
 
@@ -155,4 +156,15 @@ Staff now includes a compact **Add Employee** drawer: Basics, Qualifications, th
 
 Employee profiles organize existing overview, qualifications, availability, schedules, requests and relevant activity. Optional portraits support crop, reposition, zoom, replacement and removal. Sharp validates and re-encodes JPEG/PNG/WebP into protected WebP portraits/thumbnails; original images and EXIF are not retained. Portraits appear in compact roster rows, profile/account areas, shift details and replacement candidates. Employees can manage only their own photo and work email; supervisor-controlled fields and credential verification stay protected.
 
-See [the employee UX report](AQUAOPS_EMPLOYEE_UX_REDESIGN_REPORT.md) for fictional screenshots, verification and storage/recovery limitations. Full SQLite backups include private portraits and employee drafts; operational JSON is not a complete profile recovery format. This local feature release uses protocol 16.
+See [the employee UX report](AQUAOPS_EMPLOYEE_UX_REDESIGN_REPORT.md) for fictional screenshots, verification and storage/recovery limitations. Full SQLite backups include private portraits and employee drafts; operational JSON is not a complete profile recovery format. This employee feature was introduced in protocol 16; the current connected-operations release uses protocol 17.
+
+
+## Intelligence and connected operations
+
+**AquaOps Intelligence** adds compact source-backed findings beneath the preserved dashboard columns. Each finding explains the record condition, rule, urgency, time window and next step. Acknowledgment does not resolve work, and changed evidence prompts a fresh review. Existing employee/equipment views provide authorized, filtered activity histories.
+
+A 28-day assignment review identifies expiry, verification-evidence, availability and conflict concerns without predicting absences. A supervisor can initiate the existing replacement workflow; employee acceptance and manager approval still precede assignment changes. Failed inspections keep their existing corrective tasks, with explicit equipment links, evidence and separate supervisor work acceptance. Completion never automatically makes equipment Operational.
+
+Reports now compare saved-record periods with precise metric definitions, source links, accessible chart data and CSV. Current snapshots are labeled separately from history; missing dates and unreliable timezone duration calculations are disclosed. No composite safety/compliance score or invented inspection completion baseline is generated.
+
+Protocol 17 verification: **173 automated tests, 15 Edge browser suites and the 2,001-record scale/recovery smoke passed**. [Implementation report, actual fictional screenshots, calculation rules and limitations](AQUAOPS_INTELLIGENCE_AND_CONNECTED_OPERATIONS_REPORT.md). Existing civil schedules remain workstation-local; this is not a complete timezone migration or production-readiness certification.

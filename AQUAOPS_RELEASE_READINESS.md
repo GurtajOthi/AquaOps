@@ -1,5 +1,15 @@
 # AquaOps local release readiness
 
+## Current connected operations release — protocol 17
+
+**Complete and tested locally:** evidence-based dashboard insights/review lifecycle, proactive assignment-risk review and existing replacement approvals, authorized keyset employee/equipment timelines, explicit inspection/task/equipment workflow, fingerprinted supervisor work acceptance, source-defined period performance/chart/CSV. 173 automated tests, 15 Edge suites and 2,001-record scale/recovery smoke pass. See AQUAOPS_INTELLIGENCE_AND_CONNECTED_OPERATIONS_REPORT.md.
+
+**Preservation/recovery verified:** all 23 original non-transient table hashes unchanged in three retained workspaces; two new empty tables; fresh verified full snapshots and restored-session revocation. Existing accounts, published shifts, records, private files and user edits preserved. Protocol 17 previews refreshed without resets.
+
+**Needs operational/production review:** independent security/privacy/accessibility, device/browser matrix, supervisor acceptance procedures, timezones and DST, backup protection/retention, facility-specific rules and regulatory context. New instant displays use facility timezone; legacy civil schedules remain unchanged. Unreliable duration totals are withheld.
+
+**Incomplete or unsupported:** full timezone-aware scheduling migration, historical inspection/publication/threshold ledgers, training completion, multi-tenant cloud hosting, independently validated competitive advantage. No deployment, publication, external communication, chemical treatment advice or safety certification.
+
 ## Current local employee UX release - protocol 16
 
 **Complete and tested locally:** three-step employee drawer, isolated resumable drafts, duplicate warnings and retry-safe creation; protected JPEG/PNG/WebP processing/crop/thumbs; supervisor profiles and own-only email/photo self-service; roster/calendar/recommendation avatars; protected pending credential evidence with explicit existing supervisor approval. 161 automated tests, fourteen Edge suites and the 2,001-record smoke pass. See AQUAOPS_EMPLOYEE_UX_REDESIGN_REPORT.md for all 17 acceptance gates and actual fictional screenshots.

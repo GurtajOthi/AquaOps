@@ -42,3 +42,12 @@ Use this with the responsible facility supervisor. AquaOps records operations; i
 Verified locally: core CRUD/authentication/roles; scheduling/coverage/replacements; inspections and corrective evidence; chemistry limits/times/reminders; maintenance progress; stock history; documents; reports/CSV; confidential incident submission; optimistic conflict protection; restart and full backup recovery. Automated and browser test details are in `AQUAOPS_PROGRESS.md`.
 
 Before sole-system, network or production reliance: an actual owner-run off-device recovery rehearsal and independent facility/security/privacy/regulatory review remain. TLS/multi-device hosting, MFA, malware scanning, formal retention/purge rules and tamper-proof audit signatures are not implemented. Private employee identity/access are now tested; legacy trusted roles intentionally retain shared visibility. Dated recurring batches work; unattended rotations and partial-period replacement optimization remain future work. Full SQLite backups are required to retain employee requests/identity/permissions/read state; browser JSON exports are operational merges only. Run the pilot alongside required existing records until its responsible authority approves the workflow. See `AQUAOPS_RELEASE_READINESS.md`.
+
+
+## Intelligence and connected work rehearsal
+
+- [ ] Open Intelligence evidence/source links; acknowledge with a note and verify the underlying issue remains active. Review changed findings again.
+- [ ] Review a future qualification risk without assuming renewal or absence. Rehearse offer → employee acceptance → supervisor approval; confirm no early assignment change.
+- [ ] Link an existing inspection corrective task to equipment, record evidence, request work review and accept/reopen as appropriate. Verify equipment status changes only through its separate authorized observation.
+- [ ] Check own-only employee history, authorized equipment history, Report definitions/CSV, missing timestamps and timezone/DST warnings.
+- [ ] Restore a full SQLite snapshot into a new directory and check review histories. JSON export alone is not complete recovery. Review the connected-operations report and remaining production prerequisites.

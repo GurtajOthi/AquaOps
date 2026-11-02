@@ -1,5 +1,15 @@
 # AquaOps administrator and supervisor guide
 
+## Connected operations (protocol 17)
+
+On Dashboard, AquaOps Intelligence shows three priorities. View All filters categories/status; expand Evidence & next action for the applied rule, dates, source records and workflow. Save Acknowledged/Under Review with a note. This does not resolve the operational condition; changed evidence returns to New. Review history remains traceable.
+
+People & Scheduling → Intelligent Shift Recommendations includes a 28-day proactive readiness section. Review affected assignments, qualifications and current candidates. Initiate replacement review only when appropriate: the incumbent stays assigned, offers remain in-app, and acceptance plus supervisor approval are required before a change.
+
+Inspection failures already create corrective tasks. On Inspections/Tasks, open Connected corrective work to associate that existing task with equipment/employee. Record progress/evidence through the existing task workflow; once Completed, request supervisor review, then record Verified or Changes requested with observations/procedure source. Edits invalidate old acceptance. Equipment operational observation is a separate authorized action in Equipment details.
+
+Equipment details and employee profiles → Activity combine authorized records with filters/Load older events. Unknown dates are disclosed; recorded expiry milestones are not observed absences. Reports includes Facility performance, shared date filters, previous-period counts, precise definitions, source drill-downs and CSV. Current snapshots are labeled; uncertain timezone/DST hour totals are withheld. Full SQLite backups include both new histories; JSON alone is not complete recovery.
+
 ## Launch the right workspace
 
 - Real facility: `Start-AquaOps.cmd` → http://127.0.0.1:8000. Existing accounts remain. A genuinely new installation uses its local setup token; there is no default real administrator password.
