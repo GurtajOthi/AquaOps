@@ -1,5 +1,11 @@
 # AquaOps local release readiness
 
+## Current simplicity refinement — protocol 19
+
+**Complete and tested locally:** compact homepage logs/reminders, reusable protected chemistry drawer, direct employee offer decisions, profile search destination, contextual exports, permitted Quick Actions and fresh employee feedback. 180 automated tests, 17 Edge suites, ten measured workflows at five widths and 2,001-record persistence/recovery smoke pass. Three retained workspaces preserve 25 baseline non-transient tables; full snapshots/restores verified. See AQUAOPS_SIMPLICITY_AND_UX_AUDIT.md.
+
+**Unchanged prerequisites:** independent usability/accessibility/device, privacy/security and operational/regulatory review; protected backup retention and full timezone-aware scheduling migration. Local UI refinement is not production certification. No external publication, communication or hosting change.
+
 ## Current quality refinement — protocol 18
 
 **Complete and tested locally:** review note protection, source navigation/focus, stale pending versus accepted task work, facility-zoned instant formatting/DST labels, consistent focus/error/touch controls and measured formatter/request-local optimization. 177 automated tests, 16 Edge suites, 2,001-record persistence/recovery pass. Three retained databases preserve 25 non-transient table hashes; full snapshot/recovery verified. See AQUAOPS_PRODUCT_QUALITY_REPORT.md.

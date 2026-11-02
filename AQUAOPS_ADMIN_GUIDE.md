@@ -1,5 +1,13 @@
 # AquaOps administrator and supervisor guide
 
+## Compact dashboard and chemistry entry
+
+The original three columns remain. Facility Logs previews five matching saved records; Filter log preview searches the complete collection before limiting results. View All Logs opens the existing full history with pagination and corrections. It does not transfer every preview filter. Full timestamps and row details distinguish measurement/save context.
+
+Record Reading or Quick Actions → Log Chemistry opens the existing validated form in a drawer. Required configured measurements remain visible. Use the optional backdated-time section when needed; blank uses the existing server-save convention. Escape/Close protects unfinished entries, errors preserve values, and confirmed save returns focus. No treatment or compliance conclusion is generated.
+
+Credential/check summaries prioritize urgent records; Review All retains all reminder/verification actions. Search an employee to open the existing profile directly. Reports keeps the performance CSV beside date filters; the control waits for current data. Employee acceptance remains pending until a supervisor revalidates and approves.
+
 ## Quality refinements and time display
 
 Intelligence keeps expanded evidence after a review save. Changing filters/view or refreshing asks before discarding unfinished notes; cancelling keeps them. Risk-dialog Escape/source navigation protects notes and returns keyboard focus when closed. Acknowledgment still does not complete operational work.

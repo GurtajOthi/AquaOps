@@ -1,5 +1,13 @@
 # AquaOps — local facility MVP
 
+## Simplicity presentation layer (protocol 19)
+
+frontend/simplicity.js reuses the canonical form/actions/date/role helpers for bounded chronological previews, concise summaries and a chemistry dialog wrapper. No schema or product module is added. Full source collections remain available on existing pages. Required chemistry fields/permissions and save APIs are unchanged; inline dialog errors retain entered values.
+
+Employee response buttons pass the submitter's explicit status through the existing versioned decision flow. All submit controls disable while pending. After a mutation, the just-authorized employee payload renders before feedback instead of triggering a second read/loading flash; normal navigation still refreshes from scoped APIs. No cross-user or eligibility-result cache is introduced.
+
+Search staff results use the existing profile drawer and its backend authorization. Existing performance CSV control moves beside report filters and is removed while reloading to avoid stale-period exports. Current evidence, measured tradeoffs and remaining prerequisites: AQUAOPS_SIMPLICITY_AND_UX_AUDIT.md.
+
 ## Product quality refinement (protocol 18)
 
 Shared formatters now accept a validated facility display zone, preserve civil/date-only values and expose zone-labeled instants. Bounded Intl caches store formatters only. Employee payload exposes timezone metadata only. Notification assembly reuses the loaded workspace inside the existing authorized transaction; no cross-request operational or eligibility cache is introduced.

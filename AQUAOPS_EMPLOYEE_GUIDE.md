@@ -1,5 +1,11 @@
 # AquaOps employee guide
 
+## Faster offer responses
+
+Use Accept Offer or Decline Offer after reviewing the period and notes. The existing confirmation remains. Only a confirmed server response updates the request, and finalized offers do not present response buttons again. Acceptance is not an assignment: supervisor approval and eligibility checks still apply. Accepted responses are summarized on home; expand them or open Requests for withdrawal/history.
+
+Your next confirmed shift, response offers and due duties remain prominent. Credential previews link to all your records. More workday actions is collapsible; announcements remain visible. Authorized search opens your own existing profile without exposing another employee's data.
+
 ## Facility time and retained schedules
 
 Saved event instants display in the configured facility timezone. Your confirmed civil shift clock times and certification dates remain as recorded. Calendar context explains the distinction; ask the responsible supervisor to review mismatches or ambiguous DST endpoints. This display improvement does not change an assignment, credential verification or acceptance/approval requirement.

@@ -1,5 +1,13 @@
 # AquaOps master roadmap
 
+## Simplicity and UX — November 2, 2026 (protocol 19)
+
+Completed locally: five-row chronological/filterable home logs with full-history access; existing chemistry form in a protected drawer; concise reminders/checks; direct offer responses; compact employee secondary content; direct authorized staff profiles from search; existing CSV control consolidated beside filters; write-aware Quick Actions and fresh employee mutation rendering. Original dashboard, calendars, draft/publication, eligibility, verification and histories retained. Dependencies reuse existing components; no schema/framework/service change.
+
+Acceptance: 180 automated tests, 17 Edge suites, all ten measured workflows and five widths (1440/1024/768/390/320), 2,001-record recovery smoke, 25 unchanged retained table hashes across three workspaces. Checkpoints 9878cad / f74680b. Report, actual captures and honest click/scroll tradeoffs: AQUAOPS_SIMPLICITY_AND_UX_AUDIT.md.
+
+Remaining priorities: supervised usability/accessibility/device and security/privacy review; long operational-page navigation; real-world dense-calendar testing; previously documented timezone/historical-ledger/retention requirements. No push or deployment.
+
 ## Product quality refinement — November 2, 2026 (protocol 18)
 
 Implemented/tested: unsaved-review guards, concise expanded intelligence context, dialog focus return, current/stale/accepted-work clarity, facility-zoned instant display with preserved civil data, shared compact control/focus/error styles, bounded formatter reuse and request-local notification state reuse. Baseline checkpoint 60d0a1f; implementation 9d770e6. Acceptance: 177 automated tests, 16 Edge suites, 2,001-record recovery smoke, 25 retained table hashes unchanged in all three workspaces. Detailed evidence/measurements: AQUAOPS_PRODUCT_QUALITY_REPORT.md; semantics: AQUAOPS_TIME_RULES.md.

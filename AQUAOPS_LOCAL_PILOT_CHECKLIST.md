@@ -51,3 +51,11 @@ Before sole-system, network or production reliance: an actual owner-run off-devi
 - [ ] Link an existing inspection corrective task to equipment, record evidence, request work review and accept/reopen as appropriate. Verify equipment status changes only through its separate authorized observation.
 - [ ] Check own-only employee history, authorized equipment history, Report definitions/CSV, missing timestamps and timezone/DST warnings.
 - [ ] Restore a full SQLite snapshot into a new directory and check review histories. JSON export alone is not complete recovery. Review the connected-operations report and remaining production prerequisites.
+
+
+## Simplicity release rehearsal
+
+- [ ] Check the five-row dashboard preview and find an older record using filters; open complete history and verify pagination/corrections.
+- [ ] Record a fictional reading through the drawer, rehearse cancellation and a recoverable error, and confirm no duplicate save. Review required supplemental measurements and backdated-time convention.
+- [ ] Rehearse direct offer accept/decline, pending approval, withdrawal/history and supervisor approval. Verify the schedule does not change on acceptance alone.
+- [ ] Open an authorized employee profile through search and export the selected-period performance CSV beside report filters. Check keyboard/mobile flow and complete backup recovery before any real-data pilot.
