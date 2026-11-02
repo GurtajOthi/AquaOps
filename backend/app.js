@@ -195,7 +195,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       }
       if(route==='/api/backup'&&req.method==='GET'){
         if(user.role!=='admin')fail(403,'Administrator access required.');
-        const data={...load(),format:'aquaops-backup-v4',scope:'Operational merge only. Use a full SQLite backup for accounts, linked employee identities, requests, permissions, read state and audit.',files:db.prepare('SELECT * FROM files').all().map(f=>({id:f.id,name:f.name,base64:Buffer.from(f.bytes).toString('base64')}))};
+        const data={...load(),format:'aquaops-backup-v4',scope:'Operational merge only. Use a full SQLite backup for accounts, employee profiles/photos/drafts, linked identities, requests, permissions, read state and audit.',files:db.prepare('SELECT * FROM files').all().map(f=>({id:f.id,name:f.name,base64:Buffer.from(f.bytes).toString('base64')}))};
         res.setHeader('Content-Disposition','attachment; filename="aquaops-backup.json"');json(res,200,data);return true;
       }
       if(route==='/api/import'&&req.method==='POST'){

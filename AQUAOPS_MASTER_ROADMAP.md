@@ -1,5 +1,14 @@
 # AquaOps master roadmap
 
+## Employee management UX - November 1, 2026
+
+Complete locally, protocol 16. Add Employee has Basics/Qualifications/Review, independent resumable drafts, probable-duplicate inspection and atomic/idempotent creation. Profiles reuse staff/qualifications/availability/scheduling/requests. Protected cropped portraits and initials integrate roster, profile/account, employee home, shift details and recommendation candidates without changing ranking or eligibility.
+
+Dependencies: existing supervisor/own-record authorization and certification decision workflow, SQLite full recovery, pinned Sharp 0.35.5 (npm install or pnpm frozen lockfile). Acceptance evidence: 161 automated tests, fourteen Edge suites, 2,001-record responsive/search/export/restart/recovery smoke, crop pixel/orientation tests, own-only writes, no self-verification, draft exclusion, original 20 table hashes retained in three workspaces plus four empty additive tables. Report: AQUAOPS_EMPLOYEE_UX_REDESIGN_REPORT.md. Checkpoints cfec89f and 53aa502; final local documentation commit follows. No external invitations, push or deployment.
+
+Remaining: independent production security/privacy/accessibility and real-device/cross-browser review; private backup retention and filesystem protections. Existing timezone/hosting prerequisites remain outside this scoped refinement.
+
+
 ## Search and guided facility onboarding - November 1, 2026
 
 Complete and locally verified, protocol 15. Search depends on existing auth/navigation/record permissions; six-step setup depends on reviewed facility policy, eligibility and backup validation. Neither needs an external service. Acceptance: role/record/facility-safe bounded search, exact existing destinations, keyboard/mobile interaction; inactive resumable setup, required review/confirmations, retained accounts/history/shifts, configured areas in scheduling and future coverage checks. Evidence: 157 automated tests, thirteen Edge browser suites, 2,001-record search/restart/CSV/full-recovery smoke. Local checkpoints b4d7c93, bf2ea41 and 2c20a62; final documentation checkpoint follows. See AQUAOPS_SEARCH_ONBOARDING_REPORT.md for requirement-by-requirement evidence and fictional captures.

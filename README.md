@@ -60,7 +60,7 @@ The recommendation engine is **deterministic; it does not use a generative AI mo
 - **Storage:** built-in SQLite, WAL/full synchronous transactions, operational workspace plus account/session/file/audit and private workflow tables.
 - **Authentication:** salted scrypt hashes, expiring HttpOnly/SameSite cookies, CSRF checks and account/session revocation.
 - **Testing:** Node test runner and Playwright with Microsoft Edge.
-- **Runtime dependencies:** none. No cloud account, AI API key or database service is required.
+- **Image processing:** pinned Sharp dependency for decoded, metadata-free employee portraits. No cloud account, AI API key or database service is required.
 
 ```mermaid
 flowchart LR
@@ -77,11 +77,12 @@ One facility is stored per database/server. Separate scoped APIs enforce employe
 
 ## Local setup
 
-Requires **Node.js 24.14+ within 24.x** (tested on 24.19) and a current browser. SQLite uses Node's built-in API. No npm installation step is required for the app.
+Requires **Node.js 24.14+ within 24.x** (verified on 24.22.1) and a current browser. SQLite uses Node's built-in API. Run `npm install` for the pinned Sharp image-processing dependency; alternatively, use `pnpm install --frozen-lockfile` with the included lockfile.
 
 ```powershell
 git clone https://github.com/GurtajOthi/AquaOps.git
 cd AquaOps
+npm install
 node server.js
 ```
 
@@ -103,7 +104,7 @@ Twelve fictional employees, qualifications, gaps, operations/history, sample doc
 
 ## Testing and verification
 
-Latest local verification: **157 automated tests, thirteen Edge browser suites, and a 2,001-record persistence/recovery smoke test passed**. The current local feature release includes recurring scheduling and draft/publication regressions; This local release has not been pushed to GitHub. Coverage includes roles, CRUD, scheduling conflicts, offer/accept/approve, private employee workflows, uploads, CSRF/revocation, stale updates, recovery and responsive layouts. [Search/onboarding results and screenshots](AQUAOPS_SEARCH_ONBOARDING_REPORT.md).
+Latest local verification: **161 automated tests, fourteen Edge browser suites, and a 2,001-record persistence/recovery smoke test passed**. The current local feature release includes recurring scheduling and draft/publication regressions; This local release has not been pushed to GitHub. Coverage includes roles, CRUD, scheduling conflicts, offer/accept/approve, private employee workflows, uploads, CSRF/revocation, stale updates, recovery and responsive layouts. [Employee UX verification and screenshots](AQUAOPS_EMPLOYEE_UX_REDESIGN_REPORT.md).
 
 ```powershell
 node --test tests/*.test.js
@@ -117,7 +118,7 @@ npm run test:browser
 node tests/scale.cjs
 ```
 
-If npm is unavailable, run the thirteen browser scripts listed in [package.json](package.json) directly with Node. Set `AQUAOPS_PLAYWRIGHT` to an existing Playwright package path if needed. Tests create ignored synthetic fixtures, not live facility records. The app itself requires no Playwright package.
+If npm is unavailable, run the fourteen browser scripts listed in [package.json](package.json) directly with Node. Set `AQUAOPS_PLAYWRIGHT` to an existing Playwright package path if needed. Tests create ignored synthetic fixtures, not live facility records. The app itself requires no Playwright package.
 
 ## Development status and limitations
 
@@ -146,4 +147,12 @@ Use the header search icon or Ctrl+K / Cmd+K to find authorized records and acti
 
 Facility Setup now guides supervisors through six steps: facility information, areas/equipment, staff/qualifications, scheduling, pool operations, and final review. Save progress resumes an inactive shared draft. Live settings change only after explicit authorized review, with confirmations for future scheduling effects and removals. Existing records and published shifts remain. The compact Getting Started menu disappears after completion. Timezone is metadata; keep server/browser clocks aligned with the facility. Wizard completion does not establish operational readiness or compliance.
 
-See [the feature report](AQUAOPS_SEARCH_ONBOARDING_REPORT.md) for acceptance evidence, fictional screenshots and limitations. Client/server protocol is 15; this release is local only.
+See [the feature report](AQUAOPS_SEARCH_ONBOARDING_REPORT.md) for acceptance evidence, fictional screenshots and limitations. Search/onboarding were introduced in protocol 15; the current local employee UX release uses protocol 16.
+
+## Employee management
+
+Staff now includes a compact **Add Employee** drawer: Basics, Qualifications, then Review. First name, last name and primary role are required; work email and additional setup are optional. Inactive setup drafts resume safely and never enter the staff/coverage model. Duplicate-email warnings link to the existing authorized profile; separate records require explicit confirmation. Creation does not create login access or verify qualifications.
+
+Employee profiles organize existing overview, qualifications, availability, schedules, requests and relevant activity. Optional portraits support crop, reposition, zoom, replacement and removal. Sharp validates and re-encodes JPEG/PNG/WebP into protected WebP portraits/thumbnails; original images and EXIF are not retained. Portraits appear in compact roster rows, profile/account areas, shift details and replacement candidates. Employees can manage only their own photo and work email; supervisor-controlled fields and credential verification stay protected.
+
+See [the employee UX report](AQUAOPS_EMPLOYEE_UX_REDESIGN_REPORT.md) for fictional screenshots, verification and storage/recovery limitations. Full SQLite backups include private portraits and employee drafts; operational JSON is not a complete profile recovery format. This local feature release uses protocol 16.

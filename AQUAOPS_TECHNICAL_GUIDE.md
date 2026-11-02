@@ -1,6 +1,6 @@
 # AquaOps — local facility MVP
 
-A connected pool operations application for a supervised local workstation pilot. Builds on the original HTML/CSS/JavaScript dashboard with a Node.js backend and persistent SQLite database. No cloud services, build step or runtime npm dependencies.
+A connected pool operations application for a supervised local workstation pilot. Builds on the original HTML/CSS/JavaScript dashboard with a Node.js backend and persistent SQLite database. No cloud services or build step. Install the pinned Sharp dependency for employee image processing.
 
 For facility setup and a practical handover/recovery rehearsal, use [the local pilot checklist](AQUAOPS_LOCAL_PILOT_CHECKLIST.md).
 
@@ -217,7 +217,7 @@ node tests/browser-calendar.cjs
 node tests/scale.cjs
 ```
 
-Model/API tests have no npm dependencies. Browser tests require Playwright and an installed browser: set `AQUAOPS_PLAYWRIGHT` to its package path if it is not locally resolvable, and optionally `AQUAOPS_BROWSER_CHANNEL=msedge` or `chrome`. No browsers are downloaded automatically. Tests create isolated databases under ignored `test-data/`; they do not use the facility's `data/` directory or browser storage. Generated desktop/mobile screenshots are in `tests/` and ignored by Git.
+Install project dependencies before running model/API tests; employee portrait tests use Sharp. Browser tests require Playwright and an installed browser: set `AQUAOPS_PLAYWRIGHT` to its package path if it is not locally resolvable, and optionally `AQUAOPS_BROWSER_CHANNEL=msedge` or `chrome`. No browsers are downloaded automatically. Tests create isolated databases under ignored `test-data/`; they do not use the facility's `data/` directory or browser storage. Generated desktop/mobile screenshots are in `tests/` and ignored by Git.
 
 `scale.cjs` is an optional 2,001-record synthetic smoke test, including 1,000 chemistry readings and 450 shifts. It checks all ten pages at desktop/tablet/phone widths, filtering, paging without losing drafts, full filtered CSV export, restart and full backup/recovery with retained accounts/revoked sessions. This verifies that fixture on this workstation; it is not a multi-user or unlimited-scale performance guarantee.
 
@@ -255,3 +255,13 @@ Calendar sheets reuse draft APIs and review rendering. Equipment sheets reuse ex
 `backend/onboarding.js` supplies supervisor-only GET `/api/management/onboarding-wizard` and POST `/draft`, `/review`, `/finish`, `/discard`. `frontend/onboarding-data.js` is the shared structural and section validator. Optional version-4 fields `onboardingDraft`, `facilityProfile`, `onboardingCompletion`, equipment area/archival, preserve existing workspaces and are included in full backup validation. No destructive SQL migration is needed. Draft version, workspace revision and source hash prevent stale replacement; final review token/confirmations are checked inside the atomic save transaction. Full configuration before/after audit snapshots are retained server-side, not exposed in search.
 
 Timezone is metadata only; civil-time calendar semantics are unchanged. Existing source configuration conflicts require deliberate review/discard instead of automatic merge. Existing equipment operational status is refreshed/preserved across drafts. Published shifts, historical/current coverage, qualifications and operational result arrays are not regenerated. New future coverage uses shared facility policy checks. See AQUAOPS_SEARCH_ONBOARDING_REPORT.md for tests, limits and screenshots. The runtime still requires Node 24.14+ in the 24.x series; no third-party service is added.
+
+## Employee UX and portraits (protocol 16)
+
+`backend/employees.js` adds four additive SQLite tables: `employee_profiles`, `employee_drafts`, `employee_images` and `employee_creations`. No employee workspace array or account table is rewritten by migration. Drafts are separate from the canonical staff model and cannot be assigned, qualified, counted or linked to accounts. The creation receipt makes concurrent/retried final requests idempotent. Qualified setup rows are always Recorded; the existing scheduling policy and supervisor verification workflows remain authoritative.
+
+`backend/portraits.js` uses Sharp 0.35.5 (declared dependency and pnpm lockfile). Install with npm install, or pnpm install --frozen-lockfile. A compatible bundled Node runtime can resolve its bundled Sharp package, but a normal installation must install project dependencies. Server-side decoding accepts only still JPEG/PNG/WebP, up to 5 MB, 32–8192 pixels per side and 16 megapixels. It normalizes orientation, crops using bounded coordinates/zoom and generates metadata-free 384px and 64px WebP outputs. Two concurrent processors bound image work. Originals are not stored.
+
+Portraits are BLOBs, not public files or identifying URLs. Session-protected `/api/employees/photos/:opaqueId` serves only facility-authorized operational users/supervisors or the linked employee owner, with no-store/nosniff and a fixed image content type. Employee mutation endpoints require ownership; only supervisors manage others or setup drafts. Photo/profile versions reject stale edits. Photo replacement/removal and draft discard delete unreferenced current image rows transactionally; old full backups retain their snapshot content and require private retention handling.
+
+Full SQLite backup verification validates new references/rows and retains drafts, thumbnails, profile data and creation receipts. Operational JSON remains an incomplete recovery format for private tables. Existing snapshot compatibility is preserved when these tables are absent. `frontend/employees.js/css` supplies the native dialog drawer, shared avatar rendering, crop controls, profile sections and own-profile access. Existing forms/API/eligibility are reused; the advanced record editor remains available. See AQUAOPS_EMPLOYEE_UX_REDESIGN_REPORT.md for acceptance evidence.

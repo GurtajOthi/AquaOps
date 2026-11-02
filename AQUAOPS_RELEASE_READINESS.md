@@ -1,5 +1,14 @@
 # AquaOps local release readiness
 
+## Current local employee UX release - protocol 16
+
+**Complete and tested locally:** three-step employee drawer, isolated resumable drafts, duplicate warnings and retry-safe creation; protected JPEG/PNG/WebP processing/crop/thumbs; supervisor profiles and own-only email/photo self-service; roster/calendar/recommendation avatars; protected pending credential evidence with explicit existing supervisor approval. 161 automated tests, fourteen Edge suites and the 2,001-record smoke pass. See AQUAOPS_EMPLOYEE_UX_REDESIGN_REPORT.md for all 17 acceptance gates and actual fictional screenshots.
+
+**Reviewed compatibility:** original dashboard and canonical employee/account/qualification/schedule/history records preserved; all 20 original non-transient table hashes match in three retained workspaces, with only four new empty tables. Full SQLite recovery retains private drafts/profiles/photos; operational JSON is not complete recovery. Install pinned Sharp dependencies before using photo processing.
+
+**Not established:** production/regulatory readiness, independent security/privacy/accessibility certification, encrypted storage, exhaustive physical-device/cross-browser coverage, public hosting or external invitation delivery. No paid image service, biometrics, automatic qualification verification, push or deployment. Earlier release notes below are historical.
+
+
 ## Current local feature release - protocol 15
 
 **Complete and tested locally:** shared authorized global command search, direct navigation/actions, six-step staged facility onboarding, save/resume, review/confirmation, compatibility/recovery and scheduling integration. 157 automated tests, thirteen Edge suites and the 2,001-record search/persistence/recovery smoke pass. See AQUAOPS_SEARCH_ONBOARDING_REPORT.md for scope, screenshots and acceptance evidence. Original dashboard and private employee workflows remain.

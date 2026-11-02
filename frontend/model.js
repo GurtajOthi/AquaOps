@@ -122,7 +122,7 @@
   }
   const overlaps=(a,b)=>a.start<b.end&&b.start<a.end;
   const requirements=value=>String(value||'').split(/\r?\n|,/).map(x=>x.trim().toLowerCase()).filter(Boolean);
-  function currentQualifications(s,staffId){const current=new Map();for(const q of s.qualifications){if(staffId!==undefined&&q.staffId!==staffId)continue;const key=q.staffId+'|'+q.name.trim().toLowerCase(),previous=current.get(key);if(!previous||q.expiry>previous.expiry)current.set(key,q);}return [...current.values()];}
+  function currentQualifications(s,staffId){const current=new Map();for(const q of s.qualifications){if(staffId!==undefined&&q.staffId!==staffId)continue;const key=q.staffId+'|'+q.name.trim().toLowerCase(),previous=current.get(key);const time=r=>Date.parse(r.verifiedAt||r.updatedAt||r.createdAt||'')||0;if(!previous||q.expiry>previous.expiry||q.expiry===previous.expiry&&(time(q)>time(previous)||time(q)===time(previous)&&q.verificationStatus==='Verified'&&previous.verificationStatus!=='Verified'))current.set(key,q);}return [...current.values()];}
   function missingQualifications(s,staffId,shift){return [...new Set([...requirements(shift.requirements),...FacilityConfig.required(s.facilityConfig,shift).map(v=>v.trim().toLowerCase())])].filter(name=>!s.qualifications.some(q=>q.staffId===staffId&&q.name.trim().toLowerCase()===name&&q.expiry>=shift.end.slice(0,10)&&q.verificationStatus!=='Rejected'&&(!s.schedulingPolicy?.requireVerifiedQualifications||q.verificationStatus==='Verified')));}
   function schedulingIssues(s,staffId,shift,{explicitAvailability=false}={}){
     const issues=FacilityConfig.issues(s.facilityConfig,shift);

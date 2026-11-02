@@ -79,3 +79,9 @@ Requests puts responses and manager approvals before coverage/volunteering workf
 ## Find your work quickly
 
 Use the header search button before the bell, or Ctrl+K / Cmd+K. Type your shift area/date, assigned task or approved document name. Search suggestions show only your permitted pages and actions; arrows and Enter open a result, Escape closes, and clicking outside dismisses. Your own shift opens its read-only detail. Search does not give access to coworkers' private records, supervisor setup or confidential incidents. Recent action suggestions are kept only in memory. Existing task, checklist, chemistry and request permissions still apply.
+
+## Your employee profile and photo
+
+Choose **My Employee Profile** on your dashboard or account menu. Overview lets you edit your work email and optionally add/change/remove your photo. Your name, position, employment status, account access and qualification verification remain supervisor-controlled. Other sections show only your own qualifications, availability, assignments and requests, with links to the existing authorized workflows.
+
+Choose a JPEG, PNG or WebP up to 5 MB. Drag the crop to reposition, or use keyboard-accessible horizontal/vertical/zoom sliders, then **Use this photo**. Cancel leaves the saved photo unchanged. Remove restores initials throughout your portal. Images must be still, 32–8192 pixels per side and at most 16 megapixels. No external service receives them. Uploading a photo or qualification evidence does not verify your credentials or make you eligible for a shift.

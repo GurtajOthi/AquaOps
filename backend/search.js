@@ -5,7 +5,7 @@ const M=require('../frontend/model');
 const supervisor=u=>['admin','manager'].includes(u.role);
 function catalog(user,permissions={}){
  const employee=user.role==='employee',management=supervisor(user),write=user.role!=='viewer';
- const rows=[],add=(title,route,group='Pages',target='',planning='')=>rows.push({id:group+':'+title,title,route,group,target,planning,kind:'command',detail:group==='Pages'?'Open '+title:'Start an authorized workflow'});
+ const rows=[],add=(title,route,group='Pages',target='',planning='')=>rows.push({id:group+':'+title,title,route,group,target,planning,kind:'command',detail:group==='Pages'?'Open '+title:title==='Add Staff'?'Add Employee · start guided staff setup':'Start an authorized workflow'});
  if(employee){
   for(const [title,route]of [['My Dashboard','my-dashboard'],['My Schedule','my-schedule'],['My Tasks','my-tasks'],['Requests','my-requests'],['Availability','my-availability'],['Certifications','my-certifications'],['Daily Operations','my-operations'],['Facility Documents','my-documents']])add(title,route);
   add('Update Availability','my-availability','Actions','portal-availability');add('Request Shift Coverage','my-requests','Actions','portal-request');add('Report Maintenance Issue','my-operations','Actions','portal-request');

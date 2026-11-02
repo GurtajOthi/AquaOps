@@ -1,5 +1,17 @@
 # AquaOps progress
 
+## November 1, 2026 - employee UX final verification (protocol 16)
+
+- Completed responsive three-step employee creation and profile sections; optional secure portraits, normalized-email inspection/confirmation, isolated draft resume and idempotent final creation. Manager-entered credential evidence reuses protected Pending Certification requests and explicit supervisor approval; no automatic account, verified credential, availability assumption or invitation.
+- Security refinements include canonical base64 validation without long-input regexp recursion, pixel/dimension bounds, orientation/metadata cleanup, private versioned images and cleanup, field-race prevention, immediate shared-avatar updates and complete client cache clearing on session end. Existing role/qualification/eligibility/ranking code remains unchanged.
+- Verified 161 automated tests, fourteen Edge browser suites, final employee/portal/polish reruns, and the 2,001-record responsive/search/export/restart/full-recovery smoke. Four new API/image/qualification tests cover actual crop pixels and rotated EXIF, rejected forged verification, concurrent creation, duplicate confirmation, own email/photo permissions, pending evidence approval and snapshot recovery. Seven fictional screenshots are in docs/review/employee-ux.
+- Safety cfec89f and implementation 53aa502 are local checkpoints. Final report AQUAOPS_EMPLOYEE_UX_REDESIGN_REPORT.md, README, administrator/employee/technical guides, roadmap and release readiness updated. Dependency: Sharp 0.35.5 with pnpm lockfile; npm install or pnpm install --frozen-lockfile before normal startup.
+- Retained actual/normal-demo/presentation data matches all 20 original non-transient table hashes after migration; four new employee tables are empty. Revisions 0 / 5 / 3 and counts 0 / 125 / 122 remain. Full backups pass verification. Previews verified protocol 16 and original data fingerprints; current printed PIDs 41156 / 25216 / 26220 must be revalidated before stopping any process.
+- Original main.py edit and prior sanitized ZIPs remain untouched. No real employee data or retained user-added demo record is used for visual tests. No push, deployment, account reset, purchase or external invitation.
+
+
+- Credential display now selects the latest reviewed record for tied expiry dates and distinguishes Verified/current from historical Recorded rows; same-expiry approval and legacy eligibility are tested. Scheduling eligibility and ranking functions remain unchanged.
+
 ## November 1, 2026 - employee UX refinement (implementation milestone)
 
 - Audited canonical staff/qualification/availability models, private portal/account bindings, shared eligibility/recommendations, protected file storage and full recovery. Safety checkpoint cfec89f preceded work; verified retained-workspace snapshots remain private. Existing main.py edit preserved.
