@@ -1,5 +1,15 @@
 # AquaOps progress
 
+## November 2, 2026 — Product quality refinement (protocol 18)
+
+- Baseline ed68049 protected by checkpoint 60d0a1f and three verified full snapshots. Audited manager/admin/employee routes at desktop/tablet/phone; no unrelated modules introduced.
+- Fixed reproducible lost Intelligence review notes on local view/filter/refresh and risk-dialog navigation. Added confirmation, retained expanded evidence/status, inline save errors/busy feedback, native dialog focus return and clearer urgency labels. Full explanations expand without duplicate paragraphs.
+- Current task-review freshness is exposed separately from acceptance. Stale pending evidence requests fresh review; accepted current work no longer shows a redundant decision form. Backend still rejects stale decisions; equipment verification remains separate.
+- Shared instant formatting uses configured facility timezone, with explicit EDT/EST timeline labels. Civil schedules/expiry dates remain unchanged; calendars explain local arithmetic and mismatches. See AQUAOPS_TIME_RULES.md for migration boundaries.
+- Measured immutable formatter caching and request-local state sharing; no authorization/eligibility-result cache. Serial warm medians: Reports API 17.7→5.9ms, notifications 12.4→5.3ms, insights 12.1→9.2ms, 500 timeline stamps 37.4→3.2ms. Local synthetic observations only; search/large-directory speedups are not claimed.
+- Verification: 177 automated tests, all 16 Edge suites, final enhanced quality source/review/focus/stale-work journey and 2,001-record persistence/recovery smoke pass. Before/after fictional screenshots captured. Retained 25 non-transient table hashes match baseline in all three workspaces; main.py remains unchanged.
+- Final report: AQUAOPS_PRODUCT_QUALITY_REPORT.md. Remaining: comprehensive zoned-scheduling migration, independent assistive-technology/security/privacy review, operational validation, multi-year profiling/retention and deployment prerequisites. Local commits only, no push/deploy/reset.
+
 ## November 2, 2026 — Intelligence and connected operations
 
 - Audited existing dashboard/portal, staff/onboarding/certifications, scheduling/recommendations, maintenance/equipment, inspections/chemistry/follow-ups, alerts/reports, search/setup, storage/auth/audit, tests/demo and documentation. Reused existing functionality; protected baseline with checkpoint 2fe8d42 and verified snapshots.

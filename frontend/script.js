@@ -26,9 +26,9 @@ async function api(url,method='GET',data){
 async function mutate(url,method,data,expectedRevision=revision){
   const result=await api(url,method,{...data,revision:expectedRevision});state=M.upgrade(result.state);revision=result.revision;AquaPortal.taskAssignments=result.taskAssignments||[];tableViews.clear();editing=null;render();notice('Saved to the facility database.');return result;
 }
-async function refresh(){if(user?.role==='employee'){employeeWorkspace=await api('/api/employee');state=M.blank();revision=employeeWorkspace.revision;AquaPortal.taskAssignments=[];}else{employeeWorkspace=null;const result=await api('/api/workspace');state=M.upgrade(result.state);revision=result.revision;AquaPortal.taskAssignments=result.taskAssignments||[];}await AquaEmployees.loadAvatars();tableViews.clear();}
+async function refresh(){if(user?.role==='employee'){employeeWorkspace=await api('/api/employee');state=M.blank();revision=employeeWorkspace.revision;AquaPortal.taskAssignments=[];}else{employeeWorkspace=null;const result=await api('/api/workspace');state=M.upgrade(result.state);revision=result.revision;AquaPortal.taskAssignments=result.taskAssignments||[];}AquaFormat.setTimeZone(user?.role==='employee'?employeeWorkspace.timezone:state.facilityProfile?.timezone);await AquaEmployees.loadAvatars();tableViews.clear();}
 function authScreen(setup){
-  AquaConnected.reset();AquaEmployees.reset();AquaSearch.reset();AquaOnboarding.reset();employeeWorkspace=null;AquaUX.timeFormat=AquaFormat.setPreference('12');AquaPortal.alertRows=[];AquaPortal.scheduleRows=[];AquaPortal.taskAssignments=[];AquaPortal.teamPermissions=[];AquaPortal.availabilityDraft=null;AquaPortal.showIneligible=false;AquaRecommendations.target='';AquaRecommendations.reviewAfterSave=false;AquaSchedule.reset();AquaRecurring.reset();AquaAttention.reset();AquaSetup.step=1;AquaSetup.legacyOpen=false;portalLoad++;
+  AquaFormat.setTimeZone(null);AquaConnected.reset();AquaEmployees.reset();AquaSearch.reset();AquaOnboarding.reset();employeeWorkspace=null;AquaUX.timeFormat=AquaFormat.setPreference('12');AquaPortal.alertRows=[];AquaPortal.scheduleRows=[];AquaPortal.taskAssignments=[];AquaPortal.teamPermissions=[];AquaPortal.availabilityDraft=null;AquaPortal.showIneligible=false;AquaRecommendations.target='';AquaRecommendations.reviewAfterSave=false;AquaSchedule.reset();AquaRecurring.reset();AquaAttention.reset();AquaSetup.step=1;AquaSetup.legacyOpen=false;portalLoad++;
   sessionEpoch++;clearTimeout(expiryTimer);expiryTimer=null;user=null;csrf='';state=M.blank();revision=0;editing=null;patternDraft=null;document.title='AquaOps • Sign in';$('#session-bar').innerHTML='';document.querySelectorAll('nav').forEach(nav=>nav.hidden=true);$('#workspace-tools').hidden=true;
   logFilters={search:'',from:'',to:''};scheduleFilters={from:'',through:'',staffId:'',search:''};listFilters={documents:{search:'',category:''},inventory:{search:'',stock:''},incidents:{search:'',status:'',severity:''}};
   tableViews.clear();
@@ -49,7 +49,7 @@ async function checkSession(){
   return sessionCheck;
 }
 async function signedIn(session){sessionEpoch++;user=session.user;csrf=session.csrf;armSessionExpiry(session.expiresAt);await refresh();const account=await api('/api/account');AquaUX.timeFormat=AquaFormat.setPreference(account.preferences.timeFormat);AquaPortal.navigation();document.querySelectorAll('nav').forEach(nav=>nav.hidden=false);$('#workspace-tools').hidden=user.role!=='admin';if(user.role==='employee'&&!location.hash.startsWith('#my-')&&location.hash!=='#alerts'&&location.hash!=='#settings')history.replaceState(null,'','#my-dashboard');if(user.role!=='employee'&&location.hash.startsWith('#my-'))history.replaceState(null,'','#dashboard');render();}
-async function boot(){try{const session=await api('/api/session');if(session.app!=='AquaOps'||session.protocol!==17)throw Error('The running server is outdated. Stop the previous AquaOps server and relaunch.');$('#demo-indicator').hidden=!session.demo;if(session.user)await signedIn(session);else authScreen(session.setupRequired);}catch(e){notice(`Cannot connect to AquaOps: ${e.message} Start node server.js and reload.`);}}
+async function boot(){try{const session=await api('/api/session');if(session.app!=='AquaOps'||session.protocol!==18)throw Error('The running server is outdated. Stop the previous AquaOps server and relaunch.');$('#demo-indicator').hidden=!session.demo;if(session.user)await signedIn(session);else authScreen(session.setupRequired);}catch(e){notice(`Cannot connect to AquaOps: ${e.message} Start node server.js and reload.`);}}
 const table=(heads,rows)=>`<div class="table-wrapper"><table><thead><tr>${heads.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${heads.length}" class="empty">No records yet.</td></tr>`}</tbody></table></div>`;
 function pagedTable(kind,heads,records,rowHTML){
   const key=location.hash+'|'+kind,signature=JSON.stringify(records.map(r=>[r.source||'',r.id])),previous=tableViews.get(key),pages=Math.max(1,Math.ceil(records.length/50));
@@ -119,7 +119,7 @@ function recordTable(kind,rows=state[kind]){
   });
 }
 function render(){
-  if(!user)return;
+  if(!user)return;AquaFormat.setTimeZone(user.role==='employee'?employeeWorkspace?.timezone:state.facilityProfile?.timezone);
   patternDraft=null;
   const page=location.hash.slice(1)||'dashboard';if(page!=='onboarding')AquaOnboarding.advanced=false;
   if(user.role==='employee'&&!page.startsWith('my-')&&page!=='alerts'&&page!=='settings'){location.hash='my-dashboard';return;}

@@ -1,0 +1,37 @@
+/* Shared refinement tokens; preserve original dashboard layout and dimensions. */
+:root{--aqua-blue:#225f96;--aqua-ink:#20394e;--aqua-muted:#506579;--aqua-border:#cfdeeb;--aqua-surface:#f7faff;--aqua-focus:#155e9b;--aqua-radius:7px}
+button,input,select,textarea{font-family:inherit}
+button:disabled{cursor:not-allowed}
+button[aria-busy=true],form[aria-busy=true] button:disabled{cursor:progress}
+:where(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--aqua-focus);outline-offset:3px}
+input:user-invalid,select:user-invalid,textarea:user-invalid{border-color:#a72b3d;box-shadow:0 0 0 1px #a72b3d}
+dialog{color:var(--aqua-ink);font-family:Arial,sans-serif}
+dialog header h2{line-height:1.3}
+dialog header>button[aria-label^="Close"]{min-width:40px;flex-shrink:0}
+.connected-section-title>div:last-child{display:flex;gap:8px;align-items:center}
+.connected-section-title p{line-height:1.5}
+.connected-insight h3{color:var(--aqua-ink)}
+.connected-insight details ul{padding-left:18px}
+.connected-insight details p{margin:8px 0}
+.connected-insight summary{min-height:28px;display:list-item;align-content:center}
+.connected-insight-summary{line-height:1.5;color:#304c63}
+.connected-timeline>li>div{min-width:0;overflow-wrap:anywhere}
+.connected-timeline time{display:block;line-height:1.5;font-variant-numeric:tabular-nums}
+.connected-timeline .connected-evidence{line-height:1.7}
+.connected-accepted{padding:10px;border-left:3px solid #2d7453;background:#f0f8f3;color:#265a43}
+[data-connected-error]{color:#93263a;background:#fff3f4;border-left:3px solid #ab3042;padding:10px;line-height:1.5}
+.connected-dialog h3{margin:16px 0 8px}.connected-dialog>p,.connected-dialog>ul{font-size:13px;line-height:1.55}
+.connected-dialog>ul{padding-left:20px}.connected-risk-row p{line-height:1.5}
+.connected-metrics strong,.numeric-value{font-variant-numeric:tabular-nums}
+#connected-performance>header{margin-bottom:12px}#connected-performance>p{line-height:1.55;margin:10px 0;font-size:13px}
+#connected-performance h4{margin:16px 0 8px}#connected-performance>details{margin-top:12px;line-height:1.6}
+#connected-performance .table-wrapper table{min-width:520px}
+#message:empty{display:none}#message{line-height:1.5}#message button{flex-shrink:0}
+@media(max-width:760px){
+ :where(dialog,.editor,.employee-profile-form,.connected-section,.connected-dialog) :where(button,input,select){min-height:44px}
+ .connected-dialog header>button{min-width:44px}.connected-section summary{min-height:44px}
+ .connected-evidence button,.connected-evidence a{display:inline-flex;align-items:center;min-height:32px}
+ .connected-section-title>div:last-child{flex-wrap:wrap}.connected-timeline>li{padding-bottom:18px}
+}
+@media(prefers-reduced-motion:reduce){:where(dialog,.connected-section){scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.connected-insight:has(>details[open]) .connected-insight-summary{display:block;-webkit-line-clamp:unset}
