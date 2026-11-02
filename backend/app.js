@@ -125,7 +125,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       const mutating=!['GET','HEAD'].includes(req.method);
       if(mutating){const origin=req.headers.origin;const expected=`http://${req.headers.host}`;if((origin&&origin!==expected)||req.headers['sec-fetch-site']==='cross-site')fail(403,'Cross-site request denied.');if(req.headers['x-aquaops-client']!=='1')fail(403,'Missing application request header.');}
       let user=session(req);
-      if(route==='/api/session'&&req.method==='GET'){json(res,200,{app:'AquaOps',protocol:18,dataLocation,demo:demoMode,...(user?{user:publicUser(user),csrf:user.csrf,expiresAt:user.expires}:{user:null,setupRequired:!db.prepare('SELECT id FROM users LIMIT 1').get()})});return true;}
+      if(route==='/api/session'&&req.method==='GET'){json(res,200,{app:'AquaOps',protocol:19,dataLocation,demo:demoMode,...(user?{user:publicUser(user),csrf:user.csrf,expiresAt:user.expires}:{user:null,setupRequired:!db.prepare('SELECT id FROM users LIMIT 1').get()})});return true;}
       if(['/api/setup','/api/login'].includes(route)&&req.method==='POST'){
         const key=req.socket.remoteAddress,attempt=loginAttempts.get(key);if(attempt&&attempt.until>Date.now()&&attempt.count>=20)fail(429,'Too many authentication attempts. Wait 15 minutes.');
         loginAttempts.set(key,{count:(attempt?.until>Date.now()?attempt.count:0)+1,until:attempt?.until>Date.now()?attempt.until:Date.now()+900000});

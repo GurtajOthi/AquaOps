@@ -1,0 +1,21 @@
+/* Compact summaries and existing workflows; no change to the three-column grid. */
+.simple-log-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px}
+.simple-log-actions button{min-height:34px;padding:6px 10px}
+.simple-log-filters{margin:8px 0;font-size:12px}.simple-log-filters summary{cursor:pointer;color:#245f91;font-weight:600}
+.simple-log-caption{font-size:11px;line-height:1.5;color:#4d6579;margin-top:8px}
+.simple-summary{font-size:13px;line-height:1.5;margin:8px 0}.simple-summary strong{color:#215f92}
+.simple-reminder{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #e1e8ef;font-size:12px}
+.simple-reminder>div{min-width:0}.simple-reminder small{display:block;color:#51697c;margin:4px 0;line-height:1.5}.simple-reminder button{font-size:11px;flex-shrink:0}
+.operations-details .card{align-self:start}.operations-details>section>a{display:inline-block;margin-top:8px;font-size:12px}
+.chemistry-entry{width:min(620px,100vw);font-family:Arial,sans-serif}.chemistry-entry header p{font-size:12px;color:#526a7e;line-height:1.5;margin-top:6px}
+.chemistry-entry .editor{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.chemistry-entry .editor>fieldset,.chemistry-entry .editor>.toolbar,.chemistry-entry .simple-optional{grid-column:1/-1}
+.chemistry-entry .editor>label{font-size:13px}.chemistry-entry [data-entry-error]{grid-column:1/-1;background:#fff1f3;border-left:3px solid #a52b40;padding:10px;color:#8f2136}
+.simple-optional{border-top:1px solid #d7e2ec;padding-top:12px}.simple-optional summary{color:#255f90;cursor:pointer;font-size:12px;line-height:1.5}
+.simple-optional label{display:flex;flex-direction:column;gap:6px;font-size:12px;margin-top:12px}
+.offer-response-actions{display:flex;gap:10px;flex-wrap:wrap;grid-column:1/-1}.offer-response-actions button{flex:1;min-height:44px;white-space:normal;font-weight:600}
+.offer-response-actions .offer-decline{background:white;color:#8d2b3a;border-color:#c38a92}.simple-secondary>summary{cursor:pointer;font-size:13px;color:#245c86;font-weight:600;min-height:32px;align-content:center}
+.simple-secondary>.employee-actions{margin-top:12px}.simple-quiet-status{border:1px solid #d9e5ee;background:#f7fbff;border-radius:7px;padding:10px 14px;margin-bottom:14px;font-size:12px;line-height:1.5}
+.employee-next-shift .employee-item{margin-bottom:0}.employee-compact .employee-shortcuts{gap:6px}.employee-compact .employee-shortcuts a{padding:8px 10px}
+@media(max-width:760px){.simple-log-actions{gap:8px}.simple-log-actions button,.simple-log-actions a{min-height:44px;display:inline-flex;align-items:center}.simple-reminder{align-items:flex-start}.simple-reminder button{min-height:44px}.simple-log-filters summary,.simple-secondary>summary{min-height:44px;align-content:center}.chemistry-entry .editor{grid-template-columns:1fr}.chemistry-entry input,.chemistry-entry select{min-height:44px}.employee-welcome.employee-compact{padding:14px}.employee-welcome.employee-compact h2{font-size:21px}.employee-shortcuts a{flex:1 1 calc(50% - 8px);text-align:center;min-width:0}.employee-actions a{min-height:44px}}
+@media(max-width:360px){.topbar{gap:10px}.topbar-right{gap:6px}.simple-reminder{flex-wrap:wrap}.simple-log-actions{width:100%}.offer-response-actions{flex-direction:column}.offer-response-actions button{width:100%}.employee-welcome.employee-compact h2{font-size:19px;flex-wrap:wrap}.chemistry-entry{padding:14px}}
+@media(prefers-reduced-motion:reduce){.chemistry-entry,.simple-secondary{transition:none!important;animation:none!important}}

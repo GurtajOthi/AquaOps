@@ -1,5 +1,15 @@
 # AquaOps progress
 
+## November 2, 2026 — Simplicity and UX refinement (protocol 19)
+
+- Audited exact current baseline 549955e (not the older source ZIP); protection checkpoint 9878cad and three verified snapshots. Existing photo/draft/search/onboarding/Intelligence/timeline/readiness/quality work reused.
+- Original three-column dashboard/blue panel unchanged. Facility Logs now has a five-row chronological/filterable preview, full-history navigation and reusable chemistry drawer; expanded certification/checklist blocks became concise prioritized summaries. Full editing/history/reminder and verification actions remain accessible.
+- Direct Accept Offer / Decline Offer buttons retain version checks, confirmation, duplicate-submit protection and supervisor approval. Employee home uses compact empty/awaiting states and secondary shortcuts; announcements remain visible. Employee saves use freshly authorized payloads before success feedback, removing the duplicate loading fetch.
+- Employee search opens the existing authorized profile directly. Existing scheduling/recurrence/draft-publication/calendar/nav hierarchy remain intact. Performance CSV reuses its existing control beside report filters, without a duplicate bottom control; stale exports are removed during reload. Quick Actions omit unauthorized workflows.
+- Measured exact before/after fictional journeys: dashboard height desktop 2572→1791px, phone 5275→4055px; employee phone 1810→1472px. Employee profile search 2→1 trusted clicks and 1→0 page transitions; decline eliminates a dropdown edit while keeping confirmation. Chemistry adds one open click, reducing permanent home space; report export scroll offset 5509→0px. No human speedup or universal click reduction is claimed.
+- Verification: 180 automated tests, 17 Edge suites, targeted drawer cancellation/409 preservation/double-click/backdated edit/full-history tests, 1440/1024/768/390/320px checks and 2,001-record persistence/recovery smoke pass. Twenty fictional before/after screenshots captured. Original 25 non-transient tables match all three retained workspaces; main.py unchanged.
+- Detailed handoff: AQUAOPS_SIMPLICITY_AND_UX_AUDIT.md. Remaining: broader usability/device/assistive-technology review, long-form report navigation, facility-specific approval/security/privacy review and previously documented timezone migration. No push, deployment, reset or external communication.
+
 ## November 2, 2026 — Product quality refinement (protocol 18)
 
 - Baseline ed68049 protected by checkpoint 60d0a1f and three verified full snapshots. Audited manager/admin/employee routes at desktop/tablet/phone; no unrelated modules introduced.

@@ -24,11 +24,11 @@ async function api(url,method='GET',data){
   if(!response.ok)throw Object.assign(Error(value.error||'Request failed.'),{status:response.status});return value;
 }
 async function mutate(url,method,data,expectedRevision=revision){
-  const result=await api(url,method,{...data,revision:expectedRevision});state=M.upgrade(result.state);revision=result.revision;AquaPortal.taskAssignments=result.taskAssignments||[];tableViews.clear();editing=null;render();notice('Saved to the facility database.');return result;
+  const result=await api(url,method,{...data,revision:expectedRevision});state=M.upgrade(result.state);revision=result.revision;AquaPortal.taskAssignments=result.taskAssignments||[];tableViews.clear();const chemistryEntry=!!$('#chemistry-entry');editing=null;render();if(chemistryEntry)AquaSimplicity.afterChemistrySave();notice('Saved to the facility database.');return result;
 }
 async function refresh(){if(user?.role==='employee'){employeeWorkspace=await api('/api/employee');state=M.blank();revision=employeeWorkspace.revision;AquaPortal.taskAssignments=[];}else{employeeWorkspace=null;const result=await api('/api/workspace');state=M.upgrade(result.state);revision=result.revision;AquaPortal.taskAssignments=result.taskAssignments||[];}AquaFormat.setTimeZone(user?.role==='employee'?employeeWorkspace.timezone:state.facilityProfile?.timezone);await AquaEmployees.loadAvatars();tableViews.clear();}
 function authScreen(setup){
-  AquaFormat.setTimeZone(null);AquaConnected.reset();AquaEmployees.reset();AquaSearch.reset();AquaOnboarding.reset();employeeWorkspace=null;AquaUX.timeFormat=AquaFormat.setPreference('12');AquaPortal.alertRows=[];AquaPortal.scheduleRows=[];AquaPortal.taskAssignments=[];AquaPortal.teamPermissions=[];AquaPortal.availabilityDraft=null;AquaPortal.showIneligible=false;AquaRecommendations.target='';AquaRecommendations.reviewAfterSave=false;AquaSchedule.reset();AquaRecurring.reset();AquaAttention.reset();AquaSetup.step=1;AquaSetup.legacyOpen=false;portalLoad++;
+  AquaFormat.setTimeZone(null);AquaSimplicity.reset();AquaConnected.reset();AquaEmployees.reset();AquaSearch.reset();AquaOnboarding.reset();employeeWorkspace=null;AquaUX.timeFormat=AquaFormat.setPreference('12');AquaPortal.alertRows=[];AquaPortal.scheduleRows=[];AquaPortal.taskAssignments=[];AquaPortal.teamPermissions=[];AquaPortal.availabilityDraft=null;AquaPortal.showIneligible=false;AquaRecommendations.target='';AquaRecommendations.reviewAfterSave=false;AquaSchedule.reset();AquaRecurring.reset();AquaAttention.reset();AquaSetup.step=1;AquaSetup.legacyOpen=false;portalLoad++;
   sessionEpoch++;clearTimeout(expiryTimer);expiryTimer=null;user=null;csrf='';state=M.blank();revision=0;editing=null;patternDraft=null;document.title='AquaOps • Sign in';$('#session-bar').innerHTML='';document.querySelectorAll('nav').forEach(nav=>nav.hidden=true);$('#workspace-tools').hidden=true;
   logFilters={search:'',from:'',to:''};scheduleFilters={from:'',through:'',staffId:'',search:''};listFilters={documents:{search:'',category:''},inventory:{search:'',stock:''},incidents:{search:'',status:'',severity:''}};
   tableViews.clear();
@@ -40,7 +40,7 @@ async function checkSession(){
   if(!user||sessionCheck)return;const epoch=sessionEpoch;
   sessionCheck=(async()=>{try{
     const current=await api('/api/session');if(epoch!==sessionEpoch||!user)return;if(!current.user||current.user.id!==user.id||current.user.role!==user.role||current.user.staffId!==user.staffId||current.csrf!==csrf){endSession();return;}armSessionExpiry(current.expiresAt);
-    const view=location.hash||'#dashboard',marker=portalLoad,employee=user.role==='employee',paused=()=>busy||editing||hasUnsavedChanges()||$('#content').querySelector('details[open]')||$('.account-menu[open]')||$('#quick-actions[open]')||$('#task-progress-panel')||$('#replacement-panel')||($('#content').contains(document.activeElement)&&document.activeElement.matches('input,textarea,select'));
+    const view=location.hash||'#dashboard',marker=portalLoad,employee=user.role==='employee',paused=()=>busy||editing||hasUnsavedChanges()||$('#content').querySelector('details[open]')||$('.account-menu[open]')||$('#quick-actions[open]')||$('#chemistry-entry[open]')||$('#task-progress-panel')||$('#replacement-panel')||($('#content').contains(document.activeElement)&&document.activeElement.matches('input,textarea,select'));
     if(view===(employee?'#my-dashboard':'#dashboard')&&!paused()){
       const result=await api(employee?'/api/employee':'/api/workspace');if(epoch!==sessionEpoch||!user||view!==(location.hash||'#dashboard')||marker!==portalLoad||paused()||result.revision<revision)return;
       revision=result.revision;tableViews.clear();if(employee){employeeWorkspace=result;AquaPortal.employee('my-dashboard');renderAccount();AquaPortal.quick();}else{state=M.upgrade(result.state);AquaPortal.taskAssignments=result.taskAssignments||[];render();}
@@ -49,7 +49,7 @@ async function checkSession(){
   return sessionCheck;
 }
 async function signedIn(session){sessionEpoch++;user=session.user;csrf=session.csrf;armSessionExpiry(session.expiresAt);await refresh();const account=await api('/api/account');AquaUX.timeFormat=AquaFormat.setPreference(account.preferences.timeFormat);AquaPortal.navigation();document.querySelectorAll('nav').forEach(nav=>nav.hidden=false);$('#workspace-tools').hidden=user.role!=='admin';if(user.role==='employee'&&!location.hash.startsWith('#my-')&&location.hash!=='#alerts'&&location.hash!=='#settings')history.replaceState(null,'','#my-dashboard');if(user.role!=='employee'&&location.hash.startsWith('#my-'))history.replaceState(null,'','#dashboard');render();}
-async function boot(){try{const session=await api('/api/session');if(session.app!=='AquaOps'||session.protocol!==18)throw Error('The running server is outdated. Stop the previous AquaOps server and relaunch.');$('#demo-indicator').hidden=!session.demo;if(session.user)await signedIn(session);else authScreen(session.setupRequired);}catch(e){notice(`Cannot connect to AquaOps: ${e.message} Start node server.js and reload.`);}}
+async function boot(){try{const session=await api('/api/session');if(session.app!=='AquaOps'||session.protocol!==19)throw Error('The running server is outdated. Stop the previous AquaOps server and relaunch.');$('#demo-indicator').hidden=!session.demo;if(session.user)await signedIn(session);else authScreen(session.setupRequired);}catch(e){notice(`Cannot connect to AquaOps: ${e.message} Start node server.js and reload.`);}}
 const table=(heads,rows)=>`<div class="table-wrapper"><table><thead><tr>${heads.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${heads.length}" class="empty">No records yet.</td></tr>`}</tbody></table></div>`;
 function pagedTable(kind,heads,records,rowHTML){
   const key=location.hash+'|'+kind,signature=JSON.stringify(records.map(r=>[r.source||'',r.id])),previous=tableViews.get(key),pages=Math.max(1,Math.ceil(records.length/50));
@@ -118,7 +118,7 @@ function recordTable(kind,rows=state[kind]){
     return `<tr data-record-kind="${kind}" data-record-id="${esc(r.id)}">${cells}<td>${controls}</td></tr>`;
   });
 }
-function render(){
+function render({employeeFresh=false}={}){
   if(!user)return;AquaFormat.setTimeZone(user.role==='employee'?employeeWorkspace?.timezone:state.facilityProfile?.timezone);
   patternDraft=null;
   const page=location.hash.slice(1)||'dashboard';if(page!=='onboarding')AquaOnboarding.advanced=false;
@@ -130,7 +130,7 @@ function render(){
   AquaPortal.quick();
   if(page==='alerts'){AquaPortal.alerts();return;}
   if(user.role==='employee'&&page==='settings'){$('#content').innerHTML=card('My Account & preferences','<div id="my-account">Loading account settings…</div>');AquaUX.settings();return;}
-  if(user.role==='employee'){AquaPortal.loadEmployee(page);return;}
+  if(user.role==='employee'){if(employeeFresh&&employeeWorkspace){AquaPortal.employee(page);return;}return AquaPortal.loadEmployee(page);}
   if(page==='recommendations'){if(isSupervisor())AquaRecommendations.load();else $('#content').innerHTML=card('Restricted','Supervisor access required.');return;}
   if(page==='people'){if(isSupervisor())AquaPortal.people();else $('#content').innerHTML=card('Restricted','Supervisor access required.');return;}
   if(page==='onboarding'){if(isSupervisor())AquaPortal.loadOnboarding();else $('#content').innerHTML=card('Restricted','Supervisor access required.');return;}
@@ -158,7 +158,7 @@ function render(){
     if(page==='inventory')html+=card('Stock adjustment history','<div id="adjustment"></div>'+table(['Recorded','Item','Change','Unit','User','Reason'],[...state.adjustments].reverse().map(a=>`<tr><td>${esc(when(a))}</td><td>${esc(a.name)}</td><td>${a.delta}</td><td>${esc(a.unit||'Legacy unit unknown')}</td><td>${esc(a.actor||'Legacy user unknown')}</td><td>${esc(a.reason)}</td></tr>`)));
   }
   if(isSupervisor()&&['tasks','inspections'].includes(page))html+='<section class="card" id="connected-workflows"><p>Loading connected corrective work…</p></section>';$('#content').innerHTML=html;renderResults();if(isSupervisor()&&['tasks','inspections'].includes(page))AquaConnected.work();
-  if(page==='dashboard'&&isSupervisor()){AquaUX.coverageRequests();AquaConnected.dashboard();}
+  if(page==='dashboard'&&isSupervisor()){AquaUX.coverageRequests();AquaConnected.dashboard();}if(page==='dashboard'&&editing?.kind==='chemistry')AquaSimplicity.openChemistry(null,{edit:true});
   if(page==='operations'){renderAdditionalParameterSettings();AquaUX.equipment();}
   if(page==='settings'){AquaUX.settings();loadSettings().catch(e=>notice(e.message));}
   if(page==='reports'){for(const p of state.chemistryParameters||[])$('#analytics-metric').insertAdjacentHTML('beforeend',`<option value="extra:${esc(p.id)}">${esc(p.name)} (${esc(p.unit)})${p.active?'':' — archived'}</option>`);renderAnalytics();}
@@ -193,7 +193,7 @@ function patternPreview(plan){
 }
 let analyticsRequest=0;
 async function renderAnalytics(){
-  if(!$('#report-analytics'))return;const request=++analyticsRequest,from=$('#from').value,to=$('#to').value,category=$('#analytics-category').value,metric=$('#analytics-metric').value;
+  if(!$('#report-analytics'))return;document.querySelector('[data-connected-export]')?.remove();AquaConnected.performanceData=null;const request=++analyticsRequest,from=$('#from').value,to=$('#to').value,category=$('#analytics-category').value,metric=$('#analytics-metric').value;
   try{const result=await api('/api/analytics?'+new URLSearchParams({from,to,category}));if(request!==analyticsRequest||!$('#report-analytics'))return;
     const gaps=state.coverage.filter(c=>!from||c.end.slice(0,10)>=from).filter(c=>!to||c.start.slice(0,10)<=to).flatMap(c=>M.coverageGaps(state,c));
     const unresolved=state.inspections.flatMap(i=>i.results).filter(r=>r.taskId&&state.tasks.find(t=>t.id===r.taskId)?.status!=='Completed').length;
@@ -234,12 +234,12 @@ function dashboard(){
   const pool=card('Pool Status',`<p class="status-text"><span class="${facility?.status==='Open'?'green-text':facility?.status==='Closed'?'red-text':'orange-text'}">${esc(facility?.status||'Not assessed')}</span> · ${esc(facility?.name||'Facility not configured')}</p>${chemistry}${latest?`<p class="chemistry-warning">${chemistryCheck(latest)}</p>`:''}<div class="status-list">${equipment||'<p class="muted">No equipment recorded.</p>'}<div class="status-row"><span>Inventory</span><a href="#inventory" class="${low.length?'orange-text':'green-text'}">${state.inventory.length?`${low.length} items to restock`:'Not recorded'}</a></div></div><p class="muted facility-notes">${esc(facility?.notes||'Record facility status in Pool Operations.')}</p><a href="#operations">Manage pool operations →</a>`);
   const tabs=[['chemistry','Chemistry Log'],['safety','Safety & Checks'],['incidents',isSupervisor()?`Incidents (${state.reports.filter(r=>r.category==='Incident').length+state.incidents.length})`:'Incidents']];
   let logs;
-  if(dashboardTab==='chemistry')logs=`<h3 class="log-heading">${icon('flask')}${canWrite('chemistry')?'Record New Chemistry Reading':'Chemistry Readings'}</h3>${form('chemistry','+ Save Chemistry Reading')}`;
-  else if(dashboardTab==='safety')logs=inspectionSummary();
+  if(dashboardTab==='chemistry')logs='<p class="simple-log-caption">Latest five matching readings · open a row for details. Full history and corrections remain in Pool Operations.</p>';
+  else if(dashboardTab==='safety')logs='<p class="simple-log-caption">Latest five matching inspections · full results and evidence remain in Inspections.</p>';
   else logs=(editing?.kind==='reports'?form('reports'):'')+'<div class="card-link"><a href="#incidents">Record or review restricted incidents →</a></div>';
-  logs=logFilterControls()+`<div id="log-results">${logRows()}</div>`+logs;
-  const logCard=`<section class="card table-card facility-logs"><div class="card-header"><h2><a class="dashboard-heading" href="#${dashboardTab==='incidents'?'incidents':dashboardTab==='safety'?'inspections':'operations'}">${icon('file')}Facility Logs ↗</a></h2><span class="muted">${esc(AquaFormat.date(now))}</span></div><div class="tab-row" role="group" aria-label="Facility log views">${tabs.map(([kind,label])=>`<button type="button" class="tab ${dashboardTab===kind?'active-tab':''}" data-action="log-tab" data-kind="${kind}" aria-pressed="${dashboardTab===kind}" aria-controls="facility-log-panel">${label}</button>`).join('')}</div><div id="facility-log-panel">${logs}</div></section>`;
-  return `<h2 class="sr-only">Operations overview</h2><div class="dashboard-grid original-dashboard">${roster}${maintenance}${pool}</div>${isSupervisor()?'<section id="aqua-intelligence" class="connected-section" aria-label="AquaOps Intelligence"><p role="status">Evaluating current operational evidence…</p></section>':''}${logCard}<div class="operations-details">${card('Inspections & internal checks',inspectionSummary())}${card('Certification reminders',certAlerts()||'<p class="muted">No recorded certifications expire within 30 days.</p>')}</div>`;
+  logs=`<details class="simple-log-filters"><summary>Filter log preview</summary>${logFilterControls()}</details><div id="log-results">${logRows()}</div>`+logs;
+  const logCard=`<section class="card table-card facility-logs"><div class="card-header"><h2><a class="dashboard-heading" href="#${dashboardTab==='incidents'?'incidents':dashboardTab==='safety'?'inspections':'operations'}">${icon('file')}Facility Logs ↗</a></h2><div class="simple-log-actions"><a href="#${dashboardTab==='incidents'?'incidents':dashboardTab==='safety'?'inspections':'operations'}" data-simplicity-history="${dashboardTab==='incidents'?'incidents':dashboardTab==='safety'?'inspections':'chemistry'}">View All Logs</a>${canWrite('chemistry')?'<button type="button" data-record-reading>Record Reading</button>':''}</div></div><div class="tab-row" role="group" aria-label="Facility log views">${tabs.map(([kind,label])=>`<button type="button" class="tab ${dashboardTab===kind?'active-tab':''}" data-action="log-tab" data-kind="${kind}" aria-pressed="${dashboardTab===kind}" aria-controls="facility-log-panel">${label}</button>`).join('')}</div><div id="facility-log-panel">${logs}</div></section>`;
+  return `<h2 class="sr-only">Operations overview</h2><div class="dashboard-grid original-dashboard">${roster}${maintenance}${pool}</div>${isSupervisor()?'<section id="aqua-intelligence" class="connected-section" aria-label="AquaOps Intelligence"><p role="status">Evaluating current operational evidence…</p></section>':''}${logCard}<div class="operations-details">${card('Inspections & internal checks',AquaSimplicity.inspections())}${card('Certification reminders',AquaSimplicity.certifications())}</div>`;
 }
 function coverageMap(){
   const start=new Date((coverageDate||today())+'T00:00');start.setDate(start.getDate()-((start.getDay()+6)%7));
@@ -266,10 +266,10 @@ function chemistryTiming(){const timing=M.chemistryRecency(state);if(timing.futu
 function logFilterControls(){return `<div class="toolbar log-filters"><label>Search history<input id="log-search" type="search" value="${esc(logFilters.search)}"></label><label>From<input id="log-from" type="date" value="${esc(logFilters.from)}"></label><label>Through<input id="log-to" type="date" value="${esc(logFilters.to)}"></label></div>`;}
 function logRows(){
   const matches=r=>{const timestamp=dashboardTab==='chemistry'?M.chemistryTimestamp(r):r.recordedAt,date=timestamp!==null&&timestamp!==undefined&&timestamp!==''?localDay(new Date(timestamp)):'';return (!logFilters.from||date>=logFilters.from)&&(!logFilters.to||(date&&date<=logFilters.to))&&JSON.stringify(r).toLowerCase().includes(logFilters.search.toLowerCase());};
-  if(dashboardTab==='chemistry')return pagedTable('chemistry',['Time','Free Cl','pH','Temp','Alkalinity','Notes & details'],[...state.chemistry].reverse().filter(matches),r=>`<tr><td>${esc(M.chemistryTimestamp(r)===null?'Unknown date':AquaFormat.time(r.measuredAt||r.recordedAt))}</td><td>${esc(r.chlorine)} ppm</td><td>${esc(r.ph)}</td><td>${esc(r.temperature)} °C</td><td>${esc(r.alkalinity)} ppm</td><td><details class="log-record-details"><summary>${esc(r.notes||'Reading details')}</summary><p>${esc(chemistryWhen(r))}</p><p>Saved: ${esc(when(r))} · ${esc(r.createdBy||'Unknown legacy author')}</p><p>${esc(additionalSummary(r))}</p><p>${chemistryCheck(r)}</p><div class="task-controls">${actions('chemistry',r)}</div></details></td></tr>`);
-  if(dashboardTab==='safety')return table(['Recorded','Checklist','Recorded by','Results'],[...state.inspections].reverse().filter(matches).map(r=>`<tr><td>${esc(when(r))}</td><td>${esc(r.name)}</td><td>${esc(r.owner)}</td><td>${r.results.filter(i=>i.result==='Pass').length} passed · ${r.results.filter(i=>i.result==='Fail').length} failed</td></tr>`));
+  if(dashboardTab==='chemistry')return table(['Measured / saved','Free Cl','pH','Temp','Alkalinity','Notes & details'],AquaSimplicity.recent(state.chemistry.filter(matches),r=>M.chemistryTimestamp(r)).map(r=>`<tr><td>${esc(M.chemistryTimestamp(r)===null?'Unknown date':AquaFormat.dateTime(r.measuredAt||r.recordedAt))}</td><td>${esc(r.chlorine)} ppm</td><td>${esc(r.ph)}</td><td>${esc(r.temperature)} °C</td><td>${esc(r.alkalinity)} ppm</td><td><details class="log-record-details"><summary>${esc(r.notes||'Reading details')}</summary><p>${esc(chemistryWhen(r))}</p><p>Saved: ${esc(when(r))} · ${esc(r.createdBy||'Unknown legacy author')}</p><p>${esc(additionalSummary(r))}</p><p>${chemistryCheck(r)}</p><div class="task-controls">${actions('chemistry',r)}</div></details></td></tr>`));
+  if(dashboardTab==='safety')return table(['Recorded','Checklist','Recorded by','Results'],AquaSimplicity.recent(state.inspections.filter(matches),r=>Date.parse(r.recordedAt)).map(r=>`<tr><td>${esc(when(r))}</td><td>${esc(r.name)}</td><td>${esc(r.owner)}</td><td>${r.results.filter(i=>i.result==='Pass').length} passed · ${r.results.filter(i=>i.result==='Fail').length} failed</td></tr>`));
   if(!isSupervisor())return '<p>Incident records are restricted to supervisors.</p>';
-  return recordTable('reports',state.reports.filter(r=>r.category==='Incident').reverse().filter(matches))+recordTable('incidents',[...state.incidents].reverse().filter(matches));
+  return table(['Recorded','Incident','Status','Details','Source / actions'],AquaSimplicity.recent([...state.reports.filter(r=>r.category==='Incident').map(r=>({...r,source:'reports'})),...state.incidents.map(r=>({...r,source:'incidents'}))].filter(matches),r=>Date.parse(r.recordedAt)).map(r=>`<tr><td>${esc(when(r))}</td><td>${esc(r.title)}</td><td>${esc(r.status||'Legacy report')}</td><td>${esc(r.notes||r.description||'No notes recorded')}</td><td><a href="#${r.source}" data-alert-kind="${r.source}" data-alert-record="${esc(r.id)}">Open restricted record</a>${r.source==='reports'?' '+actions('reports',r):''}</td></tr>`));
 }
 function certAlerts(){return M.currentQualifications(state).filter(q=>state.staff.find(p=>p.id===q.staffId)?.status!=='Inactive').map(q=>{const days=(Date.parse(q.expiry)-Date.parse(today()))/86400000;return days<=30?`<article class="alert certification-reminder"><p>${esc(state.staff.find(p=>p.id===q.staffId)?.name)} · ${esc(q.name)} ${days<0?'expired':'expires within 30 days'} (${esc(q.expiry)})</p><small>${days<0?'Expired · urgent renewal review':'Expiring · renewal due'} · Credential ${esc(q.verificationStatus||'Recorded, unverified')}</small><div class="toolbar"><a href="#staff" data-alert-record="${esc(q.staffId)}" data-alert-kind="staff">View Employee</a>${isSupervisor()?`<button type="button" data-ux-reminder="${esc(q.id)}">Send Reminder</button>`:''}</div></article>`:'';}).join('');}
 function inspectionSummary(){const failures=state.inspections.flatMap(i=>i.results).filter(r=>r.result==='Fail'&&state.tasks.find(t=>t.id===r.taskId)?.status!=='Completed').length;return `<p class="metric">${state.inspections.length?failures+' unresolved corrective actions':'Not assessed'}</p>${state.templates.map(t=>`<p>${esc(t.name)} · next due ${esc(t.nextDue)}${t.nextDue<today()?' · OVERDUE':t.nextDue===today()?' · DUE TODAY':''}</p>`).join('')||'<p>No checklists configured.</p>'}<a href="#inspections">Review inspections →</a>`;}
@@ -306,9 +306,9 @@ async function submitForm(e){
   const f=e.target.closest('form[data-kind]');if(!f)return;e.preventDefault();
   if(busy)return;
   if(user&&f.dataset.kind!=='pattern-preview'&&hasUnsavedChanges(f)&&!confirm('Saving this record will replace this view and discard unsaved entries in other forms. Continue?'))return;
-  busy=true;const submit=f.querySelector('[type="submit"]');if(submit)submit.disabled=true;
+  busy=true;const submits=[...f.querySelectorAll('[type="submit"]')];submits.forEach(b=>b.disabled=true);f.querySelector('[data-entry-error]')?.remove();
   try{
-  const kind=f.dataset.kind,data=Object.fromEntries(new FormData(f));
+  const kind=f.dataset.kind,data=Object.fromEntries(new FormData(f));if(kind==='portal-decision'&&e.submitter?.name==='status')data.status=e.submitter.value;
   Object.keys(data).forEach(k=>{if(typeof data[k]==='string'&&!['password','current'].includes(k))data[k]=data[k].trim();});
   if(['login','setup'].includes(kind)){const session=await api('/api/'+kind,'POST',data);await signedIn(session);notice('Signed in.');return;}
   if(kind.startsWith('recurring-')){await AquaRecurring.submit(kind.slice(10),data,f);return;}
@@ -340,8 +340,8 @@ async function submitForm(e){
     for(const [k,[,type,required]] of Object.entries(M.schemas[kind]))if(type==='number'&&data[k]!==undefined&&(data[k]!==''||required))data[k]=Number(data[k]);
     const result=await mutate('/api/records/'+kind+(f.dataset.id?'/'+f.dataset.id:''),f.dataset.id?'PUT':'POST',{record:data});if(kind==='incidents'&&user.role==='operator')notice('Saved confidential incident. Reference: '+result.reference+'. Only supervisors can review it; no external notification was sent.');
   }
-  }catch(error){notice(error.message+(f.isConnected?' Your form is kept. If the connection failed, refresh and check for a saved record before retrying.':''));}
-  finally{busy=false;if(submit?.isConnected)submit.disabled=false;}
+  }catch(error){notice(error.message+(f.isConnected?' Your form is kept. If the connection failed, refresh and check for a saved record before retrying.':''));if(f.isConnected&&f.closest('dialog'))f.insertAdjacentHTML('beforeend','<p role="alert" data-entry-error>'+esc(error.message)+' Your entries are kept.</p>');}
+  finally{busy=false;submits.forEach(b=>{if(b.isConnected)b.disabled=false;});}
 }
 document.addEventListener('submit',submitForm);
 document.addEventListener('change',e=>{if(['task-filter','task-category','report-filter','from','to'].includes(e.target.id))renderResults();if(e.target.id==='inspection-template')inspectionForm();if(['from','to','analytics-category','analytics-metric'].includes(e.target.id))renderAnalytics();});
