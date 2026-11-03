@@ -1,5 +1,11 @@
 # AquaOps progress
 
+## November 3, 2026 — Desktop refinement expedition in progress
+
+- Read the complete attached objective and audited current baseline 26a324e / protocol 19. Protection checkpoint 3cb0278 and three verified retained-workspace snapshots; main.py excluded.
+- Pass 1 visual gate complete: existing quality.css tokens/control/table/card/drawer spacing refined for desktop, with dashboard geometry excluded. Twelve named views captured before/visual at 1440 and 1280; admin/employee and mobile checks pass. Core, calendar, employee/photo and connected browser suites pass. No scheduling business rules changed.
+- Pass 2 next: directory search/role/status filtering with table-only updates and retained form/context; clear required-field guidance. Pass 3: measured profiling, safe facility-date boundary fixes, full permission/persistence/recovery regression, final documentation and local commits. Do not interpret this milestone as final release readiness.
+
 ## November 2, 2026 — Simplicity and UX refinement (protocol 19)
 
 - Audited exact current baseline 549955e (not the older source ZIP); protection checkpoint 9878cad and three verified snapshots. Existing photo/draft/search/onboarding/Intelligence/timeline/readiness/quality work reused.

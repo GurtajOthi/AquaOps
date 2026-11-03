@@ -35,3 +35,28 @@ dialog header>button[aria-label^="Close"]{min-width:40px;flex-shrink:0}
 }
 @media(prefers-reduced-motion:reduce){:where(dialog,.connected-section){scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 .connected-insight:has(>details[open]) .connected-insight-summary{display:block;-webkit-line-clamp:unset}
+
+/* Desktop system: the original operational dashboard remains its own compact baseline. */
+:root{--aqua-space-1:4px;--aqua-space-2:8px;--aqua-space-3:12px;--aqua-space-4:16px;--aqua-space-5:24px;--aqua-control-height:40px;--aqua-card-radius:8px;--aqua-font-small:12px;--aqua-font-body:13px;--aqua-font-title:16px}
+@media(min-width:900px){
+ #content[data-view]:not([data-view=dashboard])>.card{padding:var(--aqua-space-4);border-radius:var(--aqua-card-radius);border-color:var(--aqua-border);box-shadow:0 2px 5px #20394e0d;margin-bottom:var(--aqua-space-4)}
+ #content[data-view]:not([data-view=dashboard]) .card-header{margin-bottom:var(--aqua-space-3);padding-bottom:var(--aqua-space-3);align-items:center}
+ #content[data-view]:not([data-view=dashboard]) .card-header h2{font-size:var(--aqua-font-title);line-height:1.4}
+ #content[data-view]:not([data-view=dashboard]) .card-header h2 .line-icon{width:18px;height:18px}
+ #content[data-view]:not([data-view=dashboard]) th{font-size:12px;line-height:1.4;padding:10px;color:#486278;background:#f5f8fc;vertical-align:middle}
+ #content[data-view]:not([data-view=dashboard]) td{font-size:13px;line-height:1.5;padding:9px 10px;vertical-align:middle}
+ #content[data-view]:not([data-view=dashboard]) td button{min-height:32px;padding:6px 10px;font-size:12px;border-radius:var(--aqua-radius)}
+ #content[data-view]:not([data-view=dashboard]) td .employee-name{padding:0;min-height:34px;gap:10px;text-align:left}
+ #content[data-view]:not([data-view=dashboard]) .employee-avatar-small{width:30px;height:30px}
+ #content[data-view]:not([data-view=dashboard]) .editor{gap:var(--aqua-space-3);padding:var(--aqua-space-4);border-color:var(--aqua-border);border-radius:var(--aqua-radius);align-items:start}
+ #content[data-view]:not([data-view=dashboard]) .editor>label{font-size:12px;line-height:1.5;font-weight:600;gap:6px}
+ #content[data-view]:not([data-view=dashboard]) .editor input:not([type=checkbox]):not([type=radio]):not([type=file]),#content[data-view]:not([data-view=dashboard]) .editor select{min-height:var(--aqua-control-height);padding:8px 10px;border-radius:var(--aqua-radius)}
+ #content[data-view]:not([data-view=dashboard]) .editor textarea{min-height:70px;padding:8px 10px;line-height:1.5}
+ #content[data-view]:not([data-view=dashboard]) .toolbar{gap:var(--aqua-space-3)}
+ #content[data-view]:not([data-view=dashboard]) .toolbar label{font-size:12px;line-height:1.5}
+ #content[data-view]:not([data-view=dashboard]) .table-wrapper{border:1px solid #e1e8ef;border-radius:var(--aqua-radius);margin-top:var(--aqua-space-3)}
+ #content[data-view]:not([data-view=dashboard]) [data-record-list=chemistry] table,#content[data-view]:not([data-view=dashboard]) [data-record-list=inspections] table{min-width:1160px}
+ .employee-sheet-header{padding:16px 20px}.employee-sheet-header h2{font-size:20px}.employee-steps{padding:16px 20px;gap:10px}.employee-step,.employee-profile-content{padding:18px 20px}.employee-photo-control{gap:14px;padding-bottom:12px}.employee-photo-control .employee-avatar-large{width:72px;height:72px}.employee-fields{gap:14px;margin:12px 0}.employee-sheet-footer{padding:12px 20px}.employee-sheet-footer button{min-height:40px}.employee-profile-heading{padding:20px;gap:14px}.employee-profile-heading h3{font-size:22px}.employee-profile-row{padding:12px 0}
+ .operations-sheet header h2,.schedule-dialog h2,.schedule-planning-sheet h2{font-size:20px;line-height:1.4}.operations-sheet p,.schedule-dialog p{line-height:1.5}.schedule-draft-actions button,.schedule-toolbar button,.schedule-filters button{min-height:36px;font-size:12px;border-radius:var(--aqua-radius)}
+ .connected-section-title h2{font-size:var(--aqua-font-title)}.connected-metrics>div{padding:12px;border-radius:var(--aqua-radius)}.connected-metrics strong{font-size:22px}.connected-timeline h4{font-size:13px}.connected-form label{font-size:12px}.connected-insight .connected-badge{border-radius:4px}
+}

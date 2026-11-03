@@ -121,7 +121,7 @@ function recordTable(kind,rows=state[kind]){
 function render({employeeFresh=false}={}){
   if(!user)return;AquaFormat.setTimeZone(user.role==='employee'?employeeWorkspace?.timezone:state.facilityProfile?.timezone);
   patternDraft=null;
-  const page=location.hash.slice(1)||'dashboard';if(page!=='onboarding')AquaOnboarding.advanced=false;
+  const page=location.hash.slice(1)||'dashboard';$('#content').dataset.view=page;if(page!=='onboarding')AquaOnboarding.advanced=false;
   if(user.role==='employee'&&!page.startsWith('my-')&&page!=='alerts'&&page!=='settings'){location.hash='my-dashboard';return;}
   if(user.role!=='employee'&&!['dashboard','tasks','reports','documents','inventory','inspections','staff','operations','settings','incidents','people','alerts','onboarding','schedule','recommendations','recurring'].includes(page)){location.hash='dashboard';return;}
   document.title=`AquaOps • ${page[0].toUpperCase()+page.slice(1)}`;
