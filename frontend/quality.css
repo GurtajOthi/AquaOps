@@ -60,3 +60,7 @@ dialog header>button[aria-label^="Close"]{min-width:40px;flex-shrink:0}
  .operations-sheet header h2,.schedule-dialog h2,.schedule-planning-sheet h2{font-size:20px;line-height:1.4}.operations-sheet p,.schedule-dialog p{line-height:1.5}.schedule-draft-actions button,.schedule-toolbar button,.schedule-filters button{min-height:36px;font-size:12px;border-radius:var(--aqua-radius)}
  .connected-section-title h2{font-size:var(--aqua-font-title)}.connected-metrics>div{padding:12px;border-radius:var(--aqua-radius)}.connected-metrics strong{font-size:22px}.connected-timeline h4{font-size:13px}.connected-form label{font-size:12px}.connected-insight .connected-badge{border-radius:4px}
 }
+
+.form-required-hint{grid-column:1/-1;font-size:11px;line-height:1.5;color:#506579;margin:0}.field-required{color:#9d2b3c;font-size:12px}.directory-role{display:inline-block;font-weight:600;color:#244e71}.directory-qualifications{display:block;font-size:11px;color:#516b80;margin-top:4px;line-height:1.5}#directory-summary{font-size:12px;margin:8px 0}#directory-results .employee-text-button{white-space:normal}[data-entry-error]{grid-column:1/-1;border-left:3px solid #a52b40;background:#fff3f4;color:#902b3b;padding:10px;line-height:1.5}
+
+.record-context{margin-top:8px;padding:0;border:0;font-size:11px}.record-context summary{cursor:pointer;color:#225f96;line-height:1.5}.record-context p{margin-top:8px;font-size:12px;line-height:1.5}

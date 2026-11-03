@@ -21,3 +21,9 @@ test('instant labels distinguish repeated-hour offsets and actual DST transition
 test('invalid timezone updates fail without replacing the previous validated zone',()=>{
  F.setTimeZone('America/Toronto');try{assert.throws(()=>F.setTimeZone('Invalid/Zone'),RangeError);assert.equal(F.timeZone,'America/Toronto');assert.match(F.scheduleContext(),/Recorded schedule clocks are unchanged/);assert.equal(F.date('2026-10-18'),'Oct 18, 2026');}finally{F.setTimeZone(null);}
 });
+test('facility date keys preserve civil dates and distinguish instant date boundaries without guessing missing dates',()=>{
+ const now='2026-11-03T02:30:00Z';assert.equal(F.day(now,{zone:'America/Los_Angeles'}),'2026-11-02');assert.equal(F.day(now,{zone:'Pacific/Auckland'}),'2026-11-03');
+ for(const value of ['2026-11-01','2026-11-01T01:30','2026-03-08T02:30'])assert.equal(F.day(value,{zone:'Pacific/Auckland'}),value.slice(0,10));
+ for(const value of [null,undefined,'','2026-02-31','2026-11-01T24:30','not a date'])assert.equal(F.day(value,{zone:'America/Toronto'}),null);
+ assert.equal(F.day('2026-11-01T05:30:00Z',{zone:'America/Toronto'}),F.day('2026-11-01T06:30:00Z',{zone:'America/Toronto'}));
+});
