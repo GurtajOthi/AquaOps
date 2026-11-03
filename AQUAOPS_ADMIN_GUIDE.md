@@ -171,10 +171,13 @@ On Schedule, use the active/upcoming coverage strip or a calendar gap to open th
 In recommendations, View profile or Review qualifications opens the authorized employee drawer. Closing without saving retains the coverage selection and unfinished offer note; the existing warning remains if other entries are unsaved because saving a profile may refresh the page. Fit scores do not verify credentials. Expand the check/scoring details and inspect explicit exclusions. Missing policies are marked Not configured. Send coverage offer is an in-app request, not an assignment; Accepted still requires a manager decision and current eligibility revalidation.
 
 
-## In-progress Facility Operations refinement (local protocol 22)
+## Facility Operations workflows (local protocol 22)
 
 Inspection forms now distinguish **Save draft** from **Submit inspection**. Save draft retains partial answers privately for the same account and creates no inspection, corrective task or staffing credit. Resume from My saved checklist drafts. If the underlying checklist changed, retained answers are shown for review rather than mapped onto different questions; archive the retained draft explicitly to start the current checklist. Evidence is attached after submission and remains appended under the existing access rules. Full snapshots include private drafts/receipts; operational JSON is not a complete private-history backup.
 
 Inspection history filters do not replace the checklist currently being entered. Changing history filters asks before discarding unfinished evidence. Selected evidence previews are local, not saved; use Replace/Remove selected file before upload. After upload, protected links and the retained audit history apply. Do not attach confidential incident/employee information to shared operational evidence.
 
 Chemistry detail identifies measured time separately from save time and compares base readings against current facility-wide limits. Unknown area/time is retained as unknown. The blue panel is the latest dated record across recorded areas, not a per-pool safety determination. Opening linked chemistry/maintenance sources retains the current route. Completed task work is not the same as supervisor acceptance or an equipment status verification.
+
+
+Chemistry history filters also control its collapsible trend and CSV. Choose one recorded area to avoid combining unrelated pools; unknown-area records remain explicit. Open work sorts before completed history in Tasks. From Equipment details, review existing linked work, then use Create a linked maintenance task only for new work. Select Private employee portal assignment to bind an employee identity; the display owner alone grants no private portal access. Completion, work acceptance and operational-status verification are separate actions. Chemistry follow-up acceptance does not change or verify the original reading.

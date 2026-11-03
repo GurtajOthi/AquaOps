@@ -132,3 +132,12 @@ Jurisdiction-specific compliance, actual credential verification, certified chem
 Validated local implementation checkpoint: `d4658b1`. Public GitHub history was not updated by this UX release.
 
 Validated local implementation checkpoint: `f147cfa`. No GitHub push or deployment.
+
+
+## Facility Operations local release — November 3, 2026 / protocol 22
+
+- Complete/tested locally: reviewed-area history, chemistry follow-up/CSV/trends, private inspection drafts/final receipts, guided checks/history/evidence, contextual maintenance/equipment assignment and separate supervisor acceptance/status verification. Original dashboard, users, permissions and retained records preserved.
+- Verification: 194 automated tests, all 23 browser suites, thirteen measured baseline/current tasks, twelve screenshot pairs plus mobile evidence, 2,001-record restart/recovery and three retained-workspace hash/recovery gates. See AQUAOPS_FACILITY_OPERATIONS_EXPERIENCE_REPORT.md for exact evidence and limits.
+- Migration: new code automatically creates the additive inspection_drafts table/index. Existing records/timestamps/configuration are not rewritten. Use verified full snapshots for accounts/private drafts/receipts; operational JSON is not a full private-history backup. Older supported snapshots without the table remain valid and the app adds it when opened.
+- Local launch: Start-AquaOps.cmd (facility, localhost:8000); Start-AquaOpsDemo.cmd (fictional isolated demo, localhost:8001). Existing preview identities/data were preserved during refresh. No production deployment.
+- Not certified for real-facility use solely by tests: facility-wide base thresholds/reminders, unknown historical areas/civil-time assumptions, real manager/device usability, retention/consent, upload malware/content review, independent security/privacy/accessibility assessment, protected off-device backups and production hosting controls require appropriate review.

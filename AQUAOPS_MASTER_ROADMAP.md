@@ -1,10 +1,12 @@
 # AquaOps master roadmap
 
-## Facility Operations — November 3, 2026 (in progress, protocol 22)
+## Facility Operations — November 3, 2026 (completed locally, protocol 22)
 
-Current milestones: optional reviewed area metadata, filtered chemistry history/detail/follow-up/CSV, contextual maintenance task workspace, guided inspection progress and private versioned Save draft / Resume / Submit, protected evidence selection feedback, inspection history filters and context-preserving source panels. Uses current source; no historical timestamps or facility rules rewritten. New private inspection_drafts table is additive and full-recovery validated.
+Completed: reviewed optional area metadata, chemistry history/detail/follow-up/CSV/filtered trends, guided private checklist drafts and final submission, protected evidence selection feedback, filtered inspection history, contextual source/task workspaces, equipment task creation and facility-date timelines. Existing verification/permissions/dashboard/history preserved; additive inspection_drafts storage is full-recovery validated.
 
-Milestone verification: 193 automated tests, targeted manager/employee draft/evidence/history/context browser checks and retained-workspace recovery pass. All 20 package browser suites passed; the quality source-link assertion now checks the contextual reading panel and retained route. See AQUAOPS_FACILITY_OPERATIONS_EXPERIENCE_REPORT.md for exact incomplete gates: equipment workspace/timeline refinement, thirteen before/after task measurements, final twelve-screen visual acceptance, combined operational journeys and final regression/preservation checks. Not complete or production-ready.
+Acceptance: 194 automated tests, all 23 Edge suites, thirteen actual baseline/current operational journeys, 30 screenshots with all twelve pairs and mobile evidence; four-width operations checks; 2,001-record search/restart/recovery and all retained table/main.py preservation gates pass. Final scoped visual corrections have affected workflow/responsive reruns. See AQUAOPS_FACILITY_OPERATIONS_EXPERIENCE_REPORT.md and docs/review/facility-operations/acceptance.md. Local checkpoint history records each milestone; no push/deployment.
+
+Remaining production prerequisites: approved per-facility/area operating policies, historical timezone migration, independent security/privacy/accessibility review, actual manager/device/dense-history trials and protected off-device recovery drills. No safety or regulatory certification inferred from application calculations.
 
 ## Workforce experience — November 3, 2026
 

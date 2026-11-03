@@ -1,5 +1,11 @@
 # AquaOps
 
+## Facility Operations — protocol 22
+
+Chemistry history now has reviewed area/date filters, source-linked follow-up, filtered CSV and accessible record-sequence trends. Guided inspections distinguish private **Save draft** from validated **Submit**, preserve changed-template answers for review and retain protected evidence. Contextual maintenance/equipment workspaces connect assignment, progress and supervisor acceptance while keeping equipment status verification separate. The original three-column dashboard and blue Pool Status panel remain intact.
+
+Verified locally: 194 automated tests, 23 browser suites, thirteen baseline/current operational journeys and a 2,001-record restart/recovery check. See the [Facility Operations report](AQUAOPS_FACILITY_OPERATIONS_EXPERIENCE_REPORT.md), [screenshots and measurements](docs/review/facility-operations/README.md) and [acceptance evidence](docs/review/facility-operations/acceptance.md). These are local verification results, not production or regulatory approval.
+
 ## Desktop refinement — protocol 20
 
 The original three-column dashboard remains intact. Shared desktop controls, tables and drawers now follow a compact spacing system. Staff Directory adds local search/role/status filtering that preserves unsaved form values and profile context; chemistry audit/saved-limit context expands without hiding current warnings. Facility-day reminder corrections preserve all historical civil schedules. See [desktop refinement evidence and limitations](AQUAOPS_DESKTOP_EXPERIENCE_REFINEMENT_REPORT.md) and [time rules](AQUAOPS_TIME_RULES.md).

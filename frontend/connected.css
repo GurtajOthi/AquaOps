@@ -3,3 +3,5 @@
 @media(prefers-reduced-motion:reduce){.connected-section *,.connected-dialog *{transition:none!important;scroll-behavior:auto!important}}
 
 @media(max-width:760px){.connected-chart text{font-size:20px}}
+
+.connected-timeline .connected-day-heading{margin:0 0 .4rem;padding:.3rem .5rem;background:#eff5fa;border-radius:4px;color:#234e70;font-weight:700;font-size:.82rem;letter-spacing:.01em}
