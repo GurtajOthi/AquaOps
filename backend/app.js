@@ -116,6 +116,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
   const portal=require('./portal').createPortal({db,load,save,transaction,audit,parseFile});
   const onboarding=require('./onboarding').createOnboarding({load,save,transaction});
   const employees=require('./employees').createEmployees({db,load,save,transaction,audit,portal,parseFile});
+  const inspectionDrafts=require('./inspection-drafts').createInspectionDrafts({db,load,transaction,audit,portal});
   const search=require('./search').createSearch({db,load,portal});
   const scheduling=require('./recurring').createScheduling({db,load,save,transaction,audit});
   const connected=require('./connected').createConnected({db,load,save,transaction,audit,portal});
@@ -127,7 +128,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       const mutating=!['GET','HEAD'].includes(req.method);
       if(mutating){const origin=req.headers.origin;const expected=`http://${req.headers.host}`;if((origin&&origin!==expected)||req.headers['sec-fetch-site']==='cross-site')fail(403,'Cross-site request denied.');if(req.headers['x-aquaops-client']!=='1')fail(403,'Missing application request header.');}
       let user=session(req);
-      if(route==='/api/session'&&req.method==='GET'){json(res,200,{app:'AquaOps',protocol:21,dataLocation,demo:demoMode,...(user?{user:publicUser(user),csrf:user.csrf,expiresAt:user.expires}:{user:null,setupRequired:!db.prepare('SELECT id FROM users LIMIT 1').get()})});return true;}
+      if(route==='/api/session'&&req.method==='GET'){json(res,200,{app:'AquaOps',protocol:22,dataLocation,demo:demoMode,...(user?{user:publicUser(user),csrf:user.csrf,expiresAt:user.expires}:{user:null,setupRequired:!db.prepare('SELECT id FROM users LIMIT 1').get()})});return true;}
       if(['/api/setup','/api/login'].includes(route)&&req.method==='POST'){
         const key=req.socket.remoteAddress,attempt=loginAttempts.get(key);if(attempt&&attempt.until>Date.now()&&attempt.count>=20)fail(429,'Too many authentication attempts. Wait 15 minutes.');
         loginAttempts.set(key,{count:(attempt?.until>Date.now()?attempt.count:0)+1,until:attempt?.until>Date.now()?attempt.until:Date.now()+900000});
@@ -152,6 +153,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       requestContext.getStore().user=user;
       if(mutating&&req.headers['x-csrf-token']!==user.csrf)fail(403,'Session token is missing or expired. Reload and sign in again.');
       if(route.startsWith('/api/connected')){const result=await connected.handle(route,req,user,mutating?await body(req):null);json(res,200,result);return true;}
+      if(route.startsWith('/api/inspection-drafts')){const result=inspectionDrafts.handle(route,req,user,mutating?await body(req):null);json(res,200,result);return true;}
       if(route.startsWith('/api/employees')){const result=await employees.handle(route,req,user,mutating?await body(req):null);if(result?.image){res.writeHead(200,{'Content-Type':'image/webp','Content-Length':result.image.length,'Content-Security-Policy':"default-src 'none'"});res.end(result.image);}else json(res,200,result);return true;}
       if(route.startsWith('/api/management/onboarding-wizard')){const result=await onboarding.handle(route,req,user,mutating?await body(req):null);json(res,200,result);return true;}
       if(route==='/api/search'&&req.method==='POST'){const data=await body(req),current=session(req);if(!current)fail(401,'Sign in to use AquaOps.');json(res,200,search.search(current,data.query));return true;}
@@ -226,9 +228,9 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       }
       if(route==='/api/inspections'&&req.method==='POST'){
         if(user.role==='viewer')fail(403,'Your role cannot record inspections.');const data=await body(req);
-        const result=transaction(()=>{const {state,revision}=load();if(data.revision!==revision)fail(409,'Workspace changed. Refresh before retrying.');const t=state.templates.find(t=>t.id===data.templateId);if(!t)fail(400,'Select an inspection checklist.');const labels=t.items.split(/\r?\n/).map(x=>x.trim());if(!Array.isArray(data.results)||data.results.length!==labels.length)fail(400,'Answer every checklist item.');
+        const result=transaction(()=>{const {state,revision}=load();if(data.revision!==revision)fail(409,'Workspace changed. Refresh before retrying.');const t=state.templates.find(t=>t.id===data.templateId);if(!t)fail(400,'Select an inspection checklist.');require('./inspection-drafts').assertTemplate(state,data);const labels=t.items.split(/\r?\n/).map(x=>x.trim());if(!Array.isArray(data.results)||data.results.length!==labels.length)fail(400,'Answer every checklist item.');
           const id=randomUUID(),at=new Date().toISOString(),results=labels.map((label,i)=>{const result=data.results[i];if(!result||!['Pass','Fail','Not applicable'].includes(result.result)||typeof result.notes!=='string'||result.notes.length>10000)fail(400,'Invalid inspection result.');const row={label,result:result.result,notes:result.notes};if(row.result==='Fail'){if(!row.notes.trim()||!M.validDate(data.due))fail(400,'Failures require notes and a corrective action due date.');row.taskId=randomUUID();state.tasks.push({id:row.taskId,name:`Corrective action: ${label}`,status:'Scheduled',priority:'High',due:data.due,owner:typeof data.owner==='string'?data.owner:'',category:'Inspection',inspectionId:id,createdAt:at,updatedAt:at,createdBy:user.username,updatedBy:user.username});}return row;});
-          const record={id,templateId:t.id,name:t.name,area:t.area||'',owner:user.name,createdBy:user.username,recordedAt:at,results};state.inspections.push(record);if(data.nextDue){if(!M.validDate(data.nextDue))fail(400,'Invalid next inspection date.');t.nextDue=data.nextDue;t.updatedAt=at;t.updatedBy=user.username;}else fail(400,'Set the next inspection due date.');return save(state,revision,user,'Record inspection',null,record);});json(res,201,result);return true;
+          const record={id,templateId:t.id,name:t.name,area:t.area||'',owner:user.name,createdBy:user.username,recordedAt:at,results};state.inspections.push(record);if(data.nextDue){if(!M.validDate(data.nextDue))fail(400,'Invalid next inspection date.');t.nextDue=data.nextDue;t.updatedAt=at;t.updatedBy=user.username;}else fail(400,'Set the next inspection due date.');const saved=save(state,revision,user,'Record inspection',null,record);require('./inspection-drafts').markSubmitted({db,state,user,data,inspectionId:id,audit});return saved;});json(res,201,result);return true;
       }
       const evidenceRoute=route.match(/^\/api\/inspections\/([a-zA-Z0-9._-]+)\/evidence$/);
       if(evidenceRoute&&req.method==='POST'){
@@ -276,6 +278,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
           if(['shifts','coverage'].includes(kind)&&old?.seriesId)fail(409,'Use Schedule → Recurring scheduling to review and publish occurrence or series changes.');
           let record=null;
           if(req.method==='DELETE'){
+            if(kind==='templates'&&db.prepare("SELECT id FROM inspection_drafts WHERE templateId=? AND status='Draft' LIMIT 1").get(id))fail(409,'Retain checklists with saved inspection drafts. Submit or archive those drafts first.');
             if(kind==='staff'&&(db.prepare('SELECT staffId FROM employee_profiles WHERE staffId=?').get(id)||db.prepare("SELECT id FROM certification_reminders WHERE json_extract(body,'$.staffId')=? LIMIT 1").get(id)||db.prepare('SELECT userId FROM account_staff WHERE staffId=?').get(id)||db.prepare('SELECT taskId FROM task_staff WHERE staffId=? LIMIT 1').get(id)||db.prepare("SELECT id FROM portal_requests WHERE json_extract(body,'$.staffId')=? LIMIT 1").get(id)||state.schedulingPolicy?.eligibility.some(p=>p.staffId===id)||state.inspections.some(i=>i.staffId===id)||state.shifts.some(s=>s.staffId===id)||state.qualifications.some(s=>s.staffId===id)||state.availability.some(s=>s.staffId===id)))fail(409,'Retain linked employee history. Mark this employee inactive instead.');
             if(kind==='tasks'&&(db.prepare('SELECT id FROM task_reviews WHERE taskId=? LIMIT 1').get(id)||old.inspectionId||old.chemistryActionId||state.taskupdates.some(u=>u.taskId===id)))fail(409,'Tasks with corrective actions or progress history must be completed or reopened, not deleted.');
             if(kind==='equipment'&&(state.tasks.some(t=>t.equipmentId===id)||db.prepare("SELECT id FROM equipment_verifications WHERE json_extract(body,'$.equipmentId')=? LIMIT 1").get(id)))fail(409,'Equipment with linked maintenance history must be retained. Record its current status instead.');
