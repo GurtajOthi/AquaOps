@@ -98,7 +98,7 @@ function recordTable(kind,rows=state[kind]){
       if(kind==='equipment'&&key==='name'&&r.archived)value+=' · Archived';
       if(kind==='staff'&&key==='name'&&isSupervisor())value=`<button type="button" class="employee-name employee-text-button" data-employee-view="${esc(r.id)}">${AquaEmployees.avatar(r.id,r.name)}<span>${esc(r.name)}</span></button>`;
       if(kind==='staff'&&key==='role'){const q=M.currentQualifications(state,r.id),unverified=q.filter(q=>q.verificationStatus!=='Verified').length;value=`<span class="directory-role">${value}</span><small class="directory-qualifications">${q.length} qualification records${unverified?' · '+unverified+' unverified':''}</small>`;}
-      if(kind==='staff'&&key==='status')value=esc(r.status||'Active');
+      if(kind==='staff'&&key==='status')value=`<span class="employee-status employee-employment ${r.status==='Inactive'?'inactive':''}">${esc(r.status||'Active')}</span>`;
       if(type==='url')value=r.fileId?`<a href="/api/files/${esc(r.fileId)}" target="_blank" rel="noopener">View file</a> <a href="/api/files/${esc(r.fileId)}?download">Download</a>`:`<a href="${esc(r[key])}" target="_blank" rel="noopener noreferrer">Open document ↗</a>`;
       else if(key==='staffId')value=esc(state.staff.find(p=>p.id===r[key])?.name||'Unknown employee');
       else if(key==='readingId')value=esc(when(state.chemistry.find(c=>c.id===r[key])||{}));
