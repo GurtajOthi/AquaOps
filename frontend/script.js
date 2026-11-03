@@ -351,7 +351,7 @@ async function submitForm(e){
   }else{
     if(kind==='chemistry')data.additional=collectAdditional(data,state.chemistryParameters);
     for(const [k,[,type,required]] of Object.entries(M.schemas[kind]))if(type==='number'&&data[k]!==undefined&&(data[k]!==''||required))data[k]=Number(data[k]);
-    const result=await mutate('/api/records/'+kind+(f.dataset.id?'/'+f.dataset.id:''),f.dataset.id?'PUT':'POST',{record:data});if(kind==='incidents'&&user.role==='operator')notice('Saved confidential incident. Reference: '+result.reference+'. Only supervisors can review it; no external notification was sent.');
+    const result=await mutate('/api/records/'+kind+(f.dataset.id?'/'+f.dataset.id:''),f.dataset.id?'PUT':'POST',{record:data});if(kind==='tasks'&&f.dataset.equipmentContext){await AquaUX.openEquipment(f.dataset.equipmentContext,document.querySelector('[data-equipment-details="'+CSS.escape(f.dataset.equipmentContext)+'"]'));notice('Linked maintenance task created. Equipment operational status is unchanged.');}if(kind==='incidents'&&user.role==='operator')notice('Saved confidential incident. Reference: '+result.reference+'. Only supervisors can review it; no external notification was sent.');
   }
   }catch(error){notice(error.message+(f.isConnected?' Your form is kept. If the connection failed, refresh and check for a saved record before retrying.':''));if(f.isConnected)f.insertAdjacentHTML('beforeend','<p role="alert" data-entry-error>'+esc(error.message)+' Your entries are kept.</p>');}
   finally{busy=false;submits.forEach(b=>{if(b.isConnected)b.disabled=false;});}
