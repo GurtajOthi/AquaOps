@@ -1,5 +1,11 @@
 # AquaOps master roadmap
 
+## Facility Operations — November 3, 2026 (in progress, protocol 22)
+
+Current milestones: optional reviewed area metadata, filtered chemistry history/detail/follow-up/CSV, contextual maintenance task workspace, guided inspection progress and private versioned Save draft / Resume / Submit, protected evidence selection feedback, inspection history filters and context-preserving source panels. Uses current source; no historical timestamps or facility rules rewritten. New private inspection_drafts table is additive and full-recovery validated.
+
+Milestone verification: 193 automated tests, targeted manager/employee draft/evidence/history/context browser checks and retained-workspace recovery pass. All 20 package browser suites passed; the quality source-link assertion now checks the contextual reading panel and retained route. See AQUAOPS_FACILITY_OPERATIONS_EXPERIENCE_REPORT.md for exact incomplete gates: equipment workspace/timeline refinement, thirteen before/after task measurements, final twelve-screen visual acceptance, combined operational journeys and final regression/preservation checks. Not complete or production-ready.
+
 ## Workforce experience — November 3, 2026
 
 Completed locally: connected employee/readiness/calendar/recommendation refinement, compact explained candidates, contextual gap links, preserved offer/accept/approve, profile loading/retry/race protection and explicit employment/policy states. Reuses existing APIs and components; no new module/schema/dependency.

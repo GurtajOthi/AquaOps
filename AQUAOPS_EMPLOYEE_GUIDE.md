@@ -109,3 +109,8 @@ Choose a JPEG, PNG or WebP up to 5 MB. Drag the crop to reposition, or use keybo
 ## Profile readiness and coverage status
 
 Profile Overview links your own verified/expiry, availability and scheduling counts to their existing sections. Saved windows do not guarantee availability for an entire shift; account activation does not verify qualifications. The profile shows loading and Retry profile for recoverable errors. Accepting a coverage offer still leaves it awaiting manager approval. Only the approved saved assignment should be treated as a schedule change. Existing self-service/photo permissions are unchanged.
+
+
+## Saving an authorized checklist draft
+
+In Daily Operations, authorized employees can **Save draft**, navigate away and resume their own partial checklist from My saved checklist drafts. Drafts are private to their author and do not count as submitted inspections. Complete all required results and failure follow-up before **Submit checklist**. A changed facility checklist requires review; saved answers are never silently moved to different questions. Evidence is attached to the submitted checklist, not to an unfinished draft. Selected image previews and Remove selected file affect the unsaved selection only. Uploaded evidence remains protected and retained. Never include confidential employee or incident details in shared operational evidence.
