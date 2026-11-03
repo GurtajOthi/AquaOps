@@ -108,3 +108,7 @@ All 25 original non-transient table hashes still match across three retained wor
 Protection checkpoint e387a17; verified implementation/evidence commit 4bf3f66. This report, usage guides, README, progress, roadmap and release readiness are committed separately. Source changes are limited to frontend/employees.js and employees.css, recommendations.js and portal.css, schedule.js and schedule.css, the Staff employment badge in script.js, package.json, tests/browser-workforce.cjs and new docs/review/workforce evidence. Backend/schema/ranking rules are unchanged.
 
 Launch with Start-AquaOps.cmd or Start-AquaOpsDemo.cmd. Existing local previews stay on protocol 20 because the backend contract is unchanged; reload the browser to fetch the new static assets. The fictional demo is http://127.0.0.1:8001/#recommendations. No existing demo generation was reset. The earlier Downloads source-review ZIP is a separate immutable snapshot; this expedition does not silently replace it.
+
+### Published-shift visual correction
+
+The final actual edit-panel review exposed oversized scheduling checkboxes inherited from generic control sizing. Scoped planner styles now keep native boxes at 18px, align them beside their labels and retain a 40px desktop / 44px mobile clickable label. Calendar, recurring and workforce suites were rerun after this CSS-only correction. The workforce regression checks actual geometry, checked/unchecked behavior, mobile label target height and editor overflow. No scheduling rule or publication step changed.
