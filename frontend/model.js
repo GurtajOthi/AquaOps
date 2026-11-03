@@ -6,7 +6,7 @@
     reports: {category:['Category',['Incident','Maintenance','Inspection']],title:['Title','text',true],owner:['Recorded by','text',true],notes:['Details','textarea',true]},
     documents: {name:['Document name','text',true],category:['Category','text',true],url:['Document URL (http or https)','url',true]},
     inventory: {name:['Supply or equipment','text',true],quantity:['Quantity','number',true,0],unit:['Unit','text',true],threshold:['Restock threshold','number',true,0]},
-    chemistry: {chlorine:['Free chlorine (ppm)','number',true,0],ph:['pH','number',true,0,14],temperature:['Temperature (°C)','number',true],alkalinity:['Alkalinity (ppm)','number',true,0],notes:['Notes','text'],measuredAt:['Measured at (optional)','datetime-local']},
+    chemistry: {area:['Pool / area (optional)','text'],chlorine:['Free chlorine (ppm)','number',true,0],ph:['pH','number',true,0,14],temperature:['Temperature (°C)','number',true],alkalinity:['Alkalinity (ppm)','number',true,0],notes:['Notes','text'],measuredAt:['Measured at (optional)','datetime-local']},
     staff: {name:['Name','text',true],role:['Employee role','text',true],email:['Contact email','text'],notes:['Qualifications / notes','textarea'],status:['Employment status',['Active','Inactive']]},
     qualifications: {staffId:['Employee','text',true],name:['Certification / qualification','text',true],expiry:['Expiration date','date',true],reference:['Credential reference','text']},
     shifts: {staffId:['Employee','text',true],start:['Shift start','datetime-local',true],end:['Shift end','datetime-local',true],location:['Coverage area','text',true],requirements:['Required certifications (one per line)','textarea']},
@@ -15,8 +15,8 @@
     thresholds: {measurement:['Measurement',['chlorine','ph','temperature','alkalinity']],minimum:['Facility minimum','number',true],maximum:['Facility maximum','number',true],notes:['Facility procedure / rationale','textarea',true]},
     chemistryactions: {readingId:['Chemistry reading','text',true],action:['Corrective action / observation','textarea',true],owner:['Responsible employee','text'],due:['Follow-up task due (optional)','date']},
     incidents: {title:['Incident title','text',true],occurredAt:['Occurred at','datetime-local',true],location:['Location','text',true],severity:['Severity',['Low','Moderate','High']],description:['Incident details (minimum necessary)','textarea',true],response:['Immediate response','textarea',true],status:['Status',['Open','Under review','Closed']]},
-    templates: {name:['Checklist name','text',true],items:['Checklist items (one per line)','textarea',true],nextDue:['Next inspection due','date',true]},
-    equipment: {name:['Equipment name','text',true],status:['Status',['Running','Needs attention','Out of service']],notes:['Maintenance / status notes','textarea'],nextDue:['Next maintenance due','date']},
+    templates: {name:['Checklist name','text',true],area:['Pool / area (optional)','text'],items:['Checklist items (one per line)','textarea',true],nextDue:['Next inspection due','date',true]},
+    equipment: {name:['Equipment name','text',true],area:['Pool / area (optional)','text'],status:['Status',['Running','Needs attention','Out of service']],notes:['Maintenance / status notes','textarea'],nextDue:['Next maintenance due','date']},
     facility: {name:['Facility name','text',true],status:['Operating status',['Not assessed','Open','Restricted','Closed']],notes:['Status / restriction notes','textarea',true],chemistryInterval:['Chemistry reminder interval (minutes, optional)','number',false,1,10080]}
   };
   const blank = () => ({version:4,...Object.fromEntries(Object.keys(schemas).map(k=>[k,[]])),adjustments:[],inspections:[],taskupdates:[],assignments:[]});
@@ -44,7 +44,7 @@
         if(!row || !validId(row.id) || ids.has(row.id)) throw Error(`Invalid ${kind} ID.`); ids.add(row.id);
         for(const [key,[label,type,required,min,max]] of Object.entries(schema)){
           const v=row[key];
-          if(v===undefined&&(key==='requirements'||(kind==='staff'&&key==='status')||(kind==='chemistry'&&key==='measuredAt')||(kind==='facility'&&key==='chemistryInterval')))continue;
+          if(v===undefined&&((key==='area'&&['chemistry','templates','equipment'].includes(kind))||key==='requirements'||(kind==='staff'&&key==='status')||(kind==='chemistry'&&key==='measuredAt')||(kind==='facility'&&key==='chemistryInterval')))continue;
           if(Array.isArray(type)){if(!type.includes(v)) throw Error(`Invalid ${label}.`);}
           else if(type==='number'){if(v===''&&!required)continue;if(typeof v!=='number'||!Number.isFinite(v)||(min!==undefined&&v<min)||(max!==undefined&&v>max)) throw Error(`Invalid ${label}.`);}
           else {if(typeof v!=='string'||v.length>10000||(required&&!v.trim()&&!(kind==='documents'&&key==='url'&&typeof row.fileId==='string'))) throw Error(`Invalid ${label}.`);
@@ -58,6 +58,7 @@
         if(['shifts','availability','coverage'].includes(kind)&&row.start>=row.end) throw Error('Shift end must be after start.');
         if(kind==='coverage'&&!Number.isInteger(row.minimum))throw Error('Minimum staffing must be a whole number.');
         if(['shifts','coverage'].includes(kind)){if(row.seriesId!==undefined&&!validId(row.seriesId))throw Error('Invalid schedule series identity.');if(row.recurring!==undefined&&typeof row.recurring!=='boolean')throw Error('Invalid recurrence marker.');if(row.position!==undefined&&(typeof row.position!=='string'||!row.position.trim()||row.position.length>150))throw Error('Invalid scheduling position.');if(row.scheduleStatus!==undefined&&row.scheduleStatus!=='Published')throw Error('Only published assignments belong in operational schedules.');}
+        if(['chemistry','templates'].includes(kind)&&row.area!==undefined&&(typeof row.area!=='string'||row.area.length>150))throw Error('Invalid operational pool / area.');
         if(kind==='equipment'&&((row.archived!==undefined&&typeof row.archived!=='boolean')||(row.area!==undefined&&(typeof row.area!=='string'||row.area.length>150))))throw Error('Invalid equipment configuration.');
         if(kind==='tasks'&&row.maintenanceCategory!==undefined&&(typeof row.maintenanceCategory!=='string'||row.maintenanceCategory.length>150))throw Error('Invalid maintenance category.');
         if(kind==='tasks'&&row.equipmentId!==undefined&&(typeof row.equipmentId!=='string'||(row.equipmentId&&!s.equipment.some(e=>e.id===row.equipmentId))))throw Error('Select existing equipment for this maintenance task.');
@@ -80,7 +81,7 @@
     const inspectionIds=new Set();
     for(const r of s.inspections){
       if(!r||!validId(r.id)||inspectionIds.has(r.id)||typeof r.name!=='string'||typeof r.owner!=='string'||!r.owner.trim()||!Number.isFinite(Date.parse(r.recordedAt))||!Array.isArray(r.results)||!r.results.length||r.results.length>100)throw Error('Invalid inspection history.');
-      inspectionIds.add(r.id);
+      inspectionIds.add(r.id);if(r.area!==undefined&&(typeof r.area!=='string'||r.area.length>150))throw Error('Invalid inspection pool / area snapshot.');
       if(r.staffId!==undefined&&!s.staff.some(p=>p.id===r.staffId))throw Error('Inspection employee identity is missing.');
       for(const item of r.results){if(!item||typeof item.label!=='string'||!item.label.trim()||!['Pass','Fail','Not applicable'].includes(item.result)||typeof item.notes!=='string'||(item.result==='Fail'&&!item.taskId))throw Error('Invalid inspection result or corrective task.');if(item.taskId&&!s.tasks.some(t=>t.id===item.taskId&&t.inspectionId===r.id))throw Error('Inspection corrective task is missing or linked to another inspection.');}
     }
@@ -191,6 +192,13 @@
     if(!rows.length)throw Error('No selected weekdays occur in the chosen date range.');
     return {kind,rows};
   }
-  const api={schemas,blank,id,validate,migrate,upgrade,safeUrl,validDate,overlaps,requirements,currentQualifications,missingQualifications,schedulingIssues,coverageGaps,chemistryAlerts,captureAdditional,chemistryTimestamp,latestChemistry,chemistryRecency,planPattern,filterShifts};
+  // Only explicitly reviewed area names are offered; never infer an old reading's pool.
+  function operationalAreas(state){return [...new Set((state.facilityConfig?.areas||(state.facilitySetup?.reviewedAt?state.facilitySetup.areas.split(',').map(v=>v.trim()).filter(Boolean):[])))];}
+  function filterChemistry(state,{from='',through='',area=null,query='',order='Newest',review='All'}={}){
+    if(from&&!validDate(from)||through&&!validDate(through)||from&&through&&from>through)throw Error('Choose a valid chemistry date range, with From on or before Through.');
+    const Format=typeof module!=='undefined'&&module.exports?require('./format'):root.AquaFormat,zone=state.facilityProfile?.timezone,q=String(query).trim().toLowerCase();
+    return state.chemistry.filter(r=>{const day=Format.day(r.measuredAt||r.recordedAt,{zone});return (!from||day&&day>=from)&&(!through||day&&day<=through)&&(area===null||(r.area||'')===area)&&(!q||[r.notes,r.area,r.createdBy,r.id].some(v=>String(v||'').toLowerCase().includes(q)))&&(review!=='Needs review'||chemistryAlerts(state,r).length);}).sort((a,b)=>{const x=chemistryTimestamp(a),y=chemistryTimestamp(b);if(!Number.isFinite(x))return Number.isFinite(y)?1:String(a.id).localeCompare(String(b.id));if(!Number.isFinite(y))return -1;return (order==='Oldest'?x-y:y-x)||String(a.id).localeCompare(String(b.id));});
+  }
+  const api={filterChemistry,operationalAreas,schemas,blank,id,validate,migrate,upgrade,safeUrl,validDate,overlaps,requirements,currentQualifications,missingQualifications,schedulingIssues,coverageGaps,chemistryAlerts,captureAdditional,chemistryTimestamp,latestChemistry,chemistryRecency,planPattern,filterShifts};
   if(typeof module!=='undefined')module.exports=api;else root.AquaModel=api;
 })(globalThis);

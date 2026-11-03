@@ -1,5 +1,13 @@
 # AquaOps progress
 
+## November 3, 2026 — Facility Operations expedition in progress (protocol 21)
+
+- Read the full Expedition 2 objective and audited current 759d96f. Protection checkpoint ee6dc91, three verified snapshots and exact runnable baseline preserved. Ten current friction points and full acceptance scope recorded in AQUAOPS_FACILITY_OPERATIONS_EXPERIENCE_PLAN.md.
+- First implemented milestone: optional reviewed-area associations for chemistry/checklists, existing equipment area exposed, immutable area snapshot on new manager/employee inspections, legacy unassigned history preserved and new/changed areas validated on the server. Employee payload exposes only reviewed area names. No SQL migration or safety/threshold change.
+- Initial verification: 14 targeted model/chemistry/area tests, then all 184 automated tests plus core and chemistry Edge suites passed. This is a milestone, not completion of the expedition. Local previews refreshed to protocol 21 with guarded data identities, no reset. main.py remains protected.
+- Chemistry history filters, source-locked reading review/follow-up and CSV are now implemented; targeted browser smoke and twelve before/after operational reference captures pass. Unit filtering checks preserve explicit area, unknown timestamps and source records. Only three of thirteen operational tasks are measured so far.
+- Next: finish chemistry timing/overview polish, guided inspections/save-resume/evidence, contextual task/equipment verification and Intelligence links; thirteen measured baseline/after operational tasks and twelve named screenshot sets; full final browser/regression/preservation gates and AQUAOPS_FACILITY_OPERATIONS_EXPERIENCE_REPORT.md. Do not mark the goal complete until the full attached scope is implemented and verified.
+
 ## November 3, 2026 — Workforce experience completed (protocol 20)
 
 - Audited current 891f9c9; checkpoint e387a17 and three verified retained-workspace snapshots. Existing search/employee setup/photos/calendar/recurrence/templates/publication and approval safeguards reused.

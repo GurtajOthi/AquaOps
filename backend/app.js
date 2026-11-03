@@ -66,7 +66,9 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
   function cleanRecord(kind,input,old,user){
     if(!input||typeof input!=='object')fail(400,'Missing record.');
     const record={id:old?.id||randomUUID()};
-    for(const key of Object.keys(M.schemas[kind]))record[key]=input[key]??'';
+    if(['chemistry','templates','equipment'].includes(kind)&&input.area!==undefined&&typeof input.area!=='string')fail(400,'Pool / area must be a reviewed name or an empty value.');
+    for(const key of Object.keys(M.schemas[kind]))record[key]=input[key]??(key==='area'?old?.area||'':'');
+    if(['chemistry','templates','equipment'].includes(kind)&&record.area&&record.area!==old?.area&&!M.operationalAreas(load().state).includes(record.area))fail(400,'Choose a reviewed facility pool / area, or leave it unassigned.');
     if(['shifts','coverage'].includes(kind)){const position=input.position??old?.position;if(position)record.position=position;}
     if(kind==='tasks'){record.maintenanceCategory=input.maintenanceCategory??old?.maintenanceCategory??'';if(record.maintenanceCategory&&record.maintenanceCategory!==old?.maintenanceCategory&&!load().state.facilityConfig?.maintenanceCategories.includes(record.maintenanceCategory))fail(400,'Choose a configured maintenance category.');}
     if(kind==='staff')record.status=input.status||old?.status||'Active';
@@ -78,7 +80,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
     if(kind==='tasks'&&old?.inspectionId)record.inspectionId=old.inspectionId;
     if(kind==='tasks')record.equipmentId=input.equipmentId??old?.equipmentId??'';
     if(kind==='equipment'){
-      record.area=old?.area||'';record.archived=old?.archived||false;
+      record.archived=old?.archived||false;
       if(old&&old.status!=='Running'&&record.status==='Running')fail(409,'A supervisor must verify equipment operational status before returning it to Running.');
       record.statusRecordedAt=old&&old.status===record.status?(old.statusRecordedAt||old.updatedAt||record.updatedAt):record.updatedAt;
     }
@@ -125,7 +127,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       const mutating=!['GET','HEAD'].includes(req.method);
       if(mutating){const origin=req.headers.origin;const expected=`http://${req.headers.host}`;if((origin&&origin!==expected)||req.headers['sec-fetch-site']==='cross-site')fail(403,'Cross-site request denied.');if(req.headers['x-aquaops-client']!=='1')fail(403,'Missing application request header.');}
       let user=session(req);
-      if(route==='/api/session'&&req.method==='GET'){json(res,200,{app:'AquaOps',protocol:20,dataLocation,demo:demoMode,...(user?{user:publicUser(user),csrf:user.csrf,expiresAt:user.expires}:{user:null,setupRequired:!db.prepare('SELECT id FROM users LIMIT 1').get()})});return true;}
+      if(route==='/api/session'&&req.method==='GET'){json(res,200,{app:'AquaOps',protocol:21,dataLocation,demo:demoMode,...(user?{user:publicUser(user),csrf:user.csrf,expiresAt:user.expires}:{user:null,setupRequired:!db.prepare('SELECT id FROM users LIMIT 1').get()})});return true;}
       if(['/api/setup','/api/login'].includes(route)&&req.method==='POST'){
         const key=req.socket.remoteAddress,attempt=loginAttempts.get(key);if(attempt&&attempt.until>Date.now()&&attempt.count>=20)fail(429,'Too many authentication attempts. Wait 15 minutes.');
         loginAttempts.set(key,{count:(attempt?.until>Date.now()?attempt.count:0)+1,until:attempt?.until>Date.now()?attempt.until:Date.now()+900000});
@@ -226,7 +228,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
         if(user.role==='viewer')fail(403,'Your role cannot record inspections.');const data=await body(req);
         const result=transaction(()=>{const {state,revision}=load();if(data.revision!==revision)fail(409,'Workspace changed. Refresh before retrying.');const t=state.templates.find(t=>t.id===data.templateId);if(!t)fail(400,'Select an inspection checklist.');const labels=t.items.split(/\r?\n/).map(x=>x.trim());if(!Array.isArray(data.results)||data.results.length!==labels.length)fail(400,'Answer every checklist item.');
           const id=randomUUID(),at=new Date().toISOString(),results=labels.map((label,i)=>{const result=data.results[i];if(!result||!['Pass','Fail','Not applicable'].includes(result.result)||typeof result.notes!=='string'||result.notes.length>10000)fail(400,'Invalid inspection result.');const row={label,result:result.result,notes:result.notes};if(row.result==='Fail'){if(!row.notes.trim()||!M.validDate(data.due))fail(400,'Failures require notes and a corrective action due date.');row.taskId=randomUUID();state.tasks.push({id:row.taskId,name:`Corrective action: ${label}`,status:'Scheduled',priority:'High',due:data.due,owner:typeof data.owner==='string'?data.owner:'',category:'Inspection',inspectionId:id,createdAt:at,updatedAt:at,createdBy:user.username,updatedBy:user.username});}return row;});
-          const record={id,templateId:t.id,name:t.name,owner:user.name,createdBy:user.username,recordedAt:at,results};state.inspections.push(record);if(data.nextDue){if(!M.validDate(data.nextDue))fail(400,'Invalid next inspection date.');t.nextDue=data.nextDue;t.updatedAt=at;t.updatedBy=user.username;}else fail(400,'Set the next inspection due date.');return save(state,revision,user,'Record inspection',null,record);});json(res,201,result);return true;
+          const record={id,templateId:t.id,name:t.name,area:t.area||'',owner:user.name,createdBy:user.username,recordedAt:at,results};state.inspections.push(record);if(data.nextDue){if(!M.validDate(data.nextDue))fail(400,'Invalid next inspection date.');t.nextDue=data.nextDue;t.updatedAt=at;t.updatedBy=user.username;}else fail(400,'Set the next inspection due date.');return save(state,revision,user,'Record inspection',null,record);});json(res,201,result);return true;
       }
       const evidenceRoute=route.match(/^\/api\/inspections\/([a-zA-Z0-9._-]+)\/evidence$/);
       if(evidenceRoute&&req.method==='POST'){
