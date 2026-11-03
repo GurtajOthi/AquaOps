@@ -1,5 +1,15 @@
 # AquaOps progress
 
+## November 3, 2026 — Workforce experience completed (protocol 20)
+
+- Audited current 891f9c9; checkpoint e387a17 and three verified retained-workspace snapshots. Existing search/employee setup/photos/calendar/recurrence/templates/publication and approval safeguards reused.
+- Refined recommendations: selected-shift/urgency/count context first, compact two-column desktop candidates, role/fit/workload/check hierarchy, explicit unconfigured policies, separate exclusions, direct profile/qualification inspection and response-versus-approval status.
+- Employee profiles have actionable readiness/availability counts, manager-filtered schedule navigation, facility-day expiry labels, announced loading/retry and delayed-response protection. Employment badges clarify active/inactive separately from account/eligibility.
+- Calendar has prioritized active/upcoming gap shortcuts with retained Day/date context; historical gaps remain in history and are not falsely resolved. No backend eligibility/ranking/approval or schema change.
+- Verified 182 automated tests, all 19 Edge suites, twelve measured workforce journeys and 2,001-record restart/recovery smoke. Candidate qualification review 4 to 1 controls; desktop recommendations 4754 to 3394px. Mobile candidate page is not shorter (7136 to 7169px); no blanket speedup claimed. 34 before/after captures; populated and resolved candidate views pass 1280/1024/768/390/320 checks. Action contrast 6.73:1.
+- All 25 retained non-transient table hashes match in three workspaces; fresh backups/recovery and main.py preservation verified. Existing milestone screenshots preserved. No push, deployment, reset or external communication.
+- Evidence, limitations and Expedition 2 priorities: AQUAOPS_WORKFORCE_EXPERIENCE_REPORT.md. Remaining: facility policy/independent security/accessibility/device/usability review, large-roster trials and explicit timezone/history migration.
+
 ## November 3, 2026 — Desktop refinement completed (protocol 20)
 
 - Pass 1 visual gate completed at 3946d8c before workflow edits; baseline 26a324e protected by 3cb0278 and verified snapshots. Original three-column dashboard/blue panel preserved.

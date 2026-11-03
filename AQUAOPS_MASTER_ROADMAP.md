@@ -1,5 +1,13 @@
 # AquaOps master roadmap
 
+## Workforce experience — November 3, 2026
+
+Completed locally: connected employee/readiness/calendar/recommendation refinement, compact explained candidates, contextual gap links, preserved offer/accept/approve, profile loading/retry/race protection and explicit employment/policy states. Reuses existing APIs and components; no new module/schema/dependency.
+
+Acceptance: 182 automated tests, 19 Edge suites, twelve measured before/after fictional journeys, 34 captures, five-width populated/resolved candidate checks and 2,001-record restart/recovery pass. All 25 retained non-transient tables match in three workspaces; main.py unchanged. Baseline e387a17. See AQUAOPS_WORKFORCE_EXPERIENCE_REPORT.md and local Git history for final checkpoints.
+
+Remaining: real manager/dense-roster trials, bounded-candidate usability profiling, independent accessibility/security/privacy/device and operational review, explicit zoned scheduling/history migration. No new external-service blocker; no push/deployment.
+
 ## Desktop refinement — November 3, 2026 (protocol 20)
 
 Completed: shared desktop density/tokens, existing drawer/calendar/operations/report consistency, filtered Staff Directory retaining unsaved context, record-versus-eligibility guidance, required labels/errors, chemistry context disclosures and safe facility-day reminders. No new module/schema/dependency. Approval, qualification, private photos and history controls retained.

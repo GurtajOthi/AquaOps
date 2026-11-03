@@ -1,5 +1,11 @@
 # AquaOps local release readiness
 
+## Workforce refinement — protocol 20
+
+**Complete and tested locally:** compact connected recommendations, source-backed urgency and eligibility explanations, direct authorized profile/qualification actions, explicit offer/approval state, readiness/profile/calendar context and profile loading/recovery guards. Existing rules and original dashboard retained. 182 automated tests, 19 Edge suites, twelve fictional journeys, 34 captures and 2,001-record scale/recovery pass. Three retained workspaces preserve all 25 non-transient tables; main.py unchanged. See AQUAOPS_WORKFORCE_EXPERIENCE_REPORT.md.
+
+**Still needs independent review:** facility policy/credentials, historical timezone migration, assistive technology/accessibility, realistic device/browser/usability/security/privacy and large-facility concurrency. No production/safety/regulatory certification or deployment is implied.
+
 ## Current desktop refinement — protocol 20
 
 **Complete and tested locally:** compact shared controls/tables/drawers, context-preserving Staff filters, qualification-record indicators, required/error guidance, chemistry context disclosures and facility-day reminders. Original dashboard, modules and approval/verification rules retained. 182 automated tests, 18 Edge browser suites and 2,001-record persistence/recovery smoke pass. Twelve desktop before/final views at 1440/1280 plus all-role/mobile checks. Three retained workspaces preserve all 25 non-transient tables; full snapshot/recovery and main.py preservation verified. See AQUAOPS_DESKTOP_EXPERIENCE_REFINEMENT_REPORT.md.
