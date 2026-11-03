@@ -1,5 +1,9 @@
 # AquaOps employee guide
 
+## Date reminders
+
+Task due dates and qualification reminders use the facility day when a timezone is configured. An expiry reminder is not credential verification or a staffing approval. Existing schedules preserve their recorded civil times; contact the manager if the displayed zone or assignment time needs review. Profile photos, self-service permissions and offer approval steps are unchanged.
+
 ## Faster offer responses
 
 Use Accept Offer or Decline Offer after reviewing the period and notes. The existing confirmation remains. Only a confirmed server response updates the request, and finalized offers do not present response buttons again. Acceptance is not an assignment: supervisor approval and eligibility checks still apply. Accepted responses are summarized on home; expand them or open Requests for withdrawal/history.

@@ -1,6 +1,6 @@
 # AquaOps date and time rules
 
-Protocol 18 refinement; existing records are not migrated or rewritten.
+Protocol 20 refinement; existing records are not migrated or rewritten.
 
 | Value | Storage and display rule |
 | --- | --- |
@@ -16,6 +16,6 @@ Protocol 18 refinement; existing records are not migrated or rewritten.
 
 When no facility timezone is configured, the existing local-workstation convention remains. Configure and review the facility zone through onboarding. Employee APIs expose only the timezone metadata needed for their own display; no private facility setup draft is exposed.
 
-This is a display correctness improvement, **not a complete timezone-aware scheduling migration**. Legacy recurrence/eligibility/alert calculations still use server/workstation-local arithmetic. Before multi-timezone operation, design explicit zoned scheduling semantics, a historical interpretation strategy, offset disambiguation for repeated endpoints, reviewable migration/versioning, and publication acceptance tests. Never silently rewrite published shifts as a shortcut.
+This is a display correctness improvement, **not a complete timezone-aware scheduling migration**. Date-only certification/due reminders and the employee-profile 30-day expiry window now derive their day/cutoff from the configured facility timezone, including midnight boundaries. Explicit civil dates are never converted, and invalid/unknown dates remain unknown. Legacy recurrence/eligibility, schedule creation/publication and calendar calculations still use server/workstation-local arithmetic. Before multi-timezone operation, design explicit zoned scheduling semantics, a historical interpretation strategy, offset disambiguation for repeated endpoints, reviewable migration/versioning, and publication acceptance tests. Never silently rewrite published shifts as a shortcut.
 
 Regression evidence includes facility display independent of browser zone, civil date invariance, both repeated-hour instant offsets, spring-forward instants, overnight endpoints, existing 23/25-hour calendar days, recurring civil patterns, eligibility and draft/publication tests. Independent operational validation remains necessary.

@@ -1,5 +1,11 @@
 # AquaOps local release readiness
 
+## Current desktop refinement — protocol 20
+
+**Complete and tested locally:** compact shared controls/tables/drawers, context-preserving Staff filters, qualification-record indicators, required/error guidance, chemistry context disclosures and facility-day reminders. Original dashboard, modules and approval/verification rules retained. 182 automated tests, 18 Edge browser suites and 2,001-record persistence/recovery smoke pass. Twelve desktop before/final views at 1440/1280 plus all-role/mobile checks. Three retained workspaces preserve all 25 non-transient tables; full snapshot/recovery and main.py preservation verified. See AQUAOPS_DESKTOP_EXPERIENCE_REFINEMENT_REPORT.md.
+
+**Needs review/incomplete:** full facility-zone scheduling migration; realistic large-facility performance/usability; assistive-technology/device/browser, independent security/privacy and facility operating/regulatory review. No new external-service blocker. No production certification, push or deployment.
+
 ## Current simplicity refinement — protocol 19
 
 **Complete and tested locally:** compact homepage logs/reminders, reusable protected chemistry drawer, direct employee offer decisions, profile search destination, contextual exports, permitted Quick Actions and fresh employee feedback. 180 automated tests, 17 Edge suites, ten measured workflows at five widths and 2,001-record persistence/recovery smoke pass. Three retained workspaces preserve 25 baseline non-transient tables; full snapshots/restores verified. See AQUAOPS_SIMPLICITY_AND_UX_AUDIT.md.

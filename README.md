@@ -1,5 +1,9 @@
 # AquaOps
 
+## Desktop refinement — protocol 20
+
+The original three-column dashboard remains intact. Shared desktop controls, tables and drawers now follow a compact spacing system. Staff Directory adds local search/role/status filtering that preserves unsaved form values and profile context; chemistry audit/saved-limit context expands without hiding current warnings. Facility-day reminder corrections preserve all historical civil schedules. See [desktop refinement evidence and limitations](AQUAOPS_DESKTOP_EXPERIENCE_REFINEMENT_REPORT.md) and [time rules](AQUAOPS_TIME_RULES.md).
+
 **A full-stack aquatic facility operations platform with explainable staffing recommendations and private employee workflows.**
 
 AquaOps brings schedules, qualifications, inspections, maintenance and pool records into one local application. Supervisors can identify uncovered periods and operational follow-ups, while employees get a clear view of their own responsibilities.
@@ -12,7 +16,7 @@ These screenshots come from isolated fictional fixtures. No real employee or fac
 
 ### Manager dashboard
 
-[Manager dashboard: staff roster, maintenance and pool status] (generated review artifact retained privately)
+![Manager dashboard: staff roster, maintenance and pool status](docs/review/simplicity/after-manager-desktop.png)
 
 ### Employee portal
 
@@ -20,7 +24,7 @@ These screenshots come from isolated fictional fixtures. No real employee or fac
 
 ### Weekly scheduling
 
-[Weekly calendar with red coverage gaps and area-coloured assignments] (generated review artifact retained privately)
+![Weekly calendar with red coverage gaps and area-coloured assignments](docs/review/optimization/after-calendar-1440.png)
 
 ## Core features
 

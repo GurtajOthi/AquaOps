@@ -1,5 +1,14 @@
 # AquaOps progress
 
+## November 3, 2026 — Desktop refinement completed (protocol 20)
+
+- Pass 1 visual gate completed at 3946d8c before workflow edits; baseline 26a324e protected by 3cb0278 and verified snapshots. Original three-column dashboard/blue panel preserved.
+- Shared compact desktop controls/tables/cards/drawers, Staff local search/role/status filters, table-only updates preserving unsaved forms/focus/profile context, qualification-record indicators, required-field/inline-error guidance and chemistry audit/saved-limit disclosures complete.
+- Facility-day expiry/due previews and 30-day cutoffs corrected without modifying civil schedules, recurrence, eligibility or publication semantics. Existing timezone migration limitations documented.
+- Final verification: 182 automated tests, all 18 Edge browser suites and 2,001-record persistence/recovery smoke pass. Twelve named desktop interfaces before/final at 1440/1280 plus all-role/mobile checks captured. Staff card 1186 to 1091px; chemistry 2053 to 1818px; dashboard unchanged. Employee lookup 3 to 2 controls; no universal human speedup claimed.
+- Preserved all 25 non-transient table hashes across three retained workspaces; full backups/recovery verified with restored sessions revoked and only the expected recovery audit addition. main.py unchanged and excluded from commits. Local previews refreshed using guarded identity checks; no reset, push or deployment.
+- Evidence and remaining review: AQUAOPS_DESKTOP_EXPERIENCE_REFINEMENT_REPORT.md. Independent security/privacy/accessibility/device/usability and facility-policy review, explicit zoned historical scheduling migration, large-facility profiling and long operational-page navigation remain.
+
 ## November 3, 2026 — Desktop refinement expedition in progress
 
 - Read the complete attached objective and audited current baseline 26a324e / protocol 19. Protection checkpoint 3cb0278 and three verified retained-workspace snapshots; main.py excluded.

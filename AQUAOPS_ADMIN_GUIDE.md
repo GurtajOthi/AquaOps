@@ -1,5 +1,9 @@
 # AquaOps administrator and supervisor guide
 
+## Desktop refinement (protocol 20)
+
+Staff Directory now filters locally by name/email, role and employment status. Clear filters restores the list without discarding other unsaved form values. Qualification counts describe retained credential records and unverified records, not staffing eligibility. Profile access and verification remain server-authorized. Chemistry tables keep readings and active warnings visible; expand Audit users or Saved measurement context for retained identities and limits. Facility-date reminders now use the configured timezone, while legacy civil scheduling still requires the review described in AQUAOPS_TIME_RULES.md. See AQUAOPS_DESKTOP_EXPERIENCE_REFINEMENT_REPORT.md.
+
 ## Compact dashboard and chemistry entry
 
 The original three columns remain. Facility Logs previews five matching saved records; Filter log preview searches the complete collection before limiting results. View All Logs opens the existing full history with pagination and corrections. It does not transfer every preview filter. Full timestamps and row details distinguish measurement/save context.

@@ -1,5 +1,13 @@
 # AquaOps master roadmap
 
+## Desktop refinement — November 3, 2026 (protocol 20)
+
+Completed: shared desktop density/tokens, existing drawer/calendar/operations/report consistency, filtered Staff Directory retaining unsaved context, record-versus-eligibility guidance, required labels/errors, chemistry context disclosures and safe facility-day reminders. No new module/schema/dependency. Approval, qualification, private photos and history controls retained.
+
+Acceptance: 182 automated tests, 18 Edge browser suites, 2,001-record scale/restart/recovery smoke; 12 desktop views at 1440/1280 before/final plus mobile/all-role checks; 25 preserved non-transient table hashes in three retained workspaces; main.py unchanged. See AQUAOPS_DESKTOP_EXPERIENCE_REFINEMENT_REPORT.md. Baseline checkpoints 3cb0278 / visual 3946d8c; final local commits in Git.
+
+Remaining: reviewed multi-zone historical scheduling migration, real-facility usability/dense-table trials, independent accessibility/security/privacy/device and operational review. Local tests do not prove production readiness.
+
 ## Simplicity and UX — November 2, 2026 (protocol 19)
 
 Completed locally: five-row chronological/filterable home logs with full-history access; existing chemistry form in a protected drawer; concise reminders/checks; direct offer responses; compact employee secondary content; direct authorized staff profiles from search; existing CSV control consolidated beside filters; write-aware Quick Actions and fresh employee mutation rendering. Original dashboard, calendars, draft/publication, eligibility, verification and histories retained. Dependencies reuse existing components; no schema/framework/service change.
