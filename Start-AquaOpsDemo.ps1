@@ -26,7 +26,7 @@ try {
     $env:AQUAOPS_DATA_DIR = $aquaDemoInfo.dataDir
     $env:AQUAOPS_NODE = $aquaDemoNode
     $env:PORT = $aquaDemoPort
-    & (Join-Path $PSScriptRoot 'Start-AquaOps.ps1') -NoBrowser:$NoBrowser -NoPrompt
+    & (Join-Path $PSScriptRoot 'Start-AquaOps.ps1') -NoBrowser:$NoBrowser -NoPrompt -RequireDemo
 } finally {
     $env:AQUAOPS_DATA_DIR = $aquaPreviousData
     $env:AQUAOPS_NODE = $aquaPreviousNode

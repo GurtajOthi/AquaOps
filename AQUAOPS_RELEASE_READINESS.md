@@ -126,7 +126,7 @@ Jurisdiction-specific compliance, actual credential verification, certified chem
 - Real: `Start-AquaOps.cmd` / http://127.0.0.1:8000; existing credentials retained.
 - Demo: `Start-AquaOpsDemo.cmd` / http://127.0.0.1:8001; `demo.admin`, `demo.manager`, `demo.employee`, password `AquaOps-Demo-2026!` (demo only).
 - Admin/supervisor guide: `AQUAOPS_ADMIN_GUIDE.md`; employee guide: `AQUAOPS_EMPLOYEE_GUIDE.md`; owner review: `AQUAOPS_LOCAL_PILOT_CHECKLIST.md`.
-- Requirements: Node 24.14+ in the 24.x line; no runtime npm dependencies or cloud credentials. Protocol 13 requires restarting an older local server after code updates. Workspace v4 optional metadata and additive SQL tables migrate without deleting existing records. Never downgrade against live data.
+- Requirements: Node 24.14+ in the 24.x line; install the pinned runtime dependencies for portrait processing. Restart an older local server after code updates. Workspace v4 optional metadata and additive SQL tables migrate without deleting existing records. Never downgrade against live data.
 - Recovery: use `node tools/storage.cjs backup` and restore into a new directory. Browser JSON exports do not contain full account/portal history. Environment settings and test commands are in README.
 
 Validated local implementation checkpoint: `d4658b1`. Public GitHub history was not updated by this UX release.

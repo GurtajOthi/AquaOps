@@ -1,5 +1,7 @@
 # AquaOps
 
+For a local fictional walkthrough, start **Start-AquaOpsPresentation.cmd** and use the account details printed by the launcher. The five-minute script covers scheduling, pool operations, reporting and the employee portal. [Demonstration script](AQUAOPS_DEMONSTRATION_SCRIPT.md) · [Feature summary](AQUAOPS_PRODUCT_OVERVIEW.md) · [Optional questionnaire](AQUAOPS_EARLY_FEEDBACK_QUESTIONNAIRE.md)
+
 ## Facility Operations — protocol 22
 
 Chemistry history now has reviewed area/date filters, source-linked follow-up, filtered CSV and accessible record-sequence trends. Guided inspections distinguish private **Save draft** from validated **Submit**, preserve changed-template answers for review and retain protected evidence. Contextual maintenance/equipment workspaces connect assignment, progress and supervisor acceptance while keeping equipment status verification separate. The original three-column dashboard and blue Pool Status panel remain intact.
