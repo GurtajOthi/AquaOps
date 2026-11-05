@@ -18,6 +18,8 @@ AquaOps brings schedules, qualifications, inspections, maintenance and pool reco
 
 The project grew from a compact dashboard prototype into a persistent, role-based application. Its original three-column manager dashboard remains the visual foundation. The current release is a **locally runnable MVP**, with automated and browser verification; it is not approved for production or regulatory use.
 
+The local demonstration candidate is **0.4.0-rc.2**. The release report records the exact source checkpoint, package checksum, test results and hosting requirements. [Release-candidate report](AQUAOPS_RELEASE_CANDIDATE_REPORT.md)
+
 ## A look inside
 
 These screenshots come from isolated fictional fixtures. No real employee or facility records are shown.
@@ -28,7 +30,7 @@ These screenshots come from isolated fictional fixtures. No real employee or fac
 
 ### Employee portal
 
-<img src="docs/review/simplicity/after-employee-mobile.png" alt="Private mobile employee dashboard with next confirmed shift, coverage offers and actionable duties" width="390">
+<img src="docs/review/release-candidate/employee-mobile.png" alt="Private mobile employee dashboard with next confirmed shift, coverage offers and actionable duties" width="390">
 
 ### Weekly scheduling
 

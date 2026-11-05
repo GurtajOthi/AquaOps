@@ -1,5 +1,9 @@
 # AquaOps progress
 
+## November 5, 2026 — Local demonstration release candidate
+
+Feature freeze. RC2 source checkpoint `75465d2`. Fixed local demo cookie collisions, required verified fictional mode in the launcher, kept success messages clear of controls and clarified overdue duties. The sanitized package passed 194 automated tests, 23 browser suites, integrated rehearsal, browser session isolation and 2,001-record recovery. All retained workspace table hashes and pre-existing edits were preserved. The release report, five-minute script and optional feedback materials define the verified local scope and external hosting gates.
+
 ## November 3, 2026 — Facility Operations completed locally (protocol 22)
 
 - Audited current 759d96f and ten operational friction points; checkpoint ee6dc91 and three verified retained-workspace backups preserved. Working dashboard, authorization, thresholds, records and existing operational modules reused.

@@ -1,5 +1,7 @@
 # AquaOps local release readiness
 
+The November 5 release candidate is verified for local fictional demonstrations. The release report records the frozen source, tested archive, verification environment and scope-specific readiness gates. [Release-candidate report](AQUAOPS_RELEASE_CANDIDATE_REPORT.md)
+
 ## Workforce refinement — protocol 20
 
 **Complete and tested locally:** compact connected recommendations, source-backed urgency and eligibility explanations, direct authorized profile/qualification actions, explicit offer/approval state, readiness/profile/calendar context and profile loading/recovery guards. Existing rules and original dashboard retained. 182 automated tests, 19 Edge suites, twelve fictional journeys, 34 captures and 2,001-record scale/recovery pass. Three retained workspaces preserve all 25 non-transient tables; main.py unchanged. See AQUAOPS_WORKFORCE_EXPERIENCE_REPORT.md.
