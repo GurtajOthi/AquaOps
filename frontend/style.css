@@ -747,7 +747,7 @@ button:disabled { opacity: .55; cursor: wait; }
 /* Original dashboard identity, recovered from checkpoints/initial/frontend.
    The base styles above retain its exact palette, Arial typography and card geometry. */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-#message.message-success:not(:empty) { position: fixed; bottom: 20px; right: 20px; z-index: 10; max-width: min(360px,calc(100vw - 40px)); margin: 0; background: #f0f6ff; border: 1px solid #d4e2f2; color: #285a91; box-shadow: 0 2px 10px #00000014; font-size: 13px; }
+#message.message-success:not(:empty) { background: #f0f6ff; border: 1px solid #d4e2f2; color: #285a91; font-size: 13px; }
 .topbar { margin-bottom: 14px; }
 .topbar .nav-links { gap: 22px; }
 .topbar .nav-links a { font-size: 16px; }
