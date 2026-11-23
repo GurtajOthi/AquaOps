@@ -33,3 +33,6 @@
 #chemistry-results table{min-width:900px}#chemistry-results .chemistry-number{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#chemistry-results td:first-child{min-width:140px}#chemistry-results td:nth-child(7){max-width:320px;min-width:160px}#chemistry-results .chemistry-history-note{margin:.35rem 0;overflow-wrap:anywhere}.chemistry-history-trend{padding:.65rem;margin:.5rem 0;border:1px solid #d4e0ea;border-radius:6px}.chemistry-history-trend>summary{font-weight:600;color:#185c94;cursor:pointer}.chemistry-history-trend>label{display:block;max-width:240px;margin:.5rem 0}.chemistry-history-trend .chemistry-trend{max-height:240px;width:100%}
 
 #content[data-view=operations] #chemistry-results [data-record-list=chemistry] table{min-width:900px}.task-detail #task-progress-panel .table-wrapper table{min-width:560px}.task-detail #task-progress-panel td:nth-child(2){white-space:nowrap}
+
+/* Native reading options must not impose an intrinsic minimum on narrow forms. */
+@media(max-width:500px){#content[data-view=operations] .editor{grid-template-columns:minmax(0,1fr)}#content[data-view=operations] .editor>label{min-width:0}}
