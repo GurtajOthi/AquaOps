@@ -42,3 +42,14 @@
 .rotation-preview-sheet [data-rotation-result] { scroll-margin-block-start: 4.5rem; border: 1px solid #d7e0e9; border-radius: .6rem; padding: .8rem; margin-block-start: .3rem; }
 .rotation-preview-sheet [data-rotation-result] h4 { margin-block: .75rem .25rem; }
 .rotation-preview-sheet [data-rotation-result] ul { padding-inline-start: 1.35em; }
+
+.time-entry-sheet > header { position: sticky; inset-block-start: 0; z-index: 1; box-shadow: 0 -22px #fff; background: #fff; }
+.time-entry-toolbar { display: flex; flex-wrap: wrap; gap: .55rem; margin-block: .55rem; }
+.time-entry-list { padding: 0; list-style: none; display: grid; gap: .6rem; }
+.time-entry-item { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding: .65rem; border: 1px solid #d7e0e9; border-radius: .55rem; overflow-wrap: anywhere; }
+.time-entry-item p { margin: .25rem 0; }
+.time-entry-summary { display: grid; gap: .2rem; margin-block: .7rem; }
+.time-entry-summary dt { font-weight: 700; }
+.time-entry-summary dd { margin-inline-start: 0; margin-block-end: .4rem; }
+.time-entry-form { display: grid; gap: .55rem; margin-block: .6rem; }
+.time-entry-form input, .time-entry-form select, .time-entry-form textarea { min-inline-size: 0; inline-size: 100%; }
