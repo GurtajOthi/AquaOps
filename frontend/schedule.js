@@ -12,7 +12,7 @@ const AquaSchedule={
       const areas=[...new Set([...(state.facilityConfig?.areas||[]),...[...state.shifts,...state.coverage,...this.drafts.flatMap(d=>d.rows)].map(s=>s.location)])].sort((a,b)=>a.localeCompare(b));
       this.tones=new Map();const used=new Set();for(const area of areas){let tone=AquaCalendarModel.areaTone(area);if(used.size<8)while(used.has(tone))tone=(tone+1)%8;used.add(tone);this.tones.set(area,tone);}
       if(!state.staff.some(p=>p.id===f.staff))f.staff='';if(!areas.includes(f.area))f.area='';
-      $('#content').innerHTML=`<section class="card schedule-page"><header class="schedule-title"><div><p class="schedule-eyebrow">AQUAOPS · STAFFING</p><h2>Team Schedule</h2><p class="muted">Assignments, coverage gaps and replacement requests in one calendar.</p></div><button type="button" class="schedule-create" data-recurring-mode="new">+ Add Shift</button></header><div class="schedule-draft-actions"><button type="button" data-recurring-mode="new">↻ Recurring shifts</button><button type="button" data-recurring-mode="copy">Copy Week</button><button type="button" data-recurring-mode="templates">Apply Template</button><button type="button" data-recurring-mode="drafts">Review Draft Schedule</button></div><div class="schedule-toolbar"><div class="schedule-navigation"><button type="button" data-schedule-nav="previous" aria-label="Previous week">‹</button><button type="button" data-schedule-nav="today">Today</button><button type="button" data-schedule-nav="next" aria-label="Next week">›</button><h3 id="schedule-range-title"></h3></div><label class="schedule-view-label">View<select id="team-schedule-view"><option ${f.mode==='Week'?'selected':''}>Week</option><option ${f.mode==='Day'?'selected':''}>Day</option></select></label></div><div class="schedule-filters"><label>Date<input id="team-schedule-date" type="date" value="${esc(f.date)}"></label><label>Employee<select id="team-schedule-staff"><option value="">All employees</option>${state.staff.map(p=>`<option value="${esc(p.id)}" ${f.staff===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><label>Area<select id="team-schedule-area"><option value="">All areas</option>${areas.map(a=>`<option value="${esc(a)}" ${f.area===a?'selected':''}>${esc(a)}</option>`).join('')}</select></label><button type="button" data-portal-action="schedule-export">Export displayed schedule CSV</button><button type="button" data-schedule-refresh>Refresh schedule</button></div><details class="schedule-urgency"><summary>Coverage urgency settings</summary><p>Red marks unfilled coverage; orange means offers or approvals are pending, not that coverage is filled. Active gaps are always critical. The starting-soon window is configurable; its default is 120 minutes and is not a staffing or safety rule.</p><form data-kind="portal-coverage-policy" class="editor"><label>Critical within (minutes; 0 = active gaps only)<input name="criticalWithinMinutes" type="number" min="0" max="10080" step="1" required value="${AquaCoverageStatus.policy(state).criticalWithinMinutes}"></label><button type="submit">Save coverage urgency</button></form></details><div id="schedule-legend" class="schedule-legend" aria-label="Pool area and event status legend"></div><p id="schedule-context" class="schedule-context"></p><div id="schedule-coverage-actions" class="schedule-coverage-actions" aria-label="Coverage in the displayed period"></div><div id="team-schedule-grid"></div><p class="schedule-links"><a href="#recommendations">Intelligent Shift Recommendations →</a><a href="#staff">Manage availability, qualifications and coverage requirements →</a></p><p class="muted">${esc(AquaFormat.scheduleContext())} Scheduled shifts do not confirm attendance or safe staffing. Scroll the grid for all 24 hours; use Day view or the agenda for dense schedules.</p></section><dialog id="schedule-detail" class="schedule-dialog" aria-labelledby="schedule-detail-title"></dialog><div id="schedule-event-preview" class="schedule-event-preview" role="tooltip" hidden></div>`;
+      $('#content').innerHTML=`<section class="card schedule-page"><header class="schedule-title"><div><p class="schedule-eyebrow">AQUAOPS · STAFFING</p><h2>Team Schedule</h2><p class="muted">Assignments, coverage gaps and replacement requests in one calendar.</p></div><button type="button" class="schedule-create" data-recurring-mode="new">+ Add Shift</button></header><div class="schedule-draft-actions"><button type="button" data-recurring-mode="new">↻ Recurring shifts</button><button type="button" data-recurring-mode="copy">Copy Week</button><button type="button" data-recurring-mode="templates">Apply Template</button><button type="button" data-recurring-mode="drafts">Review Draft Schedule</button><button type="button" data-open-rotation-preview>Preview rotations and breaks</button></div><div class="schedule-toolbar"><div class="schedule-navigation"><button type="button" data-schedule-nav="previous" aria-label="Previous week">‹</button><button type="button" data-schedule-nav="today">Today</button><button type="button" data-schedule-nav="next" aria-label="Next week">›</button><h3 id="schedule-range-title"></h3></div><label class="schedule-view-label">View<select id="team-schedule-view"><option ${f.mode==='Week'?'selected':''}>Week</option><option ${f.mode==='Day'?'selected':''}>Day</option></select></label></div><div class="schedule-filters"><label>Date<input id="team-schedule-date" type="date" value="${esc(f.date)}"></label><label>Employee<select id="team-schedule-staff"><option value="">All employees</option>${state.staff.map(p=>`<option value="${esc(p.id)}" ${f.staff===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><label>Area<select id="team-schedule-area"><option value="">All areas</option>${areas.map(a=>`<option value="${esc(a)}" ${f.area===a?'selected':''}>${esc(a)}</option>`).join('')}</select></label><button type="button" data-portal-action="schedule-export">Export displayed schedule CSV</button><button type="button" data-schedule-refresh>Refresh schedule</button></div><details class="schedule-urgency"><summary>Coverage urgency settings</summary><p>Red marks unfilled coverage; orange means offers or approvals are pending, not that coverage is filled. Active gaps are always critical. The starting-soon window is configurable; its default is 120 minutes and is not a staffing or safety rule.</p><form data-kind="portal-coverage-policy" class="editor"><label>Critical within (minutes; 0 = active gaps only)<input name="criticalWithinMinutes" type="number" min="0" max="10080" step="1" required value="${AquaCoverageStatus.policy(state).criticalWithinMinutes}"></label><button type="submit">Save coverage urgency</button></form></details><div id="schedule-legend" class="schedule-legend" aria-label="Pool area and event status legend"></div><p id="schedule-context" class="schedule-context"></p><div id="schedule-coverage-actions" class="schedule-coverage-actions" aria-label="Coverage in the displayed period"></div><div id="team-schedule-grid"></div><p class="schedule-links"><a href="#recommendations">Intelligent Shift Recommendations →</a><a href="#staff">Manage availability, qualifications and coverage requirements →</a></p><p class="muted">${esc(AquaFormat.scheduleContext())} Scheduled shifts do not confirm attendance or safe staffing. Scroll the grid for all 24 hours; use Day view or the agenda for dense schedules.</p></section><dialog id="schedule-detail" class="schedule-dialog" aria-labelledby="schedule-detail-title"></dialog><div id="schedule-event-preview" class="schedule-event-preview" role="tooltip" hidden></div>`;
       this.render(true);
     }catch(error){if(valid()){$('#content').innerHTML=card('Team Schedule',`<div class="schedule-load-error" role="alert"><h3>Unable to load the schedule</h3><p>${esc(error.message)}</p><button type="button" data-schedule-refresh>Retry schedule</button></div>`);notice(error.message);}}
   },
@@ -79,3 +79,169 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')AquaSchedule.hidePre
 AquaSchedule.editShift=function(id){
  editing={kind:'shifts',id};$('#schedule-edit-sheet')?.remove();$('#content').insertAdjacentHTML('beforeend',`<dialog id="schedule-edit-sheet" class="operations-sheet" aria-labelledby="schedule-edit-title"><header><h2 id="schedule-edit-title">Edit published shift</h2><button type="button" data-close-shift-editor aria-label="Close shift editor">×</button></header><p>Changes apply to this assignment after current qualification, availability and conflict checks.</p>${form('shifts')}</dialog>`);const dialog=$('#schedule-edit-sheet'),close=()=>{if(formHasChanges(dialog.querySelector('form'))&&!confirm('Discard unsaved shift changes?'))return;editing=null;dialog.close();dialog.remove();$('.schedule-create')?.focus();};dialog.querySelector('[data-close-shift-editor]').onclick=close;dialog.addEventListener('cancel',e=>{e.preventDefault();close();});dialog.showModal();
 };
+
+// Temporary inputs belong to this dialog only. The preview route does not save them.
+function openRotationPreview(trigger) {
+  const id = 'schedule-rotation-preview';
+  if (!isSupervisor() || location.hash !== '#schedule' || document.getElementById(id)) return;
+  const snapshotRevision = revision;
+  const roster = state.shifts.filter(s => s.scheduleStatus !== 'Draft' && s.scheduleStatus !== 'Cancelled');
+  const visible = new Set(AquaPortal.scheduleRows.map(s => s.id));
+  const shifts = roster.filter(s => visible.has(s.id));
+  const staffNames = new Map(state.staff.filter(s => s.status !== 'Inactive').map(s => [s.id, s.name]));
+  const person = id => staffNames.get(id) || 'Staff record unavailable';
+  const formatTime = value => AquaFormat.dateTime(value);
+  const period = (start, end) => `${formatTime(start)} to ${formatTime(end)}`;
+  const normalize = value => String(value ?? '').trim().toLowerCase();
+  const option = (value, label) => `<option value="${esc(value)}">${esc(label)}</option>`;
+  const dialog = document.createElement('dialog');
+  dialog.id = id;
+  dialog.className = 'operations-sheet rotation-preview-sheet';
+  dialog.setAttribute('aria-labelledby', 'rotation-preview-title');
+  dialog.innerHTML = `<header><h2 id="rotation-preview-title">Preview rotations and breaks</h2><button type="button" data-rotation-close>Close</button></header>
+    <p>Check a proposed plan against saved shifts. Nothing is saved or published. Coverage is a comparison with the minimums you enter, not a staffing or safety determination.</p>
+    ${shifts.length ? `<form class="rotation-preview-form">
+      <fieldset><legend>Saved shift and preview window</legend><div class="rotation-inputs">
+        <label class="rotation-anchor">Saved shift<select name="anchor" aria-describedby="rotation-anchor-details" required>${shifts.map(s => option(s.id, `${s.location} | ${person(s.staffId)} | ${period(s.start, s.end)}`)).join('')}</select></label><p id="rotation-anchor-details" class="rotation-anchor muted"></p>
+        <label>Window starts<input name="start" type="datetime-local" required></label>
+        <label>Window ends<input name="end" type="datetime-local" required></label>
+      </div></fieldset>
+      <fieldset><legend>Stand coverage minimums</legend><p>Use your facility's reviewed minimum for each stand or zone.</p><div data-rotation-zones></div><button type="button" data-rotation-add-zone>Add a stand or zone</button></fieldset>
+      <fieldset><legend>Assignments and breaks</legend><p>Enter one row per person and interval. For overnight work, choose the next date for the end time.</p><div data-rotation-rows></div><button type="button" data-rotation-add-row>Add an assignment or break</button></fieldset>
+      <button type="submit">Check draft coverage</button>
+    </form><p data-rotation-status role="status" aria-live="polite"></p><section data-rotation-result aria-label="Rotation preview result" hidden></section>` : '<p role="status">No saved shifts in the displayed schedule. Change the calendar date or filters, then reopen the preview.</p>'}`;
+  document.querySelector('#content').append(dialog);
+  dialog.addEventListener('cancel', event => { event.preventDefault(); dialog.close(); });
+  dialog.addEventListener('close', () => { dialog.remove(); if (trigger.isConnected) trigger.focus(); });
+  dialog.querySelector('[data-rotation-close]').addEventListener('click', () => dialog.close());
+  if (!shifts.length) { dialog.showModal(); return; }
+
+  const form = dialog.querySelector('form');
+  const zones = form.querySelector('[data-rotation-zones]');
+  const rows = form.querySelector('[data-rotation-rows]');
+  const status = dialog.querySelector('[data-rotation-status]');
+  const results = dialog.querySelector('[data-rotation-result]');
+  const anchor = () => shifts.find(s => s.id === form.elements.anchor.value);
+  let zoneSerial = 0, rowSerial = 0, generation = 0;
+  function clearResult(text = '') {
+    if ((!results.hidden || form.getAttribute('aria-busy') === 'true') && !text) text = 'Draft changed. Run the preview again.';
+    if (text || !results.hidden) status.textContent = text;
+    results.hidden = true;
+    results.replaceChildren();
+    generation++;
+  }
+  function updateChoices() {
+    const s = anchor();
+    const candidates = [...new Set(roster.filter(r => normalize(r.location) === normalize(s.location) && r.start < s.end && r.end > s.start && staffNames.has(r.staffId)).map(r => r.staffId))];
+    const people = '<option value="">Choose staff</option>' + candidates.map(id => option(id, person(id))).join('');
+    const stands = '<option value="">Choose a stand or zone</option>' + [...zones.children].map(z => option(z.dataset.key, z.querySelector('[data-zone-name]').value.trim() || `Unnamed zone ${z.dataset.key.slice(1)}`)).join('');
+    for (const row of rows.children) {
+      for (const [control, choices] of [[row.querySelector('[data-row-who]'), people], [row.querySelector('[data-row-zone]'), stands]]) {
+        const value = control.value;
+        control.innerHTML = choices;
+        if ([...control.options].some(o => o.value === value)) control.value = value;
+      }
+      const stand = row.querySelector('[data-row-kind]').value === 'stand';
+      const zone = row.querySelector('[data-row-zone]');
+      zone.required = stand;
+      zone.disabled = !stand;
+      zone.closest('label').hidden = !stand;
+    }
+    form.querySelector('[data-rotation-add-zone]').disabled = zones.children.length >= 24;
+    form.querySelector('[data-rotation-add-row]').disabled = rows.children.length >= 200;
+    for (const z of zones.children) z.querySelector('[data-rotation-remove]').disabled = zones.children.length === 1;
+  }
+  function addZone(focus = false) {
+    if (zones.children.length >= 24) return;
+    const key = `z${++zoneSerial}`;
+    zones.insertAdjacentHTML('beforeend', `<div class="rotation-inputs rotation-item" data-key="${key}"><label>Stand or zone name<input data-zone-name maxlength="80" required></label><label>Reviewed minimum<input type="number" data-zone-min min="1" max="200" step="1" required></label><button type="button" data-rotation-remove>Remove zone</button></div>`);
+    updateChoices();
+    if (focus) zones.lastElementChild.querySelector('input').focus();
+  }
+  function addRow() {
+    if (rows.children.length >= 200) return;
+    const key = `r${++rowSerial}`;
+    rows.insertAdjacentHTML('beforeend', `<fieldset class="rotation-item" data-key="${key}"><legend>Row ${key.slice(1)}</legend><div class="rotation-inputs"><label>Staff member<select data-row-who required></select></label><label>Activity<select data-row-kind><option value="stand">Stand assignment</option><option value="break">Break</option></select></label><label>Stand or zone<select data-row-zone required></select></label><label>Row starts<input type="datetime-local" data-row-start required value="${esc(form.elements.start.value)}"></label><label>Row ends<input type="datetime-local" data-row-end required value="${esc(form.elements.end.value)}"></label><button type="button" data-rotation-remove>Remove row</button></div></fieldset>`);
+    updateChoices();
+    rows.lastElementChild.querySelector('select').focus();
+  }
+  function setWindow() {
+    const s = anchor();
+    dialog.querySelector('#rotation-anchor-details').textContent = `${s.location}, ${person(s.staffId)}. ${period(s.start, s.end)}.`;
+    form.elements.start.value = s.start;
+    form.elements.end.value = s.end;
+    for (const input of [form.elements.start, form.elements.end]) { input.min = s.start; input.max = s.end; }
+    updateChoices();
+  }
+  setWindow();
+  addZone();
+
+  form.addEventListener('input', event => {
+    clearResult();
+    if (event.target.matches('[data-zone-name]')) updateChoices();
+  });
+  form.addEventListener('change', event => {
+    if (event.target === form.elements.anchor) { setWindow(); clearResult('Saved shift changed. Review the window and staff selections.'); }
+    if (event.target.matches('[data-row-kind]')) updateChoices();
+  });
+  form.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.hasAttribute('data-rotation-add-zone')) { clearResult(); addZone(true); }
+    if (button.hasAttribute('data-rotation-add-row')) { clearResult(); addRow(); }
+    if (button.hasAttribute('data-rotation-remove')) {
+      const item = button.closest('[data-key]'), parent = item.parentNode;
+      item.remove();
+      clearResult(); updateChoices();
+      form.querySelector(parent === zones ? '[data-rotation-add-zone]' : '[data-rotation-add-row]').focus();
+    }
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    event.stopPropagation();
+    const zoneNames = new Map([...zones.children].map(z => [z.dataset.key, z.querySelector('[data-zone-name]').value.trim()]));
+    if ([...zoneNames.values()].some(name => !name) || new Set([...zoneNames.values()].map(normalize)).size !== zoneNames.size) {
+      clearResult('Give each stand or zone a different name.'); return;
+    }
+    const rowLabels = new Map([...rows.children].map(row => [row.dataset.key, row.querySelector('legend').textContent]));
+    const plan = { start: form.elements.start.value, end: form.elements.end.value,
+      zones: [...zones.children].map(z => ({ id: z.dataset.key, minimum: Number(z.querySelector('[data-zone-min]').value) })),
+      rows: [...rows.children].map(row => {
+        const kind = row.querySelector('[data-row-kind]').value;
+        return { id: row.dataset.key, kind, staffId: row.querySelector('[data-row-who]').value,
+          start: row.querySelector('[data-row-start]').value, end: row.querySelector('[data-row-end]').value,
+          zoneId: kind === 'stand' ? row.querySelector('[data-row-zone]').value : null };
+      }),
+    };
+    clearResult('Checking the draft against the saved roster…');
+    const ticket = generation;
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    form.setAttribute('aria-busy', 'true');
+    try {
+      const result = await api('/api/scheduling/rotations/preview', 'POST', { revision: snapshotRevision, anchorShiftId: anchor().id, plan });
+      if (!dialog.open || !dialog.isConnected || ticket !== generation) return;
+      const section = (title, entries, empty) => `<h4>${esc(title)}</h4>${entries.length ? `<p>${entries.length} ${entries.length === 1 ? 'finding' : 'findings'}${entries.length > 100 ? ' (first 100 shown)' : ''}.</p><ul>${entries.slice(0,100).map(entry => `<li>${esc(entry)}</li>`).join('')}</ul>` : `<p>${esc(empty)}</p>`}`;
+      results.innerHTML = '<h3 tabindex="-1">Draft review</h3>' +
+        (result.warnings.length ? section('Time checks', result.warnings, '') : '') +
+        section('Coverage gaps', (result.gaps || []).map(g => `${zoneNames.get(g.zoneId)}: ${period(g.start,g.end)}. Assigned ${g.assigned}; missing ${g.missing}.`), result.gaps === null ? 'Coverage estimates were withheld.' : 'No gaps against the minimums entered.') +
+        section('Overlapping rows', result.conflicts.map(c => `${person(c.staffId)}: ${c.rowIds.map(id => rowLabels.get(id)).join(' and ')} overlap from ${period(c.start,c.end)}.`), 'No overlapping rows.') +
+        section('Roster or qualification issues', result.rowIssues.flatMap(r => r.issues.map(issue => `${rowLabels.get(r.rowId)}: ${issue}`)), result.gaps === null ? 'Roster eligibility checks were withheld.' : 'No roster or qualification issues found.');
+      results.hidden = false;
+      status.textContent = 'Draft review ready. Nothing was saved or published.';
+      results.querySelector('h3').focus();
+      results.scrollIntoView({ block: 'nearest' });
+    } catch (error) {
+      if (dialog.open && dialog.isConnected && ticket === generation) status.textContent = error.status === 409 ? 'The saved roster changed. Close this preview, refresh the schedule, and open it again.' : error.message;
+    } finally {
+      submit.disabled = false;
+      form.removeAttribute('aria-busy');
+    }
+  });
+  dialog.showModal();
+}
+
+document.addEventListener('click', event => {
+  const trigger = event.target.closest('[data-open-rotation-preview]');
+  if (trigger) openRotationPreview(trigger);
+});
