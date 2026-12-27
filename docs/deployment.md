@@ -29,6 +29,17 @@ Requests must also come from their own origin: a state-changing call whose `Orig
 3. Add the environment variable `AQUAOPS_PUBLIC_HOST` with the hostname Render assigns, for example `aquaops-demo.onrender.com`.
 4. Deploy, then open the URL and sign in as `demo.manager` to confirm the demo banner appears and the schedule loads.
 
+## Caching in front of the app
+
+Render serves the demo through its own edge cache. Application files are sent with `Cache-Control: no-store, no-cache, must-revalidate, max-age=0`, plus `CDN-Cache-Control: no-store` and `Surrogate-Control: no-store`, so neither the browser nor the CDN keeps a build from before a deploy. Each file also carries an `ETag` built from its bytes, and a request that already holds the current tag gets `304 Not Modified` instead of the file again.
+
+After a deploy, a cached copy of the old build can still be served until the edge revalidates. To confirm what the running service has, compare the plain and versioned URLs; both must return the same bytes:
+
+```sh
+curl -s https://aquaops-demo.onrender.com/schedule.js | wc -c
+curl -s 'https://aquaops-demo.onrender.com/schedule.js?v=1' | wc -c
+```
+
 ## What the free tier costs you
 
 - The service sleeps after about fifteen minutes without traffic, and the next visit waits roughly a minute for it to start.
