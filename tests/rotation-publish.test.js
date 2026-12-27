@@ -28,7 +28,7 @@ function client(base) {
   };
 }
 
-async function fixture(t, day = date) {
+async function fixture(t, day = date, timezone) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aquaops-rotation-publish-'));
   const server = createServer({ dataDir });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -47,6 +47,7 @@ async function fixture(t, day = date) {
     id: `shift-${id}`, staffId: id, start: `${day}T09:00`, end: `${day}T12:00`, location: 'Main Pool', requirements: 'Lifeguard',
   }));
   state.qualifications = state.staff.map(({ id }) => ({ id: `qual-${id}`, staffId: id, name: 'Lifeguard', expiry: '2040-01-01', reference: '' }));
+  if (timezone) state.facilityProfile = { timezone, contactName: 'Fiction contact', contactEmail: 'fiction@example.invalid', contactPhone: '555-0100', certificationTypes: ['Lifeguard'] };
   await admin('/api/import', 'POST', { revision: (await admin('/api/workspace')).revision, state, files: [] });
   for (const [role, req, staffId] of [['manager', manager], ['employee', alex, 'alex'], ['employee', morgan, 'morgan']]) {
     const username = `fiction.${role}.${staffId || ''}`;
@@ -136,20 +137,22 @@ test('publishing refuses overlapping assignments and needs warning acknowledgeme
   assert.match(blocked.error, /overlapping assignment/);
   assert.equal((await manager('/api/scheduling')).publishedRotations.length, 0);
 
-  // A daylight-saving day leaves coverage unestimated until the supervisor confirms it.
-  const dstDay = '2030-03-10';
-  const dst = await fixture(t, dstDay);
-  const dstBefore = await dst.admin('/api/workspace');
+  // A facility timezone that differs from the workstation leaves coverage
+  // unestimated until the supervisor confirms the warning.
+  const elsewhere = Intl.DateTimeFormat().resolvedOptions().timeZone === 'Australia/Sydney' ? 'America/Los_Angeles' : 'Australia/Sydney';
+  const far = await fixture(t, date, elsewhere);
+  const farBefore = await far.admin('/api/workspace');
   const plan = {
-    start: at(dstDay, '09:00'), end: at(dstDay, '11:00'), zones: [{ id: 'deep', name: 'Deep end', minimum: 1 }],
-    rows: [{ id: 'r1', kind: 'stand', staffId: 'alex', start: at(dstDay, '09:00'), end: at(dstDay, '11:00'), zoneId: 'deep' }],
+    start: at(date, '09:00'), end: at(date, '11:00'), zones: [{ id: 'deep', name: 'Deep end', minimum: 1 }],
+    rows: [{ id: 'r1', kind: 'stand', staffId: 'alex', start: at(date, '09:00'), end: at(date, '11:00'), zoneId: 'deep' }],
   };
-  const saved = await dst.manager('/api/scheduling/rotations', 'POST', { clientKey: 'fictional-dst', revision: dstBefore.revision, title: 'Fictional clock-change rotation', anchorShiftId: 'shift-alex', plan });
+  const saved = await far.manager('/api/scheduling/rotations', 'POST', { clientKey: 'fictional-timezone', revision: farBefore.revision, title: 'Fictional clock-change rotation', anchorShiftId: 'shift-alex', plan });
   assert.equal(saved.draft.summary.warnings, 1);
-  const unconfirmed = await dst.manager(`/api/scheduling/rotations/${saved.draft.id}/publish`, 'POST', { version: saved.draft.version, revision: dstBefore.revision }, 409);
-  assert.match(unconfirmed.error, /daylight-saving/);
-  const confirmed = await dst.manager(`/api/scheduling/rotations/${saved.draft.id}/publish`, 'POST', { version: saved.draft.version, revision: dstBefore.revision, acknowledgeWarnings: true });
+  assert.equal(saved.draft.summary.gaps, null);
+  const unconfirmed = await far.manager(`/api/scheduling/rotations/${saved.draft.id}/publish`, 'POST', { version: saved.draft.version, revision: farBefore.revision }, 409);
+  assert.match(unconfirmed.error, /timezone/);
+  const confirmed = await far.manager(`/api/scheduling/rotations/${saved.draft.id}/publish`, 'POST', { version: saved.draft.version, revision: farBefore.revision, acknowledgeWarnings: true });
   assert.equal(confirmed.publication.warnings.length, 1);
   assert.deepEqual(confirmed.publication.gaps, []);
-  assert.equal((await dst.alex('/api/employee')).rotations.length, 1);
+  assert.equal((await far.alex('/api/employee')).rotations.length, 1);
 });
