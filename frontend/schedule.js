@@ -99,7 +99,7 @@ function openRotationPreview(trigger) {
   dialog.className = 'operations-sheet rotation-preview-sheet';
   dialog.setAttribute('aria-labelledby', 'rotation-preview-title');
   dialog.innerHTML = `<header><h2 id="rotation-preview-title">Preview rotations and breaks</h2><button type="button" data-rotation-close>Close</button></header>
-    <p>Check a proposed plan against saved shifts, then keep it as a draft if you want to come back to it. Nothing is published. Coverage is a comparison with the minimums you enter, not a staffing or safety determination.</p>
+    <p>Check a proposed plan against saved shifts, keep it as a draft, then publish it when it is ready. Publishing shares the stands and breaks with the employees named in it. Coverage is a comparison with the minimums you enter, not a staffing or safety determination.</p>
     ${shifts.length ? `<section class="rotation-saved" aria-label="Saved rotation drafts"><h3>Saved rotation drafts</h3><div data-rotation-saved><p class="muted">Loading saved drafts…</p></div></section><form class="rotation-preview-form">
       <fieldset><legend>Saved shift and preview window</legend><div class="rotation-inputs">
         <label class="rotation-anchor">Saved shift<select name="anchor" aria-describedby="rotation-anchor-details" required>${shifts.map(s => option(s.id, `${s.location} | ${person(s.staffId)} | ${period(s.start, s.end)}`)).join('')}</select></label><p id="rotation-anchor-details" class="rotation-anchor muted"></p>
@@ -109,7 +109,7 @@ function openRotationPreview(trigger) {
       <fieldset><legend>Stand coverage minimums</legend><p>Use your facility's reviewed minimum for each stand or zone.</p><div data-rotation-zones></div><button type="button" data-rotation-add-zone>Add a stand or zone</button></fieldset>
       <fieldset><legend>Assignments and breaks</legend><p>Enter one row per person and interval. For overnight work, choose the next date for the end time.</p><div data-rotation-rows></div><button type="button" data-rotation-add-row>Add an assignment or break</button></fieldset>
       <button type="submit">Check draft coverage</button>
-      <div class="rotation-save-row"><label>Draft name<input data-rotation-title maxlength="150" placeholder="Example: Tuesday morning rotation"></label><button type="button" data-rotation-save disabled>Save draft</button><button type="button" data-rotation-start-new hidden>Start a new draft</button></div>
+      <div class="rotation-save-row"><label>Draft name<input data-rotation-title maxlength="150" placeholder="Example: Tuesday morning rotation"></label><button type="button" data-rotation-save disabled>Save draft</button><button type="button" data-rotation-publish disabled>Publish rotation</button><button type="button" data-rotation-start-new hidden>Start a new draft</button></div>
     </form><p data-rotation-status role="status" aria-live="polite"></p><section data-rotation-result aria-label="Rotation preview result" hidden></section>` : '<p role="status">No saved shifts in the displayed schedule. Change the calendar date or filters, then reopen the preview.</p>'}`;
   document.querySelector('#content').append(dialog);
   dialog.addEventListener('cancel', event => { event.preventDefault(); dialog.close(); });
@@ -126,6 +126,7 @@ function openRotationPreview(trigger) {
   const savedRegion = dialog.querySelector('[data-rotation-saved]');
   const titleInput = dialog.querySelector('[data-rotation-title]');
   const saveButton = dialog.querySelector('[data-rotation-save]');
+  const publishButton = dialog.querySelector('[data-rotation-publish]');
   const newButton = dialog.querySelector('[data-rotation-start-new]');
   let zoneSerial = 0, rowSerial = 0, generation = 0, currentDraft = null, lastChecked = null;
   function clearResult(text = '') {
@@ -136,6 +137,7 @@ function openRotationPreview(trigger) {
     generation++;
     lastChecked = null;
     saveButton.disabled = true;
+    publishButton.disabled = true;
   }
   function updateChoices() {
     const s = anchor();
@@ -240,6 +242,7 @@ function openRotationPreview(trigger) {
       status.textContent = 'Draft review ready. Nothing was published.';
       lastChecked = { anchorShiftId: anchor().id, plan: structuredClone(plan) };
       saveButton.disabled = false;
+      publishButton.disabled = !currentDraft || currentDraft.status === 'Published' || !samePlan(currentDraft, lastChecked);
       results.querySelector('h3').focus();
       results.scrollIntoView({ block: 'nearest' });
     } catch (error) {
@@ -289,13 +292,43 @@ function openRotationPreview(trigger) {
     newButton.hidden = false;
     return true;
   }
+  // Publishing sends the checked plan to employees, so the saved draft must match it.
+  function samePlan(draft, checked) {
+    return !!draft && draft.anchorShiftId === checked.anchorShiftId && JSON.stringify(draft.plan) === JSON.stringify(checked.plan);
+  }
+  async function publishSaved() {
+    if (!currentDraft || !lastChecked) { status.textContent = 'Save this rotation draft, then publish it.'; return; }
+    if (!samePlan(currentDraft, lastChecked)) { status.textContent = 'Save the checked plan before publishing it.'; return; }
+    const gaps = currentDraft.summary?.gaps;
+    const prompt = `Publish "${currentDraft.title}"? Employees in this rotation will see their stands and breaks${gaps ? `, including ${gaps} recorded coverage ${gaps === 1 ? 'gap' : 'gaps'}` : ''}.`;
+    if (!confirm(prompt)) return;
+    publishButton.disabled = true;
+    try {
+      await publish(currentDraft, snapshotRevision, false);
+      await refreshSaved('Rotation published. Employees assigned to it can see their stands and breaks.');
+    } catch (error) {
+      if (error.status === 409 && /warnings/i.test(error.message) && confirm(`${error.message}\n\nPublish anyway?`)) {
+        try {
+          await publish(currentDraft, snapshotRevision, true);
+          await refreshSaved('Rotation published after confirming the time warnings.');
+        } catch (retry) { if (dialog.open && dialog.isConnected) status.textContent = retry.message; }
+      } else if (dialog.open && dialog.isConnected) status.textContent = error.status === 409 ? `${error.message} Reload the draft and check it again.` : error.message;
+    } finally {
+      if (dialog.open && dialog.isConnected) publishButton.disabled = !currentDraft || currentDraft.status === 'Published';
+    }
+  }
+  async function publish(draft, revision, acknowledgeWarnings) {
+    const result = await api(`/api/scheduling/rotations/${encodeURIComponent(draft.id)}/publish`, 'POST', { version: draft.version, revision, ...(acknowledgeWarnings ? { acknowledgeWarnings: true } : {}) });
+    currentDraft = result.draft;
+    return result;
+  }
   function summarize(summary) {
     if (!summary) return 'No saved review.';
     return `${summary.gaps === null ? 'coverage withheld' : summary.gaps + ' coverage ' + (summary.gaps === 1 ? 'gap' : 'gaps')}, ${summary.conflicts} overlapping, ${summary.rowIssues} roster issues`;
   }
   function renderSaved(rotations) {
     if (!rotations.length) { savedRegion.innerHTML = '<p class="muted">No saved rotation drafts yet. Check a draft, name it, and save.</p>'; return; }
-    savedRegion.innerHTML = `<ul class="rotation-saved-list">${rotations.map(draft => `<li><div><strong>${esc(draft.title)}</strong><p>${esc(summarize(draft.summary))} · saved ${esc(AquaFormat.dateTime(draft.updatedAt))} by ${esc(draft.updatedBy)}</p></div><div class="rotation-saved-actions"><button type="button" data-rotation-open="${esc(draft.id)}">Open</button><button type="button" data-rotation-discard="${esc(draft.id)}">Discard</button></div></li>`).join('')}</ul>`;
+    savedRegion.innerHTML = `<ul class="rotation-saved-list">${rotations.map(draft => `<li><div><strong>${esc(draft.title)}</strong>${draft.status === 'Published' ? ' <span class="rotation-published-tag">Published</span>' : ''}<p>${esc(summarize(draft.summary))} · ${draft.status === 'Published' ? 'published' : 'saved'} ${esc(AquaFormat.dateTime(draft.publishedAt || draft.updatedAt))} by ${esc(draft.publishedBy || draft.updatedBy)}</p></div><div class="rotation-saved-actions"><button type="button" data-rotation-open="${esc(draft.id)}">Open</button>${draft.status === 'Published' ? '' : `<button type="button" data-rotation-discard="${esc(draft.id)}">Discard</button>`}</div></li>`).join('')}</ul>`;
   }
   async function refreshSaved(message = '') {
     try {
@@ -357,6 +390,7 @@ function openRotationPreview(trigger) {
     }
   }
   saveButton.addEventListener('click', saveDraft);
+  publishButton.addEventListener('click', publishSaved);
   newButton.addEventListener('click', () => { clearDraftState(); status.textContent = 'Started a new draft. The saved one is untouched.'; });
   savedRegion.addEventListener('click', event => {
     const open = event.target.closest('[data-rotation-open]'), discard = event.target.closest('[data-rotation-discard]');
