@@ -1,5 +1,6 @@
 'use strict';
 const {randomUUID,createHash}=require('node:crypto'),M=require('../frontend/model');
+const {previewTeamsAlert}=require('./teams-preview');
 const supervisor=u=>['admin','manager'].includes(u.role),fail=(status,message)=>{throw Object.assign(Error(message),{status});};
 const text=(v,label,max=2000)=>{if(typeof v!=='string'||!v.trim()||v.length>max)fail(400,'Enter '+label+'.');return v.trim();};
 const defaults={timeFormat:'12',showInformational:true},validPrefs=p=>p&&['auto','12','24'].includes(p.timeFormat)&&typeof p.showInformational==='boolean';
@@ -26,6 +27,14 @@ function createExperience({db,load,save,transaction,audit,portal,extraAlerts=()=
  }
  function equipment(){const {state,revision}=load(),verifications=rows('equipment_verifications');return {revision,equipment:state.equipment.map(e=>{const tasks=state.tasks.filter(t=>t.equipmentId===e.id),latest=verifications.find(v=>v.equipmentId===e.id);return {...e,verification:latest||null,verificationHistory:verifications.filter(v=>v.equipmentId===e.id),verifiedCurrent:!!latest&&latest.status===e.status&&latest.verifiedAt===(e.statusRecordedAt||e.updatedAt),tasks,findings:state.inspections.flatMap(i=>i.results.filter(r=>tasks.some(t=>t.id===r.taskId)).map(r=>({inspectionId:i.id,inspectionName:i.name,recordedAt:i.recordedAt,label:r.label,result:r.result,taskId:r.taskId,notes:r.notes}))) };})};}
  async function handle(route,req,user,data){
+  if(route==='/api/management/teams-alerts/preview'&&req.method==='POST'){
+   if(!supervisor(user))fail(403,'Supervisor access required.');
+   if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).some(k=>k!=='optedIn')||(data.optedIn!==undefined&&typeof data.optedIn!=='boolean'))fail(400,'Provide only the optional optedIn boolean.');
+   const optedIn=data.optedIn===true;
+   if(!optedIn)return previewTeamsAlert({optedIn,alerts:[]});
+   const state=load().state,alerts=[...portal.alerts(user,state),...extraAlerts(user,state)];
+   return previewTeamsAlert({optedIn,alerts});
+  }
   if(route==='/api/account'&&req.method==='GET')return account(user);
   if(route==='/api/account'&&req.method==='POST')return transaction(()=>{if(Object.keys(data).some(k=>!['version','name','timeFormat','showInformational'].includes(k)))fail(400,'Only your account name and supported preferences can be changed here.');const before=account(user);if(data.version!==before.version)fail(409,'Account preferences changed. Reload Settings before saving.');const name=text(data.name,'your display name',150),preferences={timeFormat:data.timeFormat,showInformational:data.showInformational};if(!validPrefs(preferences))fail(400,'Choose a supported time format and notification preference.');db.prepare('UPDATE users SET name=? WHERE id=?').run(name,user.id);db.prepare('INSERT INTO account_preferences VALUES(?,?) ON CONFLICT(userId) DO UPDATE SET body=excluded.body').run(user.id,JSON.stringify(preferences));audit(user.username,'Update own account preferences',before,{name,preferences});return account(user);});
   if(['/api/notifications','/api/alerts'].includes(route)&&req.method==='GET')return transaction(()=>{const list=notifications(user),preferences=prefs(user);return route==='/api/alerts'?{alerts:list}:{notifications:list,preferences,unread:list.filter(n=>!n.read).length,actionable:list.filter(n=>n.kind==='Action required').length};});
