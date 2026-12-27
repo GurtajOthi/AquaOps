@@ -119,11 +119,20 @@ async function run() {
     assert.equal(await dialog.getByLabel('Stand or zone name', { exact: true }).inputValue(), 'Deep end');
     assert.equal(await dialog.locator('[data-rotation-rows] fieldset').count(), 3);
     assert.deepEqual((await preview()).gaps, []);
+    // Publishing hands the checked plan to the employees named in it, and the
+    // published draft becomes history rather than something to discard.
     manager.once('dialog', prompt => prompt.accept());
-    const discarded = manager.waitForResponse(response => response.url().endsWith('/discard'));
-    await dialog.getByRole('button', { name: 'Discard', exact: true }).click();
-    assert.equal((await discarded).status(), 200);
-    await dialog.getByText('No saved rotation drafts yet', { exact: false }).waitFor();
+    const published = manager.waitForResponse(response => response.url().endsWith('/publish'));
+    await dialog.getByRole('button', { name: 'Publish rotation', exact: true }).click();
+    const publishedResponse = await published;
+    assert.equal(publishedResponse.status(), 200, await publishedResponse.text());
+    await dialog.locator('[data-rotation-status]').getByText('Rotation published', { exact: false }).waitFor();
+    assert.match(await dialog.locator('[data-rotation-saved]').innerText(), /PUBLISHED/i);
+    assert.equal(await dialog.getByRole('button', { name: 'Discard', exact: true }).count(), 0);
+    if (process.env.AQUAOPS_ROTATION_SCREENSHOTS) {
+      await dialog.evaluate(el => { el.scrollTop = 0; });
+      await manager.screenshot({ path: path.join(process.env.AQUAOPS_ROTATION_SCREENSHOTS, 'rotation-published-desktop.png') });
+    }
     await manager.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
     assert.ok(await open.evaluate(el => el === document.activeElement));
@@ -133,8 +142,19 @@ async function run() {
     await employee.goto(base + '/#schedule');
     await employee.getByRole('heading', { name: 'Hello, Alex Morgan', exact: true }).waitFor();
     assert.equal(await employee.getByRole('button', { name: 'Preview rotations and breaks', exact: true }).count(), 0);
+    await require('./navigation.cjs')(employee, 'My Schedule');
+    await employee.getByRole('heading', { name: 'Your Published Rotation', exact: true }).waitFor();
+    const mine = employee.locator('[data-rotation-id]');
+    assert.match(await mine.innerText(), /Fictional morning rotation/);
+    assert.match(await mine.innerText(), /Deep end/);
+    assert.match(await mine.innerText(), /10:00/);
+    assert.equal(await mine.locator('li').count(), 2, 'An employee sees only their own stand and break rows');
+    if (process.env.AQUAOPS_ROTATION_SCREENSHOTS) {
+      await mine.scrollIntoViewIfNeeded();
+      await employee.screenshot({ path: path.join(process.env.AQUAOPS_ROTATION_SCREENSHOTS, 'rotation-employee-mobile.png') });
+    }
     assert.deepEqual(errors, []);
-    console.log('PASS supervisor rotation preview, missing relief, adjacent handoff, stale result clearing, saved draft reload and discard, keyboard focus and 320px layout; no published schedule changes');
+    console.log('PASS supervisor rotation preview, missing relief, adjacent handoff, stale result clearing, saved draft reload, publishing to the assigned employees, keyboard focus and 320px layout; no published schedule changes');
   } finally {
     if (browser) await browser.close();
     if (server) await new Promise(resolve => server.close(resolve));

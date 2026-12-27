@@ -11,6 +11,9 @@ function validateStored(kind,value){
  }else if(kind==='rotation'){
   if(typeof value.title!=='string'||!value.title.trim()||value.title.length>150||!id(value.anchorShiftId)||!value.plan||typeof value.plan!=='object'||!Array.isArray(value.plan.zones)||!Array.isArray(value.plan.rows))throw Error('Invalid saved rotation draft.');
   reviewRotationDraft(value.plan);
+ }else if(kind==='publication'){
+  if(typeof value.title!=='string'||!value.title.trim()||value.title.length>150||!id(value.draftId)||!id(value.anchorShiftId)||!iso(value.publishedAt)||typeof value.publishedBy!=='string'||!value.plan||typeof value.plan!=='object')throw Error('Invalid published rotation.');
+  reviewRotationDraft(value.plan);
  }else if(kind==='template')R.template(value);
  else if(kind==='series'){if(typeof value.name!=='string'||!value.rule||typeof value.rule!=='object')throw Error('Invalid saved recurring series.');}
  else if(kind==='archive'){if(!['shifts','coverage'].includes(value.kind)||!id(value.record?.id)||!id(value.seriesId))throw Error('Invalid cancelled occurrence history.');R.row({...value.record,disposition:value.kind==='coverage'?'Requirement':'Assign'},value.record.id);}
@@ -37,16 +40,45 @@ function createScheduling({db,load,save,transaction,audit}){
  CREATE TABLE IF NOT EXISTS schedule_templates(id TEXT PRIMARY KEY,body TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS schedule_series(id TEXT PRIMARY KEY,body TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS schedule_archive(id TEXT PRIMARY KEY,body TEXT NOT NULL);
- CREATE TABLE IF NOT EXISTS rotation_drafts(id TEXT PRIMARY KEY,clientKey TEXT UNIQUE NOT NULL,body TEXT NOT NULL);`);
+ CREATE TABLE IF NOT EXISTS rotation_drafts(id TEXT PRIMARY KEY,clientKey TEXT UNIQUE NOT NULL,body TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS rotation_publications(id TEXT PRIMARY KEY,body TEXT NOT NULL);`);
  const all=table=>db.prepare('SELECT body FROM '+table+' ORDER BY rowid DESC').all().map(r=>JSON.parse(r.body));
  const get=(table,key)=>{const row=db.prepare('SELECT body FROM '+table+' WHERE id=?').get(key);if(!row)fail(404,'Schedule record not found.');return JSON.parse(row.body);};
- const put=(table,value)=>{validateStored({schedule_drafts:'draft',schedule_templates:'template',schedule_series:'series',schedule_archive:'archive',rotation_drafts:'rotation'}[table],value);db.prepare('UPDATE '+table+' SET body=? WHERE id=?').run(JSON.stringify(value),value.id);};
+ const put=(table,value)=>{validateStored({schedule_drafts:'draft',schedule_templates:'template',schedule_series:'series',schedule_archive:'archive',rotation_drafts:'rotation',rotation_publications:'publication'}[table],value);db.prepare('UPDATE '+table+' SET body=? WHERE id=?').run(JSON.stringify(value),value.id);};
  const stamp=user=>({version:randomUUID(),updatedAt:new Date().toISOString(),updatedBy:user.username});
  // A saved rotation draft stores the plan the supervisor entered. Its review is
  // always recalculated against the current roster; nothing here publishes a schedule.
  const rotationSummary=review=>({conflicts:review.conflicts.length,gaps:review.gaps===null?null:review.gaps.length,rowIssues:review.rowIssues.length,warnings:review.warnings.length,previewOnly:true});
- const publicRotation=d=>({id:d.id,title:d.title,anchorShiftId:d.anchorShiftId,summary:d.summary,createdAt:d.createdAt,createdBy:d.createdBy,version:d.version,updatedAt:d.updatedAt,updatedBy:d.updatedBy});
+ const publicRotation=d=>({id:d.id,title:d.title,anchorShiftId:d.anchorShiftId,summary:d.summary,status:d.status||'Draft',publicationId:d.publicationId||null,publishedAt:d.publishedAt||null,publishedBy:d.publishedBy||null,createdAt:d.createdAt,createdBy:d.createdBy,version:d.version,updatedAt:d.updatedAt,updatedBy:d.updatedBy});
+ const publicPublication=p=>({id:p.id,draftId:p.draftId,title:p.title,anchorShiftId:p.anchorShiftId,location:p.location,start:p.plan.start,end:p.plan.end,zones:p.plan.zones,rows:p.rows,gaps:p.gaps,warnings:p.warnings,publishedAt:p.publishedAt,publishedBy:p.publishedBy,version:p.version});
  function checkedRotation(state,anchorShiftId,plan){try{return reviewAgainstPublishedRoster(state,anchorShiftId,plan);}catch(error){if(error instanceof RotationInputError)fail(400,error.message);throw error;}}
+ // Publishing turns a reviewed draft into the rotation employees see. Overlapping
+ // assignments and ineligible staff block it. Recorded coverage gaps do not: they
+ // are published as known shortfalls the supervisor already saw in the preview.
+ function publishRotation(d,data,user){
+  const w=load();
+  if(data.revision!==w.revision)fail(409,'Workspace changed. Review this rotation again before publishing.');
+  const review=checkedRotation(w.state,d.anchorShiftId,d.plan);
+  if(review.conflicts.length)fail(409,'Resolve '+review.conflicts.length+' overlapping assignment'+(review.conflicts.length===1?'':'s')+' before publishing this rotation.');
+  if(review.rowIssues.length)fail(409,review.rowIssues.length+' row'+(review.rowIssues.length===1?'':'s')+' name staff who are not eligible for the saved shift. Correct them before publishing.');
+  if(review.warnings.length&&data.acknowledgeWarnings!==true)fail(409,'Review these rotation warnings before publishing: '+review.warnings.join(' '));
+  const anchor=w.state.shifts.find(s=>s.id===d.anchorShiftId);
+  if(!anchor)fail(409,'The saved shift for this rotation is no longer published.');
+  const names=new Map(w.state.staff.map(p=>[p.id,p.name])),zones=new Map(d.plan.zones.map(z=>[z.id,z.name||'Stand'])),at=new Date().toISOString(),meta=stamp(user);
+  const publication={id:randomUUID(),draftId:d.id,title:d.title,anchorShiftId:d.anchorShiftId,location:anchor.location,plan:structuredClone(d.plan),
+   rows:d.plan.rows.map(r=>({...r,zoneName:r.zoneId?zones.get(r.zoneId)||'Stand':null,staffName:names.get(r.staffId)||'Unknown employee'})),
+   gaps:review.gaps||[],warnings:review.warnings,publishedAt:at,publishedBy:user.username,createdAt:at,createdBy:user.username,...meta};
+  validateStored('publication',publication);
+  for(const previous of all('rotation_publications').filter(p=>p.anchorShiftId===d.anchorShiftId&&p.plan.start===d.plan.start&&p.plan.end===d.plan.end)){
+   db.prepare('DELETE FROM rotation_publications WHERE id=?').run(previous.id);
+   audit(user.username,'Replace published rotation',{id:previous.id,title:previous.title},{id:publication.id,title:publication.title});
+  }
+  db.prepare('INSERT INTO rotation_publications VALUES(?,?)').run(publication.id,JSON.stringify(publication));
+  Object.assign(d,{status:'Published',publicationId:publication.id,publishedAt:at,publishedBy:user.username},stamp(user));
+  validateStored('rotation',d);put('rotation_drafts',d);
+  audit(user.username,'Publish rotation',{id:d.id,title:d.title,anchorShiftId:d.anchorShiftId},{id:publication.id,title:publication.title,rows:publication.rows.length,gaps:publication.gaps.length});
+  return {draft:d,publication:publicPublication(publication),revision:load().revision};
+ }
  function plan(state,spec){
   if(!spec||typeof spec!=='object')fail(400,'Choose a scheduling source.');let generated,originals=[];
   if(spec.kind==='recurrence')generated=R.recur(spec);
@@ -71,7 +103,7 @@ function createScheduling({db,load,save,transaction,audit}){
  }
  async function handle(route,req,user,data){
   if(!supervisor(user))fail(403,'Only an administrator or manager can manage schedule drafts and templates.');
-  if(route==='/api/scheduling'&&req.method==='GET'){const w=load();return {revision:w.revision,drafts:all('schedule_drafts'),templates:all('schedule_templates'),series:all('schedule_series'),history:all('schedule_archive'),rotations:all('rotation_drafts').map(publicRotation)};}
+  if(route==='/api/scheduling'&&req.method==='GET'){const w=load();return {revision:w.revision,drafts:all('schedule_drafts'),templates:all('schedule_templates'),series:all('schedule_series'),history:all('schedule_archive'),rotations:all('rotation_drafts').map(publicRotation),publishedRotations:all('rotation_publications').map(publicPublication)};}
   if(route==='/api/scheduling/rotations/preview'&&req.method==='POST'){
    const w=load();if(data?.revision!==w.revision)fail(409,'Workspace changed. Refresh before reviewing rotations.');
    if(!id(data.anchorShiftId))fail(400,'Select a saved shift.');
@@ -85,7 +117,7 @@ function createScheduling({db,load,save,transaction,audit}){
    if(existing){const d=JSON.parse(existing.body);if(d.requestHash!==hash)fail(409,'This request identity was used for another draft.');return {draft:d,revision:load().revision};}
    const w=load();if(data.revision!==w.revision)fail(409,'Workspace changed. Refresh before saving rotations.');
    if(!id(data.anchorShiftId))fail(400,'Select a saved shift.');
-   const review=checkedRotation(w.state,data.anchorShiftId,data.plan),meta=stamp(user),d={id:randomUUID(),clientKey:data.clientKey,requestHash:hash,title,anchorShiftId:data.anchorShiftId,plan:structuredClone(data.plan),savedRevision:w.revision,summary:rotationSummary(review),createdAt:meta.updatedAt,createdBy:user.username,...meta};
+   const review=checkedRotation(w.state,data.anchorShiftId,data.plan),meta=stamp(user),d={id:randomUUID(),clientKey:data.clientKey,requestHash:hash,title,anchorShiftId:data.anchorShiftId,plan:structuredClone(data.plan),savedRevision:w.revision,summary:rotationSummary(review),status:'Draft',createdAt:meta.updatedAt,createdBy:user.username,...meta};
    validateStored('rotation',d);db.prepare('INSERT INTO rotation_drafts VALUES(?,?,?)').run(d.id,d.clientKey,JSON.stringify(d));
    audit(user.username,'Save rotation draft',null,{id:d.id,title:d.title,anchorShiftId:d.anchorShiftId});return {draft:d,revision:w.revision};
   });
@@ -95,14 +127,16 @@ function createScheduling({db,load,save,transaction,audit}){
    if(!id(data.clientKey))fail(400,'A request identity is required.');const existing=db.prepare('SELECT body FROM schedule_drafts WHERE clientKey=?').get(data.clientKey),hash=fingerprint({title:data.title,spec:data.spec});if(existing){const d=JSON.parse(existing.body);if(d.requestHash!==hash)fail(409,'This request identity was used for another draft.');return {draft:d,revision:load().revision};}
    const w=load();if(data.revision!==w.revision)fail(409,'Workspace changed. Preview again before saving.');const p=plan(w.state,data.spec),seriesId=data.spec.kind==='series'?data.spec.seriesId:randomUUID(),meta=stamp(user),d={id:randomUUID(),clientKey:data.clientKey,requestHash:hash,title:typeof data.title==='string'?data.title.trim():'',status:'Draft',source:data.spec.kind,rule:p.rule,rows:p.rows.map(r=>({...r,seriesId})),originals:p.originals,seriesId,createdAt:meta.updatedAt,createdBy:user.username,...meta};validateStored('draft',d);db.prepare('INSERT INTO schedule_drafts VALUES(?,?,?)').run(d.id,d.clientKey,JSON.stringify(d));audit(user.username,'Save schedule draft',null,d);return {draft:d,revision:w.revision};
   });
-  const rotationMatch=route.match(/^\/api\/scheduling\/rotations\/([a-zA-Z0-9._-]+)(?:\/(discard))?$/);
+  const rotationMatch=route.match(/^\/api\/scheduling\/rotations\/([a-zA-Z0-9._-]+)(?:\/(discard|publish))?$/);
   if(rotationMatch){const [,key,action]=rotationMatch,w=load(),d=get('rotation_drafts',key);
    if(req.method==='GET'){let review=null,stale=null;try{review=reviewAgainstPublishedRoster(w.state,d.anchorShiftId,d.plan);}catch(error){if(!(error instanceof RotationInputError))throw error;stale=error.message;}return {draft:d,review,stale,revision:w.revision};}
    if(req.method!=='POST')fail(405,'Use a scheduling POST action.');
    return transaction(()=>{
     if(data.version!==d.version)fail(409,'This rotation draft changed. Reload it before saving.');
+    if(d.status==='Published')fail(409,'This rotation draft was already published. Save a new draft to change the rotation.');
     const before={id:d.id,title:d.title,anchorShiftId:d.anchorShiftId};
     if(action==='discard'){db.prepare('DELETE FROM rotation_drafts WHERE id=?').run(d.id);audit(user.username,'Discard rotation draft',before,null);return {discarded:true,revision:load().revision};}
+    if(action==='publish')return publishRotation(d,data,user);
     if(action)fail(404,'Unknown rotation draft action.');
     if(data.revision!==w.revision)fail(409,'Workspace changed. Refresh before saving rotations.');
     const title=typeof data.title==='string'?data.title.trim():d.title;if(!title||title.length>150)fail(400,'Name this rotation draft with up to 150 characters.');
