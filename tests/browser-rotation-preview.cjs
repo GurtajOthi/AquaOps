@@ -143,6 +143,11 @@ async function run() {
     await dialog.locator('[data-rotation-status]').getByText('published to 2 shifts', { exact: false }).waitFor();
     assert.match(await dialog.locator('[data-rotation-saved]').innerText(), /PUBLISHED/i);
     assert.equal(await dialog.getByRole('button', { name: 'Discard', exact: true }).count(), 0);
+    // The view now shows which shifts in the displayed roster carry a published rotation.
+    const coverage = dialog.locator('[data-rotation-coverage]');
+    await coverage.locator('.rotation-published-tag').first().waitFor();
+    assert.equal(await coverage.locator('.rotation-published-tag').count(), 1, 'The published shift in view is marked');
+    assert.equal(await coverage.locator('.rotation-missing-tag').count(), 1, 'A shift without a rotation stays visible as missing');
     if (process.env.AQUAOPS_ROTATION_SCREENSHOTS) {
       await dialog.evaluate(el => { el.scrollTop = 0; });
       await manager.screenshot({ path: path.join(process.env.AQUAOPS_ROTATION_SCREENSHOTS, 'rotation-published-desktop.png') });
