@@ -67,3 +67,5 @@
 @media (max-width: 600px) { .rotation-save-row { grid-template-columns: 1fr; } }
 
 .rotation-published-tag{display:inline-block;margin-left:.4rem;padding:0 .4rem;border-radius:.5rem;background:var(--accent-soft,#e4f2f4);color:var(--ink,#0d2b31);font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.rotation-series-scope{display:flex;align-items:center;gap:.4rem;font-size:.9rem}
+.rotation-series-scope[hidden]{display:none}
