@@ -99,8 +99,8 @@ function openRotationPreview(trigger) {
   dialog.className = 'operations-sheet rotation-preview-sheet';
   dialog.setAttribute('aria-labelledby', 'rotation-preview-title');
   dialog.innerHTML = `<header><h2 id="rotation-preview-title">Preview rotations and breaks</h2><button type="button" data-rotation-close>Close</button></header>
-    <p>Check a proposed plan against saved shifts. Nothing is saved or published. Coverage is a comparison with the minimums you enter, not a staffing or safety determination.</p>
-    ${shifts.length ? `<form class="rotation-preview-form">
+    <p>Check a proposed plan against saved shifts, then keep it as a draft if you want to come back to it. Nothing is published. Coverage is a comparison with the minimums you enter, not a staffing or safety determination.</p>
+    ${shifts.length ? `<section class="rotation-saved" aria-label="Saved rotation drafts"><h3>Saved rotation drafts</h3><div data-rotation-saved><p class="muted">Loading saved drafts…</p></div></section><form class="rotation-preview-form">
       <fieldset><legend>Saved shift and preview window</legend><div class="rotation-inputs">
         <label class="rotation-anchor">Saved shift<select name="anchor" aria-describedby="rotation-anchor-details" required>${shifts.map(s => option(s.id, `${s.location} | ${person(s.staffId)} | ${period(s.start, s.end)}`)).join('')}</select></label><p id="rotation-anchor-details" class="rotation-anchor muted"></p>
         <label>Window starts<input name="start" type="datetime-local" required></label>
@@ -109,6 +109,7 @@ function openRotationPreview(trigger) {
       <fieldset><legend>Stand coverage minimums</legend><p>Use your facility's reviewed minimum for each stand or zone.</p><div data-rotation-zones></div><button type="button" data-rotation-add-zone>Add a stand or zone</button></fieldset>
       <fieldset><legend>Assignments and breaks</legend><p>Enter one row per person and interval. For overnight work, choose the next date for the end time.</p><div data-rotation-rows></div><button type="button" data-rotation-add-row>Add an assignment or break</button></fieldset>
       <button type="submit">Check draft coverage</button>
+      <div class="rotation-save-row"><label>Draft name<input data-rotation-title maxlength="150" placeholder="Example: Tuesday morning rotation"></label><button type="button" data-rotation-save disabled>Save draft</button><button type="button" data-rotation-start-new hidden>Start a new draft</button></div>
     </form><p data-rotation-status role="status" aria-live="polite"></p><section data-rotation-result aria-label="Rotation preview result" hidden></section>` : '<p role="status">No saved shifts in the displayed schedule. Change the calendar date or filters, then reopen the preview.</p>'}`;
   document.querySelector('#content').append(dialog);
   dialog.addEventListener('cancel', event => { event.preventDefault(); dialog.close(); });
@@ -122,13 +123,19 @@ function openRotationPreview(trigger) {
   const status = dialog.querySelector('[data-rotation-status]');
   const results = dialog.querySelector('[data-rotation-result]');
   const anchor = () => shifts.find(s => s.id === form.elements.anchor.value);
-  let zoneSerial = 0, rowSerial = 0, generation = 0;
+  const savedRegion = dialog.querySelector('[data-rotation-saved]');
+  const titleInput = dialog.querySelector('[data-rotation-title]');
+  const saveButton = dialog.querySelector('[data-rotation-save]');
+  const newButton = dialog.querySelector('[data-rotation-start-new]');
+  let zoneSerial = 0, rowSerial = 0, generation = 0, currentDraft = null, lastChecked = null;
   function clearResult(text = '') {
     if ((!results.hidden || form.getAttribute('aria-busy') === 'true') && !text) text = 'Draft changed. Run the preview again.';
     if (text || !results.hidden) status.textContent = text;
     results.hidden = true;
     results.replaceChildren();
     generation++;
+    lastChecked = null;
+    saveButton.disabled = true;
   }
   function updateChoices() {
     const s = anchor();
@@ -177,6 +184,8 @@ function openRotationPreview(trigger) {
   addZone();
 
   form.addEventListener('input', event => {
+    // Naming the draft does not change the plan under review.
+    if (event.target.matches('[data-rotation-title]')) return;
     clearResult();
     if (event.target.matches('[data-zone-name]')) updateChoices();
   });
@@ -205,7 +214,7 @@ function openRotationPreview(trigger) {
     }
     const rowLabels = new Map([...rows.children].map(row => [row.dataset.key, row.querySelector('legend').textContent]));
     const plan = { start: form.elements.start.value, end: form.elements.end.value,
-      zones: [...zones.children].map(z => ({ id: z.dataset.key, minimum: Number(z.querySelector('[data-zone-min]').value) })),
+      zones: [...zones.children].map(z => ({ id: z.dataset.key, name: z.querySelector('[data-zone-name]').value.trim(), minimum: Number(z.querySelector('[data-zone-min]').value) })),
       rows: [...rows.children].map(row => {
         const kind = row.querySelector('[data-row-kind]').value;
         return { id: row.dataset.key, kind, staffId: row.querySelector('[data-row-who]').value,
@@ -228,7 +237,9 @@ function openRotationPreview(trigger) {
         section('Overlapping rows', result.conflicts.map(c => `${person(c.staffId)}: ${c.rowIds.map(id => rowLabels.get(id)).join(' and ')} overlap from ${period(c.start,c.end)}.`), 'No overlapping rows.') +
         section('Roster or qualification issues', result.rowIssues.flatMap(r => r.issues.map(issue => `${rowLabels.get(r.rowId)}: ${issue}`)), result.gaps === null ? 'Roster eligibility checks were withheld.' : 'No roster or qualification issues found.');
       results.hidden = false;
-      status.textContent = 'Draft review ready. Nothing was saved or published.';
+      status.textContent = 'Draft review ready. Nothing was published.';
+      lastChecked = { anchorShiftId: anchor().id, plan: structuredClone(plan) };
+      saveButton.disabled = false;
       results.querySelector('h3').focus();
       results.scrollIntoView({ block: 'nearest' });
     } catch (error) {
@@ -238,6 +249,122 @@ function openRotationPreview(trigger) {
       form.removeAttribute('aria-busy');
     }
   });
+  function loadPlan(draft) {
+    const plan = draft.plan, shift = shifts.find(s => s.id === draft.anchorShiftId);
+    if (!shift) { status.textContent = 'This saved draft belongs to a shift that is not in the displayed schedule. Change the calendar date to open it.'; return false; }
+    form.elements.anchor.value = shift.id;
+    form.elements.start.value = plan.start;
+    form.elements.end.value = plan.end;
+    for (const input of [form.elements.start, form.elements.end]) { input.min = shift.start; input.max = shift.end; }
+    dialog.querySelector('#rotation-anchor-details').textContent = `${shift.location}, ${person(shift.staffId)}. ${period(shift.start, shift.end)}.`;
+    zones.replaceChildren(); rows.replaceChildren();
+    zoneSerial = 0; rowSerial = 0;
+    for (const zone of plan.zones) {
+      addZone();
+      const item = zones.lastElementChild;
+      item.dataset.key = zone.id;
+      item.querySelector('[data-zone-name]').value = zone.name || '';
+      item.querySelector('[data-zone-min]').value = zone.minimum;
+      const serial = Number(String(zone.id).replace(/\D/g, ''));
+      if (Number.isFinite(serial)) zoneSerial = Math.max(zoneSerial, serial);
+    }
+    for (const row of plan.rows) {
+      addRow();
+      const item = rows.lastElementChild;
+      item.dataset.key = row.id;
+      item.querySelector('[data-row-who]').value = row.staffId;
+      item.querySelector('[data-row-kind]').value = row.kind;
+      item.querySelector('[data-row-start]').value = row.start;
+      item.querySelector('[data-row-end]').value = row.end;
+      const serial = Number(String(row.id).replace(/\D/g, ''));
+      if (Number.isFinite(serial)) rowSerial = Math.max(rowSerial, serial);
+    }
+    updateChoices();
+    for (const row of rows.children) {
+      const source = plan.rows.find(r => r.id === row.dataset.key);
+      if (source?.zoneId) row.querySelector('[data-row-zone]').value = source.zoneId;
+    }
+    titleInput.value = draft.title;
+    currentDraft = draft;
+    newButton.hidden = false;
+    return true;
+  }
+  function summarize(summary) {
+    if (!summary) return 'No saved review.';
+    return `${summary.gaps === null ? 'coverage withheld' : summary.gaps + ' coverage ' + (summary.gaps === 1 ? 'gap' : 'gaps')}, ${summary.conflicts} overlapping, ${summary.rowIssues} roster issues`;
+  }
+  function renderSaved(rotations) {
+    if (!rotations.length) { savedRegion.innerHTML = '<p class="muted">No saved rotation drafts yet. Check a draft, name it, and save.</p>'; return; }
+    savedRegion.innerHTML = `<ul class="rotation-saved-list">${rotations.map(draft => `<li><div><strong>${esc(draft.title)}</strong><p>${esc(summarize(draft.summary))} · saved ${esc(AquaFormat.dateTime(draft.updatedAt))} by ${esc(draft.updatedBy)}</p></div><div class="rotation-saved-actions"><button type="button" data-rotation-open="${esc(draft.id)}">Open</button><button type="button" data-rotation-discard="${esc(draft.id)}">Discard</button></div></li>`).join('')}</ul>`;
+  }
+  async function refreshSaved(message = '') {
+    try {
+      const result = await api('/api/scheduling/rotations');
+      if (!dialog.open || !dialog.isConnected) return;
+      renderSaved(result.rotations);
+      if (message) status.textContent = message;
+    } catch (error) {
+      if (dialog.open && dialog.isConnected) savedRegion.innerHTML = `<p class="muted">${esc(error.message)}</p>`;
+    }
+  }
+  function clearDraftState() {
+    currentDraft = null;
+    titleInput.value = '';
+    newButton.hidden = true;
+    clearResult();
+  }
+  async function openSaved(draftId) {
+    try {
+      const loaded = await api(`/api/scheduling/rotations/${encodeURIComponent(draftId)}`);
+      if (!dialog.open || !dialog.isConnected) return;
+      if (!loadPlan(loaded.draft)) return;
+      if (loaded.stale) { clearResult(`This draft can no longer be checked: ${loaded.stale}`); return; }
+      clearResult('Saved draft loaded. Check it to refresh findings.');
+      renderSaved((await api('/api/scheduling/rotations')).rotations);
+    } catch (error) { if (dialog.open && dialog.isConnected) status.textContent = error.message; }
+  }
+  async function discardSaved(draftId) {
+    if (!confirm('Discard this saved rotation draft? Saved schedules are not affected.')) return;
+    try {
+      const list = await api('/api/scheduling/rotations');
+      const target = list.rotations.find(rotation => rotation.id === draftId);
+      if (!target) throw Error('That draft is no longer saved.');
+      await api(`/api/scheduling/rotations/${encodeURIComponent(draftId)}/discard`, 'POST', { version: target.version });
+      if (currentDraft?.id === draftId) clearDraftState();
+      await refreshSaved('Rotation draft discarded.');
+    } catch (error) { if (dialog.open && dialog.isConnected) status.textContent = error.message; }
+  }
+  async function saveDraft() {
+    if (!lastChecked) { status.textContent = 'Check the draft before saving it.'; return; }
+    const title = titleInput.value.trim();
+    if (!title) { status.textContent = 'Name this rotation draft before saving.'; titleInput.focus(); return; }
+    saveButton.disabled = true;
+    try {
+      if (currentDraft) {
+        const saved = await api(`/api/scheduling/rotations/${encodeURIComponent(currentDraft.id)}`, 'POST', { version: currentDraft.version, revision: snapshotRevision, title, anchorShiftId: lastChecked.anchorShiftId, plan: lastChecked.plan });
+        currentDraft = saved.draft;
+        await refreshSaved('Rotation draft updated. Nothing was published.');
+      } else {
+        const saved = await api('/api/scheduling/rotations', 'POST', { clientKey: crypto.randomUUID(), revision: snapshotRevision, title, anchorShiftId: lastChecked.anchorShiftId, plan: lastChecked.plan });
+        currentDraft = saved.draft;
+        newButton.hidden = false;
+        await refreshSaved('Rotation draft saved. Nothing was published.');
+      }
+    } catch (error) {
+      if (dialog.open && dialog.isConnected) status.textContent = error.status === 409 ? `${error.message} Reload the draft before saving again.` : error.message;
+    } finally {
+      if (dialog.open && dialog.isConnected) saveButton.disabled = !lastChecked;
+    }
+  }
+  saveButton.addEventListener('click', saveDraft);
+  newButton.addEventListener('click', () => { clearDraftState(); status.textContent = 'Started a new draft. The saved one is untouched.'; });
+  savedRegion.addEventListener('click', event => {
+    const open = event.target.closest('[data-rotation-open]'), discard = event.target.closest('[data-rotation-discard]');
+    if (open) openSaved(open.dataset.rotationOpen);
+    else if (discard) discardSaved(discard.dataset.rotationDiscard);
+  });
+  refreshSaved();
+
   dialog.showModal();
 }
 

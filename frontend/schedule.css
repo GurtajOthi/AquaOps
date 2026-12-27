@@ -53,3 +53,15 @@
 .time-entry-summary dd { margin-inline-start: 0; margin-block-end: .4rem; }
 .time-entry-form { display: grid; gap: .55rem; margin-block: .6rem; }
 .time-entry-form input, .time-entry-form select, .time-entry-form textarea { min-inline-size: 0; inline-size: 100%; }
+
+.rotation-saved { border: 1px solid #d7e0e9; border-radius: .6rem; padding: .8rem; margin-block-end: .9rem; }
+.rotation-saved h3 { margin: 0 0 .4rem; font-size: 15px; }
+.rotation-saved-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
+.rotation-saved-list li { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; border-top: 1px solid #e6edf4; padding-top: .5rem; overflow-wrap: anywhere; }
+.rotation-saved-list li:first-child { border-top: 0; padding-top: 0; }
+.rotation-saved-list p { margin: .2rem 0 0; color: #55708c; font-size: 12px; }
+.rotation-saved-actions { display: flex; gap: .4rem; }
+.rotation-save-row { display: grid; grid-template-columns: minmax(min(100%, 16rem), 1fr) auto auto; gap: .5rem; align-items: end; border-top: 1px solid #e6edf4; padding-top: .8rem; }
+.rotation-save-row label { min-inline-size: 0; }
+.rotation-save-row input { inline-size: 100%; }
+@media (max-width: 600px) { .rotation-save-row { grid-template-columns: 1fr; } }
