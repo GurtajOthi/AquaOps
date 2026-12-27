@@ -74,3 +74,5 @@
 .rotation-coverage-list p{margin:.1rem 0 0;font-size:.85rem;color:var(--muted,#4a6266)}
 .rotation-missing-tag{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#4a6266)}
 .rotation-coverage{margin-block:1rem}
+
+.rotation-coverage-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}

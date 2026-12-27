@@ -344,9 +344,20 @@ function openRotationPreview(trigger) {
     const rows = shifts.slice().sort((a, b) => a.start.localeCompare(b.start));
     coverageRegion.innerHTML = `<ul class="rotation-coverage-list">${rows.map(shift => {
       const publication = byShift.get(shift.id);
-      return `<li><div><strong>${esc(period(shift.start, shift.end))}</strong><p>${esc(shift.location)} · ${esc(person(shift.staffId))}</p></div><span class="${publication ? 'rotation-published-tag' : 'rotation-missing-tag'}">${publication ? 'Published' : 'No rotation'}</span></li>`;
+      return `<li><div><strong>${esc(period(shift.start, shift.end))}</strong><p>${esc(shift.location)} · ${esc(person(shift.staffId))}</p></div><div class="rotation-coverage-actions"><span class="${publication ? 'rotation-published-tag' : 'rotation-missing-tag'}">${publication ? 'Published' : 'No rotation'}</span><button type="button" data-rotation-pick="${esc(shift.id)}">Plan this shift</button></div></li>`;
     }).join('')}</ul>`;
   }
+  // Choosing a shift here saves hunting for it in the calendar first.
+  coverageRegion.addEventListener('click', event => {
+    const pick = event.target.closest('[data-rotation-pick]');
+    if (!pick) return;
+    const shift = shifts.find(s => s.id === pick.dataset.rotationPick);
+    if (!shift) return;
+    form.elements.anchor.value = shift.id;
+    setWindow();
+    clearResult(`Planner moved to ${shift.location} on ${shift.start.slice(0, 10)}. Check the draft before publishing.`);
+    form.elements.start.focus();
+  });
   async function refreshCoverage() {
     try {
       const scheduling = await api('/api/scheduling');
