@@ -4,7 +4,9 @@ AquaOps can preview a generic reminder for an existing supervisor follow-up. It 
 
 ## Preview a card
 
-Use an authenticated manager or administrator session to make a `POST /api/management/teams-alerts/preview` request with `X-AquaOps-Client: 1`, the session's `X-CSRF-Token`, and a JSON body:
+Managers and administrators can open **Action Required → Preview Teams reminder** and opt in for a one-time preview. The app never connects to Teams, and closing the preview clears that opt-in. The browser scenario (`node tests/browser-teams-preview.cjs`) checks that the preview starts off, stays supervisor-only, and makes no external requests.
+
+For the same preview through the API, use an authenticated manager or administrator session to make a `POST /api/management/teams-alerts/preview` request with `X-AquaOps-Client: 1`, the session's `X-CSRF-Token`, and a JSON body:
 
 ```json
 {"optedIn":true}
