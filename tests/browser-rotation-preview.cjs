@@ -86,7 +86,7 @@ async function run() {
     assert.deepEqual(gap.gaps, [{ zoneId: 'z1', start: at('10:00'), end: at('10:30'), assigned: 0, missing: 1 }]);
     assert.deepEqual(gap.conflicts, []);
     assert.match(await dialog.locator('[data-rotation-result]').innerText(), /Deep end:.*Assigned 0; missing 1/s);
-    assert.match(await dialog.locator('[data-rotation-status]').innerText(), /Nothing was saved or published/);
+    assert.match(await dialog.locator('[data-rotation-status]').innerText(), /Nothing was published/);
     if (process.env.AQUAOPS_ROTATION_SCREENSHOTS) {
       await manager.screenshot({ path: path.join(process.env.AQUAOPS_ROTATION_SCREENSHOTS, 'rotation-desktop.png') });
     }
@@ -101,6 +101,29 @@ async function run() {
       await dialog.evaluate(el => { el.scrollTop = 0; });
       await manager.screenshot({ path: path.join(process.env.AQUAOPS_ROTATION_SCREENSHOTS, 'rotation-mobile.png') });
     }
+    // Saving a rotation draft keeps the plan, not a published schedule.
+    await dialog.getByLabel('Draft name', { exact: true }).fill('Fictional morning rotation');
+    const saved = manager.waitForResponse(response => response.url().endsWith('/api/scheduling/rotations') && response.request().method() === 'POST');
+    await dialog.getByRole('button', { name: 'Save draft', exact: true }).click();
+    const savedResponse = await saved;
+    assert.equal(savedResponse.status(), 200, await savedResponse.text());
+    await dialog.getByRole('button', { name: 'Open', exact: true }).waitFor();
+    assert.match(await dialog.locator('[data-rotation-status]').innerText(), /Rotation draft saved/);
+    await manager.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    await open.click();
+    await dialog.waitFor();
+    await dialog.getByRole('button', { name: 'Open', exact: true }).click();
+    await dialog.getByText('Saved draft loaded', { exact: false }).waitFor();
+    assert.equal(await dialog.getByLabel('Draft name', { exact: true }).inputValue(), 'Fictional morning rotation');
+    assert.equal(await dialog.getByLabel('Stand or zone name', { exact: true }).inputValue(), 'Deep end');
+    assert.equal(await dialog.locator('[data-rotation-rows] fieldset').count(), 3);
+    assert.deepEqual((await preview()).gaps, []);
+    manager.once('dialog', prompt => prompt.accept());
+    const discarded = manager.waitForResponse(response => response.url().endsWith('/discard'));
+    await dialog.getByRole('button', { name: 'Discard', exact: true }).click();
+    assert.equal((await discarded).status(), 200);
+    await dialog.getByText('No saved rotation drafts yet', { exact: false }).waitFor();
     await manager.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
     assert.ok(await open.evaluate(el => el === document.activeElement));
@@ -111,7 +134,7 @@ async function run() {
     await employee.getByRole('heading', { name: 'Hello, Alex Morgan', exact: true }).waitFor();
     assert.equal(await employee.getByRole('button', { name: 'Preview rotations and breaks', exact: true }).count(), 0);
     assert.deepEqual(errors, []);
-    console.log('PASS supervisor rotation preview, missing relief, adjacent handoff, stale result clearing, keyboard focus and 320px layout; no changes saved');
+    console.log('PASS supervisor rotation preview, missing relief, adjacent handoff, stale result clearing, saved draft reload and discard, keyboard focus and 320px layout; no published schedule changes');
   } finally {
     if (browser) await browser.close();
     if (server) await new Promise(resolve => server.close(resolve));
