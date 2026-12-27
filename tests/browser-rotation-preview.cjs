@@ -148,6 +148,12 @@ async function run() {
     await coverage.locator('.rotation-published-tag').first().waitFor();
     assert.equal(await coverage.locator('.rotation-published-tag').count(), 1, 'The published shift in view is marked');
     assert.equal(await coverage.locator('.rotation-missing-tag').count(), 1, 'A shift without a rotation stays visible as missing');
+    // Picking a shift from the list moves the planner to it.
+    await coverage.locator('[data-rotation-pick="fiction-rotation-1"]').click();
+    assert.equal(await dialog.locator('select[name=anchor]').inputValue(), 'fiction-rotation-1');
+    assert.match(await dialog.locator('[data-rotation-status]').innerText(), /Planner moved to Fictional Lap Pool/);
+    await coverage.locator('[data-rotation-pick="fiction-rotation-0"]').click();
+    assert.equal(await dialog.locator('select[name=anchor]').inputValue(), 'fiction-rotation-0');
     if (process.env.AQUAOPS_ROTATION_SCREENSHOTS) {
       await dialog.evaluate(el => { el.scrollTop = 0; });
       await manager.screenshot({ path: path.join(process.env.AQUAOPS_ROTATION_SCREENSHOTS, 'rotation-published-desktop.png') });
