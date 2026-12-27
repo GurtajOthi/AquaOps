@@ -103,6 +103,10 @@ npm run test:browser
 
 If Microsoft Edge is installed, you can instead set `AQUAOPS_BROWSER_CHANNEL` to `msedge` and skip the Chromium install. Browser and integration tests create synthetic fixtures; they are not production or regulatory verification.
 
+## Running a public demo
+
+The fictional demo can run in a container behind a public URL. [Deployment](docs/deployment.md) covers the Dockerfile, the `AQUAOPS_PUBLIC_HOST` guard, the free-tier tradeoffs, and why the hosted copy never holds facility data.
+
 ## More documentation
 
 - [Product overview](AQUAOPS_PRODUCT_OVERVIEW.md) · [Admin guide](AQUAOPS_ADMIN_GUIDE.md) · [Employee guide](AQUAOPS_EMPLOYEE_GUIDE.md)
