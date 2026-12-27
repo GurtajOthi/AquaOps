@@ -133,7 +133,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
     if(!route.startsWith('/api/'))return false;
     try{
       const mutating=!['GET','HEAD'].includes(req.method);
-      if(mutating){const origin=req.headers.origin;const expected=`http://${req.headers.host}`;if((origin&&origin!==expected)||req.headers['sec-fetch-site']==='cross-site')fail(403,'Cross-site request denied.');if(req.headers['x-aquaops-client']!=='1')fail(403,'Missing application request header.');}
+      if(mutating){const origin=req.headers.origin;let sameOrigin=!origin;if(origin){try{const parsed=new URL(origin);sameOrigin=parsed.host===req.headers.host&&['http:','https:'].includes(parsed.protocol);}catch{sameOrigin=false;}}if(!sameOrigin||req.headers['sec-fetch-site']==='cross-site')fail(403,'Cross-site request denied.');if(req.headers['x-aquaops-client']!=='1')fail(403,'Missing application request header.');}
       let user=session(req);
       if(route==='/api/session'&&req.method==='GET'){json(res,200,{app:'AquaOps',protocol:22,dataLocation,demo:demoMode,...(user?{user:publicUser(user),csrf:user.csrf,expiresAt:user.expires}:{user:null,setupRequired:!db.prepare('SELECT id FROM users LIMIT 1').get()})});return true;}
       if(['/api/setup','/api/login'].includes(route)&&req.method==='POST'){
