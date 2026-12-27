@@ -1,6 +1,7 @@
 'use strict';
 const {randomUUID,createHash}=require('node:crypto'),M=require('../frontend/model'),R=require('../frontend/recurrence'),C=require('../frontend/calendar');
 const fail=(status,message)=>{throw Object.assign(Error(message),{status});},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),fingerprint=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+const {RotationInputError,reviewAgainstPublishedRoster}=require('./rotation-review');
 const id=v=>typeof v==='string'&&/^[a-zA-Z0-9._-]{1,100}$/.test(v),supervisor=u=>['admin','manager'].includes(u.role),iso=v=>typeof v==='string'&&Number.isFinite(Date.parse(v));
 function validateStored(kind,value){
  if(!value||!id(value.id)||!id(value.version)||!iso(value.updatedAt)||typeof value.updatedBy!=='string')throw Error('Invalid saved scheduling metadata.');
@@ -62,6 +63,12 @@ function createScheduling({db,load,save,transaction,audit}){
  async function handle(route,req,user,data){
   if(!supervisor(user))fail(403,'Only an administrator or manager can manage schedule drafts and templates.');
   if(route==='/api/scheduling'&&req.method==='GET'){const w=load();return {revision:w.revision,drafts:all('schedule_drafts'),templates:all('schedule_templates'),series:all('schedule_series'),history:all('schedule_archive')};}
+  if(route==='/api/scheduling/rotations/preview'&&req.method==='POST'){
+   const w=load();if(data?.revision!==w.revision)fail(409,'Workspace changed. Refresh before reviewing rotations.');
+   if(!id(data.anchorShiftId))fail(400,'Select a saved shift.');
+   try{return {...reviewAgainstPublishedRoster(w.state,data.anchorShiftId,data.plan),revision:w.revision};}
+   catch(error){if(error instanceof RotationInputError)fail(400,error.message);throw error;}
+  }
   if(route==='/api/scheduling/preview'&&req.method==='POST'){const w=load();if(data.revision!==w.revision)fail(409,'Workspace changed. Refresh before previewing.');const p=plan(w.state,data.spec);return {...p,...review(w.state,p),revision:w.revision};}
   if(route==='/api/scheduling/drafts'&&req.method==='POST')return transaction(()=>{
    if(!id(data.clientKey))fail(400,'A request identity is required.');const existing=db.prepare('SELECT body FROM schedule_drafts WHERE clientKey=?').get(data.clientKey),hash=fingerprint({title:data.title,spec:data.spec});if(existing){const d=JSON.parse(existing.body);if(d.requestHash!==hash)fail(409,'This request identity was used for another draft.');return {draft:d,revision:load().revision};}
