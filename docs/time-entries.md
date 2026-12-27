@@ -1,6 +1,6 @@
 # Time entries and corrections
 
-This is the API for an employee time-entry workflow. It does not provide a browser screen, payroll export, rounding, breaks, or overtime calculations. An entry records a punch or a reviewed correction, not payable hours or a verified schedule.
+Employees open **My Schedule → My time entries** to clock in, clock out, or request a correction. Managers and administrators open **Team Schedule → Review time entries**, with a pending-corrections filter and an event history for each entry. The correction form accepts UTC and the entry uses its recorded facility time zone where available. The feature does not provide payroll export, rounding, breaks, or overtime calculations. An entry records a punch or a reviewed correction, not payable hours or a verified schedule.
 
 ## Employee access
 
@@ -29,3 +29,5 @@ Send JSON with the existing `X-AquaOps-Client: 1` and the signed-in session's `X
 `overnight` reports whether the effective start and end fall on different dates in the facility time zone recorded at clock-in. It is `null` when the recorded time zone or clock-out is missing. UTC timestamps are still retained.
 
 Time entries are included in verified full SQLite backups, not the operational JSON export. Keep full backups in authorized storage; they include employee time records and correction notes.
+
+The Chromium scenario (`node tests/browser-time-entries.cjs`, with Playwright installed) uses two fictional employee accounts and a manager to verify punch capture, privacy, correction review, the preserved punch history, and a narrow display.
