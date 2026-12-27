@@ -100,7 +100,7 @@ function openRotationPreview(trigger) {
   dialog.setAttribute('aria-labelledby', 'rotation-preview-title');
   dialog.innerHTML = `<header><h2 id="rotation-preview-title">Preview rotations and breaks</h2><button type="button" data-rotation-close>Close</button></header>
     <p>Check a proposed plan against saved shifts, keep it as a draft, then publish it when it is ready. Publishing shares the stands and breaks with the employees named in it. Coverage is a comparison with the minimums you enter, not a staffing or safety determination.</p>
-    ${shifts.length ? `<section class="rotation-saved" aria-label="Saved rotation drafts"><h3>Saved rotation drafts</h3><div data-rotation-saved><p class="muted">Loading saved drafts…</p></div></section><form class="rotation-preview-form">
+    ${shifts.length ? `<section class="rotation-coverage" aria-label="Rotations in the displayed schedule"><h3>Rotations in the displayed schedule</h3><p class="muted">Publishing covers one shift at a time; a recurring series can be published across its upcoming shifts.</p><div data-rotation-coverage><p class="muted">Loading rotations…</p></div></section><section class="rotation-saved" aria-label="Saved rotation drafts"><h3>Saved rotation drafts</h3><div data-rotation-saved><p class="muted">Loading saved drafts…</p></div></section><form class="rotation-preview-form">
       <fieldset><legend>Saved shift and preview window</legend><div class="rotation-inputs">
         <label class="rotation-anchor">Saved shift<select name="anchor" aria-describedby="rotation-anchor-details" required>${shifts.map(s => option(s.id, `${s.location} | ${person(s.staffId)} | ${period(s.start, s.end)}`)).join('')}</select></label><p id="rotation-anchor-details" class="rotation-anchor muted"></p>
         <label>Window starts<input name="start" type="datetime-local" required></label>
@@ -123,7 +123,8 @@ function openRotationPreview(trigger) {
   const status = dialog.querySelector('[data-rotation-status]');
   const results = dialog.querySelector('[data-rotation-result]');
   const anchor = () => shifts.find(s => s.id === form.elements.anchor.value);
-  const savedRegion = dialog.querySelector('[data-rotation-saved]');
+  const savedRegion = dialog.querySelector('[data-rotation-saved]'),
+    coverageRegion = dialog.querySelector('[data-rotation-coverage]');
   const titleInput = dialog.querySelector('[data-rotation-title]');
   const saveButton = dialog.querySelector('[data-rotation-save]');
   const publishButton = dialog.querySelector('[data-rotation-publish]');
@@ -336,11 +337,31 @@ function openRotationPreview(trigger) {
     if (!rotations.length) { savedRegion.innerHTML = '<p class="muted">No saved rotation drafts yet. Check a draft, name it, and save.</p>'; return; }
     savedRegion.innerHTML = `<ul class="rotation-saved-list">${rotations.map(draft => `<li><div><strong>${esc(draft.title)}</strong>${draft.status === 'Published' ? ' <span class="rotation-published-tag">Published</span>' : ''}<p>${esc(summarize(draft.summary))} · ${draft.status === 'Published' ? 'published' : 'saved'} ${esc(AquaFormat.dateTime(draft.publishedAt || draft.updatedAt))} by ${esc(draft.publishedBy || draft.updatedBy)}</p></div><div class="rotation-saved-actions"><button type="button" data-rotation-open="${esc(draft.id)}">Open</button>${draft.status === 'Published' ? '' : `<button type="button" data-rotation-discard="${esc(draft.id)}">Discard</button>`}</div></li>`).join('')}</ul>`;
   }
+  // The planner works one shift at a time, so the view shows which shifts in the
+  // displayed roster already carry a published rotation and which do not.
+  function renderCoverage(publications) {
+    const byShift = new Map(publications.map(publication => [publication.anchorShiftId, publication]));
+    const rows = shifts.slice().sort((a, b) => a.start.localeCompare(b.start));
+    coverageRegion.innerHTML = `<ul class="rotation-coverage-list">${rows.map(shift => {
+      const publication = byShift.get(shift.id);
+      return `<li><div><strong>${esc(period(shift.start, shift.end))}</strong><p>${esc(shift.location)} · ${esc(person(shift.staffId))}</p></div><span class="${publication ? 'rotation-published-tag' : 'rotation-missing-tag'}">${publication ? 'Published' : 'No rotation'}</span></li>`;
+    }).join('')}</ul>`;
+  }
+  async function refreshCoverage() {
+    try {
+      const scheduling = await api('/api/scheduling');
+      if (!dialog.open || !dialog.isConnected) return;
+      renderCoverage(scheduling.publishedRotations || []);
+    } catch (error) {
+      if (dialog.open && dialog.isConnected) coverageRegion.innerHTML = `<p class="muted">${esc(error.message)}</p>`;
+    }
+  }
   async function refreshSaved(message = '') {
     try {
       const result = await api('/api/scheduling/rotations');
       if (!dialog.open || !dialog.isConnected) return;
       renderSaved(result.rotations);
+      await refreshCoverage();
       if (message) status.textContent = message;
     } catch (error) {
       if (dialog.open && dialog.isConnected) savedRegion.innerHTML = `<p class="muted">${esc(error.message)}</p>`;

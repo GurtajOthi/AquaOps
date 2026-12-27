@@ -41,6 +41,8 @@ Every save, update and discard is written to the audit log. Drafts are superviso
 - Each shift is reviewed on its own. If any shift has overlapping rows, ineligible staff, or a rotation window that does not fit its saved shift, the whole request is refused with the date in the message and nothing is published.
 - A shift in another area, another employee, or outside the series is left alone. Republishing replaces the previous rotation for that shift and window only.
 
+The planner also lists every shift in the displayed schedule with a **Published** or **No rotation** marker, so a supervisor can see which shifts still need one before opening them one at a time. The marker reflects the publications in the workspace, not a staffing judgement.
+
 Publishing a rotation never edits the saved roster: shifts, coverage requirements and qualifications stay exactly as they were.
 
 ## API contract
