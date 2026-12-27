@@ -22,6 +22,19 @@ The saved-shift picker follows the displayed calendar date and filters. To use a
 
 Every save, update and discard is written to the audit log. Drafts are supervisor-only, like the rest of scheduling.
 
+## Publishing a rotation
+
+`POST /api/scheduling/rotations/:id/publish` turns a saved draft into the rotation employees see. Send the draft's `version` and the current workspace `revision`; the server re-runs the roster review rather than trusting the saved summary.
+
+- Overlapping rows for one person, or rows naming staff who are not eligible for the anchor shift, are refused with HTTP 409. Fix the plan and save it again.
+- Coverage gaps do not block publishing. They are stored with the publication so the supervisor's shortfall stays visible instead of being lost.
+- When the review returns time warnings (facility and workstation timezone mismatch, or a daylight-saving transition date) the publish is refused until the caller sends `acknowledgeWarnings: true`.
+- Publishing marks the draft `Published`. A published draft can no longer be edited, discarded or published twice; save a new draft to change the rotation.
+- Publishing again for the same anchor shift and window replaces the earlier publication, and the replacement is written to the audit log.
+- `GET /api/scheduling` returns `publishedRotations` for supervisors. `GET /api/employee` returns each employee their own `rotations` entries with only their stands and breaks.
+
+Publishing a rotation never edits the saved roster: shifts, coverage requirements and qualifications stay exactly as they were.
+
 ## API contract
 
 `POST /api/scheduling/rotations/preview` uses the same session and CSRF checks as existing scheduling operations. Send the current workspace `revision`, an `anchorShiftId` from the saved roster, and a `plan`:
@@ -34,4 +47,4 @@ The response returns `conflicts`, `gaps`, `rowIssues`, `warnings`, `revision`, a
 
 ## Verification and next step
 
-The test suite covers adjacent handoffs, breaks without relief, double bookings, overnight windows, stale revisions, unauthorized roles, and ineligible staff. The Chromium scenario (`node tests/browser-rotation-preview.cjs`, with Playwright installed) also checks missing break relief, adjacent handoffs, saving and reopening a named draft, discarding it, keyboard focus, employee restrictions, an unchanged published schedule, and the 320 px layout. `tests/rotation-drafts.test.js` covers the draft API: supervisor-only access, revision and version conflicts, stale anchors, and the audit trail. Publishing a rotation is still a separate step, and it would need a fresh roster check first.
+The test suite covers adjacent handoffs, breaks without relief, double bookings, overnight windows, stale revisions, unauthorized roles, and ineligible staff. The Chromium scenario (`node tests/browser-rotation-preview.cjs`, with Playwright installed) also checks missing break relief, adjacent handoffs, saving and reopening a named draft, publishing it to the assigned employees, the published draft becoming read-only, the employee portal rotation card, keyboard focus, employee restrictions, an unchanged published schedule, and the 320 px layout. `tests/rotation-drafts.test.js` covers the draft API: supervisor-only access, revision and version conflicts, stale anchors, and the audit trail. `tests/rotation-publish.test.js` covers publishing: supervisor-only access, version and revision conflicts, the overlap refusal, the daylight-saving acknowledgement, replacement of an earlier publication, a published draft staying read-only, each employee seeing only their own stands and breaks, and an unchanged saved roster.
