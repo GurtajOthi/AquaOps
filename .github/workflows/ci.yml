@@ -32,3 +32,26 @@ jobs:
         run: npm exec --yes --package=pnpm@10.34.10 -- pnpm install --frozen-lockfile --ignore-scripts
       - name: Run tests
         run: npm test
+
+  browser-smoke:
+    name: Chromium workflow smoke tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      TZ: America/Toronto
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+      - name: Install dependencies from the lockfile
+        run: npm exec --yes --package=pnpm@10.34.10 -- pnpm install --frozen-lockfile --ignore-scripts
+      - name: Install Chromium and Linux dependencies
+        run: npm exec -- playwright install --with-deps chromium
+      - name: Run focused browser workflows
+        run: npm run test:browser:smoke
