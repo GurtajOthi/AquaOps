@@ -3,6 +3,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const files = { '/inspections.js':'inspections.js', '/simplicity.js':'simplicity.js', '/simplicity.css':'simplicity.css', '/quality.css':'quality.css', '/connected.js':'connected.js', '/connected.css':'connected.css', '/employees.js':'employees.js', '/employees.css':'employees.css', '/onboarding.js':'onboarding.js', '/onboarding.css':'onboarding.css', '/onboarding-data.js':'onboarding-data.js', '/search.js':'search.js', '/search.css':'search.css', '/facility-config.js':'facility-config.js', '/menus.js':'menus.js', '/format.js':'format.js', '/presentation.js':'presentation.js', '/time-grid.js':'time-grid.js', '/employee-calendar.js':'employee-calendar.js', '/ux.js':'ux.js', '/ux.css':'ux.css', '/':'index.html', '/index.html':'index.html', '/style.css':'style.css', '/portal.css':'portal.css', '/schedule.css':'schedule.css', '/calendar.js':'calendar.js', '/recurrence.js':'recurrence.js', '/recurring.js':'recurring.js', '/recurring.css':'recurring.css', '/coverage-status.js':'coverage-status.js', '/attention.js':'attention.js', '/setup.js':'setup.js', '/schedule.js':'schedule.js','/time-entries.js':'time-entries.js', '/portal.js':'portal.js', '/recommendations.js':'recommendations.js', '/model.js':'model.js', '/script.js':'script.js' };
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8'};
 const {createApp}=require('./backend/app');
@@ -22,7 +23,13 @@ const server = http.createServer(async (req,res)=>{
   if(!file || !['GET','HEAD'].includes(req.method)){res.writeHead(404);res.end('Not found');return;}
   fs.readFile(path.join(__dirname,'frontend',file),(error,data)=>{
     if(error){res.writeHead(500);res.end('Could not read application file');return;}
-    res.writeHead(200,{'Content-Type':types[path.extname(file)],'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"});
+    // A hosted demo sits behind a CDN, so the app assets must not be cached anywhere.
+    // Cache-Control alone is not always enough, hence the CDN and surrogate hints, and
+    // the ETag lets a cache revalidate instead of serving a build from before a deploy.
+    const etag=`"${data.length.toString(16)}-${createHash('sha256').update(data).digest('hex').slice(0,16)}"`;
+    const headers={'Content-Type':types[path.extname(file)],'Cache-Control':'no-store, no-cache, must-revalidate, max-age=0','CDN-Cache-Control':'no-store','Surrogate-Control':'no-store','Expires':'0','ETag':etag,'X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"};
+    if(req.headers['if-none-match']===etag){res.writeHead(304,headers);res.end();return;}
+    res.writeHead(200,headers);
     res.end(req.method==='HEAD'?undefined:data);
   });
 });
