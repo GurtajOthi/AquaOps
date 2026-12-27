@@ -2,6 +2,8 @@
 
 AquaOps is a local web app for the daily work of running an aquatic facility. Supervisors can plan staffing, review coverage gaps, and follow up on inspections, maintenance, and water chemistry. Staff have a separate portal for their shifts, requests, and assigned work.
 
+**Live demo:** https://aquaops-demo.onrender.com - fictional records only, sign in as `demo.manager` with `AquaOps-Demo-2026!`. The free instance sleeps when idle, so the first visit can take about a minute.
+
 **Status:** Local MVP, release candidate `0.4.0-rc.2`. The demo uses fictional data. AquaOps is not a hosted service or a substitute for facility procedures, regulatory review, or supervisor judgment.
 
 [Run the demo](#run-the-fictional-demo) · [What it does](#what-it-does) · [Architecture](#architecture) · [Tests](#tests)
@@ -102,10 +104,6 @@ npm run test:browser
 ```
 
 If Microsoft Edge is installed, you can instead set `AQUAOPS_BROWSER_CHANNEL` to `msedge` and skip the Chromium install. Browser and integration tests create synthetic fixtures; they are not production or regulatory verification.
-
-## Running a public demo
-
-The fictional demo can run in a container behind a public URL. [Deployment](docs/deployment.md) covers the Dockerfile, the `AQUAOPS_PUBLIC_HOST` guard, the free-tier tradeoffs, and why the hosted copy never holds facility data.
 
 ## More documentation
 
