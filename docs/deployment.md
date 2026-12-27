@@ -1,0 +1,45 @@
+# Running a public demo
+
+AquaOps normally runs on your own computer and answers only on `127.0.0.1` or `localhost`. A hosted copy exists so a recruiter or a facility can open a link and click through the product. That copy is the fictional demo, never a real facility workspace.
+
+## What the hosted demo is
+
+- The same application, seeded with the fictional records from `tools/demo.cjs` (staff named Alex Morgan and Jordan Patel, a fictional Harbour Aquatic Centre, demo chemistry readings and inspections).
+- Sign-in accounts `demo.admin`, `demo.manager`, `demo.employee` and `demo.employee2` through `demo.employee12`, with the password in `tools/demo.cjs`.
+- Public and writable by anyone who has the link, which is why it holds only invented data. Changes visitors make are throwaway.
+- No email, no external AI provider, no Teams connection, and no payroll export. Nothing leaves the container.
+
+## How it runs
+
+`node tools/demo.cjs serve` seeds a demo generation if one does not exist, then listens on `PORT` (default 8001) and `HOST` (default `0.0.0.0`). The `Dockerfile` in this repository builds that server on Node 24.
+
+Two settings decide who can reach it:
+
+| Variable | Effect |
+| --- | --- |
+| `AQUAOPS_PUBLIC_HOST` | Comma-separated hostnames this server answers to. Without it, every request whose `Host` is not loopback gets `403`. |
+| `HOST` | Address to bind. `127.0.0.1` by default; a container sets `0.0.0.0`. |
+
+Requests must also come from their own origin: a state-changing call whose `Origin` names a different host is refused, and the check compares the origin's host and protocol with the request's `Host`, so it works the same behind a TLS proxy.
+
+## Deploy on Render, free plan
+
+1. Create a Render account and choose **New → Web Service**.
+2. Point it at this public repository, branch `main`, runtime **Docker**. Render reads the `Dockerfile`; the free instance type is enough.
+3. Add the environment variable `AQUAOPS_PUBLIC_HOST` with the hostname Render assigns, for example `aquaops-demo.onrender.com`.
+4. Deploy, then open the URL and sign in as `demo.manager` to confirm the demo banner appears and the schedule loads.
+
+## What the free tier costs you
+
+- The service sleeps after about fifteen minutes without traffic, and the next visit waits roughly a minute for it to start.
+- The container disk is temporary. A restart or redeploy re-seeds a fresh fictional demo, so anything a visitor entered disappears. That is deliberate here: the demo should not accumulate other people's records.
+- No card is required for the free instance type. A paid instance would remove the sleep and keep a disk, and that decision belongs to the owner of the account.
+
+## Local check before deploying
+
+```sh
+docker build -t aquaops-demo .
+docker run --rm -p 8080:8000 -e PORT=8000 -e AQUAOPS_PUBLIC_HOST=localhost aquaops-demo
+```
+
+Open `http://localhost:8080` and confirm the **DEMO MODE** banner. `npm test` includes `tests/deployment.test.js`, which checks that a normal local server still refuses a foreign host, that a named public host is accepted, and that a hosted demo accepts its own https origin while refusing another site's.
