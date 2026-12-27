@@ -24,3 +24,21 @@
 #schedule-planning-sheet .editor input[type=checkbox]{width:18px;min-width:18px;height:18px;min-height:18px;padding:0;flex:0 0 18px;accent-color:#256da2}
 #schedule-planning-sheet .editor label:has(>input[type=checkbox]){display:flex;flex-direction:row;align-items:center;gap:8px;min-height:40px;line-height:1.5}
 @media(max-width:600px){#schedule-planning-sheet .editor label:has(>input[type=checkbox]){min-height:44px}}
+
+.rotation-preview-sheet { max-inline-size: min(52rem, calc(100vw - 1rem)); }
+.rotation-preview-form { display: grid; gap: 1rem; }
+.rotation-preview-form fieldset { min-inline-size: 0; display: grid; gap: .65rem; }
+.rotation-preview-form fieldset > p { margin: 0; }
+.rotation-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .65rem; align-items: end; }
+.rotation-inputs label { min-inline-size: 0; }
+.rotation-inputs input, .rotation-inputs select { inline-size: 100%; min-inline-size: 0; }
+.rotation-inputs [hidden] { display: none; }
+.rotation-anchor { grid-column: 1 / -1; }
+.rotation-item { margin-block-end: .65rem; }
+.rotation-preview-sheet [data-rotation-result] { white-space: normal; overflow-wrap: anywhere; }
+.rotation-preview-sheet [data-rotation-status] { min-block-size: 1.4em; }
+.rotation-anchor.muted { margin: 0; overflow-wrap: anywhere; }
+.rotation-preview-sheet > header { position: sticky; inset-block-start: 0; z-index: 1; background: var(--surface, #fff); padding-block: .38rem; box-shadow: 0 -22px 0 #fff; }
+.rotation-preview-sheet [data-rotation-result] { scroll-margin-block-start: 4.5rem; border: 1px solid #d7e0e9; border-radius: .6rem; padding: .8rem; margin-block-start: .3rem; }
+.rotation-preview-sheet [data-rotation-result] h4 { margin-block: .75rem .25rem; }
+.rotation-preview-sheet [data-rotation-result] ul { padding-inline-start: 1.35em; }
