@@ -69,3 +69,8 @@
 .rotation-published-tag{display:inline-block;margin-left:.4rem;padding:0 .4rem;border-radius:.5rem;background:var(--accent-soft,#e4f2f4);color:var(--ink,#0d2b31);font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .rotation-series-scope{display:flex;align-items:center;gap:.4rem;font-size:.9rem}
 .rotation-series-scope[hidden]{display:none}
+.rotation-coverage-list{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.rotation-coverage-list li{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.5rem .6rem;border:1px solid var(--line,#d6e3e6);border-radius:.5rem}
+.rotation-coverage-list p{margin:.1rem 0 0;font-size:.85rem;color:var(--muted,#4a6266)}
+.rotation-missing-tag{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#4a6266)}
+.rotation-coverage{margin-block:1rem}
