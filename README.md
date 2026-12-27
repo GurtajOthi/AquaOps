@@ -25,11 +25,13 @@ Open **http://127.0.0.1:8002** and use the demo-only account details printed by 
 
 | Workflow | What you can do |
 | --- | --- |
-| Staffing and scheduling | Create shifts and recurring drafts, review qualification and coverage gaps, and publish reviewed schedules. |
+| Staffing and scheduling | Create shifts and recurring drafts, review qualification and coverage gaps, preview rotations and breaks against the saved roster, and publish reviewed schedules. |
 | Shift replacements | See which staff are eligible and why, send in-app offers, and approve accepted offers after a fresh eligibility check. |
 | Pool operations | Record water chemistry, filter and export reading history, and link a reading to corrective work. |
 | Inspections and maintenance | Save inspection drafts, submit completed checklists, attach evidence, and keep supervisor acceptance separate from equipment status verification. |
-| Employee portal | Review your own shifts, update availability, respond to offers, and see assigned duties and approved documents. |
+| Employee portal | Review your own shifts, clock in and out, request time-entry corrections, update availability, respond to offers, and see assigned duties and approved documents. |
+| Time entries | Record punches, keep an immutable history of approved corrections, and let a supervisor review pending corrections. No payroll export. |
+| Supervisor reminders | Preview the generic Teams reminder a follow-up would carry. The app is not connected to Teams and sends nothing. |
 | Reports and administration | Compare defined reporting periods, export CSV, configure facility rules and accounts, and verify or restore full snapshots. |
 
 Shift recommendations are deterministic, not generative AI. An accepted offer does not assign a shift by itself; the supervisor approves it after the server checks eligibility and capacity again. See [how the ranking and approval work](AQUAOPS_SHIFT_RECOMMENDATIONS.md).
