@@ -22,14 +22,21 @@ function createPortal({db,load,save,transaction,audit,parseFile}){
   const assigned=(taskId,staffId)=>db.prepare('SELECT staffId FROM task_staff WHERE taskId=?').get(taskId)?.staffId===staffId;
   const store=r=>{r.version=randomUUID();r.updatedAt=new Date().toISOString();db.prepare('INSERT INTO portal_requests VALUES(?,?) ON CONFLICT(id) DO UPDATE SET body=excluded.body').run(r.id,JSON.stringify(r));return r;};
   function candidates(state,slot){const {evaluateCandidate,rankCandidates}=require('./recommendations');return rankCandidates(state.staff.map(p=>({...evaluateCandidate(state,p,slot,preferences(p.id)),hasEmployeeAccount:!!db.prepare("SELECT userId FROM account_staff JOIN users ON users.id=account_staff.userId WHERE staffId=? AND users.active=1 AND users.role='employee'").get(p.id)})));}
-  function employeeData(user){const {state,revision}=load(),p=profile(user),mine=requests().filter(r=>r.staffId===p.id),tasks=state.tasks.filter(t=>assigned(t.id,p.id)),documents=state.documents.filter(d=>d.access!=='Supervisors'&&String(d.category).trim().toLowerCase()!=='incident records'&&!state.documents.some(other=>other.fileId&&other.fileId===d.fileId&&(other.access==='Supervisors'||String(other.category).trim().toLowerCase()==='incident records')));
+  // Employees see only the stands and breaks published for them, not the whole rotation.
+ function publishedRotations(staffId){
+  let rows=[];try{rows=db.prepare('SELECT body FROM rotation_publications ORDER BY rowid DESC').all();}catch{return [];}
+  return rows.map(r=>JSON.parse(r.body)).filter(p=>(p.rows||[]).some(row=>row.staffId===staffId)).map(p=>({id:p.id,title:p.title,location:p.location,start:p.plan.start,end:p.plan.end,publishedAt:p.publishedAt,publishedBy:p.publishedBy,
+   stands:(p.rows||[]).filter(r=>r.staffId===staffId&&r.kind==='stand').map(r=>({zoneName:r.zoneName||'Stand',start:r.start,end:r.end})),
+   breaks:(p.rows||[]).filter(r=>r.staffId===staffId&&r.kind==='break').map(r=>({start:r.start,end:r.end}))}));
+ }
+ function employeeData(user){const {state,revision}=load(),p=profile(user),mine=requests().filter(r=>r.staffId===p.id),tasks=state.tasks.filter(t=>assigned(t.id,p.id)),documents=state.documents.filter(d=>d.access!=='Supervisors'&&String(d.category).trim().toLowerCase()!=='incident records'&&!state.documents.some(other=>other.fileId&&other.fileId===d.fileId&&(other.access==='Supervisors'||String(other.category).trim().toLowerCase()==='incident records')));
     return {
       revision,areas:M.operationalAreas(state),chemistryParameters:(state.chemistryParameters||[]).filter(p=>p.active),preferences:preferences(p.id),permissions:permissions(p.id),
       profile:{id:p.id,name:p.name,role:p.role,email:p.email},facility:state.facility,timezone:state.facilityProfile?.timezone||null,
       shifts:state.shifts.filter(s=>s.staffId===p.id),availability:state.availability.filter(a=>a.staffId===p.id),qualifications:state.qualifications.filter(q=>q.staffId===p.id),
       tasks,documents:documents.filter(d=>!d.taskId||assigned(d.taskId,p.id)),requests:mine,announcements:announcements().filter(a=>a.active),templates:state.templates,
       inspections:state.inspections.filter(i=>i.staffId===p.id&&i.createdBy===user.username),latestChemistry:M.latestChemistry(state)||null,
-      available:state.coverage.filter(c=>Date.parse(c.end)>Date.now()&&M.coverageGaps(state,c).length).map(c=>({...c,issues:M.schedulingIssues(state,p.id,c,{explicitAvailability:true})}))
+      rotations:publishedRotations(p.id),available:state.coverage.filter(c=>Date.parse(c.end)>Date.now()&&M.coverageGaps(state,c).length).map(c=>({...c,issues:M.schedulingIssues(state,p.id,c,{explicitAvailability:true})}))
     };
   }
   function alerts(user,requestState){const state=requestState||load().state,employee=user.role==='employee',person=employee?profile(user):null,ownTasks=employee?state.tasks.filter(t=>assigned(t.id,person.id)):state.tasks,rows=require('./attention').derive({state,requests:requests(),person,ownTasks,supervisor:supervisor(user),announcements:employee?announcements():[]}),read=new Set(db.prepare('SELECT alertId FROM alert_reads WHERE userId=?').all(user.id).map(r=>r.alertId));return rows.map(r=>({...r,read:read.has(r.id)}));}
