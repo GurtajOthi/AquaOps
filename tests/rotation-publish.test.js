@@ -5,6 +5,7 @@ const { test } = require('node:test');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { DatabaseSync } = require('node:sqlite');
 const { createServer } = require('../server');
 const { blank } = require('../frontend/model');
 
@@ -28,7 +29,7 @@ function client(base) {
   };
 }
 
-async function fixture(t, day = date, timezone) {
+async function fixture(t, day = date, timezone, options = {}) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aquaops-rotation-publish-'));
   const server = createServer({ dataDir });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -45,9 +46,19 @@ async function fixture(t, day = date, timezone) {
   state.staff = ['alex', 'morgan'].map(id => ({ id, name: `Fiction ${id}`, role: 'Lifeguard', status: 'Active', email: '', notes: '' }));
   state.shifts = state.staff.map(({ id }) => ({
     id: `shift-${id}`, staffId: id, start: `${day}T09:00`, end: `${day}T12:00`, location: 'Main Pool', requirements: 'Lifeguard',
-  }));
+    ...(options.series && id === 'alex' ? { seriesId: options.series } : {}),
+  })).concat(options.extraShifts || []);
   state.qualifications = state.staff.map(({ id }) => ({ id: `qual-${id}`, staffId: id, name: 'Lifeguard', expiry: '2040-01-01', reference: '' }));
   if (timezone) state.facilityProfile = { timezone, contactName: 'Fiction contact', contactEmail: 'fiction@example.invalid', contactPhone: '555-0100', certificationTypes: ['Lifeguard'] };
+  // Recurring shifts need their series row to exist before the import links them.
+  if (options.series) {
+    const db = new DatabaseSync(path.join(dataDir, 'aquaops.sqlite'));
+    db.prepare('INSERT INTO schedule_series(id,body) VALUES(?,?)').run(options.series, JSON.stringify({
+      id: options.series, name: 'Fictional recurring series', rule: { frequency: 'Weekly' }, source: 'recurrence',
+      version: 'fiction-series-version', updatedAt: new Date().toISOString(), updatedBy: 'fiction.admin',
+    }));
+    db.close();
+  }
   await admin('/api/import', 'POST', { revision: (await admin('/api/workspace')).revision, state, files: [] });
   for (const [role, req, staffId] of [['manager', manager], ['employee', alex, 'alex'], ['employee', morgan, 'morgan']]) {
     const username = `fiction.${role}.${staffId || ''}`;
@@ -155,4 +166,51 @@ test('publishing refuses overlapping assignments and needs warning acknowledgeme
   assert.equal(confirmed.publication.warnings.length, 1);
   assert.deepEqual(confirmed.publication.gaps, []);
   assert.equal((await far.alex('/api/employee')).rotations.length, 1);
+});
+
+test('publishing a rotation for a recurring series repeats it on each upcoming shift', async t => {
+  const series = 'fiction-recurring-series';
+  const extraShifts = [
+    { id: 'shift-alex-week2', staffId: 'alex', seriesId: series, start: '2030-02-11T09:00', end: '2030-02-11T12:00', location: 'Main Pool', requirements: 'Lifeguard' },
+    { id: 'shift-alex-week3', staffId: 'alex', seriesId: series, start: '2030-02-18T09:00', end: '2030-02-18T12:00', location: 'Main Pool', requirements: 'Lifeguard' },
+    // Same series but a different area: it is a different rotation, so it is left alone.
+    { id: 'shift-alex-kiddie', staffId: 'alex', seriesId: series, start: '2030-02-25T09:00', end: '2030-02-25T12:00', location: 'Kiddie Pool', requirements: 'Lifeguard' },
+  ];
+  const { admin, manager, alex } = await fixture(t, date, undefined, { series, extraShifts });
+  const before = await admin('/api/workspace');
+  const plan = {
+    start: time('09:00'), end: time('11:00'), zones: [{ id: 'deep', name: 'Deep end', minimum: 1 }],
+    rows: [{ id: 'r1', kind: 'stand', staffId: 'alex', start: time('09:00'), end: time('11:00'), zoneId: 'deep' }],
+  };
+  const draft = { clientKey: 'fiction-series-request', revision: before.revision, title: 'Fictional recurring rotation', anchorShiftId: 'shift-alex', plan };
+  const saved = await manager('/api/scheduling/rotations', 'POST', draft);
+  assert.equal(saved.draft.summary.gaps, 0);
+
+  await manager(`/api/scheduling/rotations/${saved.draft.id}/publish`, 'POST', { version: saved.draft.version, revision: before.revision, scope: 'monthly' }, 400);
+
+  const published = await manager(`/api/scheduling/rotations/${saved.draft.id}/publish`, 'POST', { version: saved.draft.version, revision: before.revision, scope: 'series' });
+  assert.equal(published.publications.length, 3);
+  assert.deepEqual(published.publications.map(p => p.anchorShiftId).sort(), ['shift-alex', 'shift-alex-week2', 'shift-alex-week3']);
+  assert.deepEqual(published.publications.map(p => p.start).sort(), ['2030-02-04T09:00', '2030-02-11T09:00', '2030-02-18T09:00']);
+  assert.deepEqual(published.publications.map(p => p.end).sort(), ['2030-02-04T11:00', '2030-02-11T11:00', '2030-02-18T11:00']);
+  assert.equal(published.draft.status, 'Published');
+  assert.deepEqual(published.draft.publicationIds.sort(), published.publications.map(p => p.id).sort());
+  assert.equal((await manager('/api/scheduling')).publishedRotations.length, 3);
+
+  // The employee sees one stand-and-break rotation per upcoming shift, on the right dates.
+  const mine = (await alex('/api/employee')).rotations.sort((a, b) => a.start.localeCompare(b.start));
+  assert.equal(mine.length, 3);
+  assert.deepEqual(mine.map(r => r.start.slice(0, 10)), ['2030-02-04', '2030-02-11', '2030-02-18']);
+  assert.deepEqual(mine[1].stands, [{ zoneName: 'Deep end', start: '2030-02-11T09:00', end: '2030-02-11T11:00' }]);
+  assert.deepEqual(mine[1].breaks, []);
+
+  // The shift in another area keeps its own rotation and was not touched.
+  assert.equal((await manager('/api/scheduling')).publishedRotations.some(p => p.anchorShiftId === 'shift-alex-kiddie'), false);
+  const after = await admin('/api/workspace');
+  assert.deepEqual(after.state.shifts, before.state.shifts);
+
+  // A shift outside any series cannot be published as a series.
+  const lonely = { ...draft, clientKey: 'fiction-single-request', title: 'Fictional single rotation', anchorShiftId: 'shift-morgan', plan: { ...plan, rows: [{ id: 'r1', kind: 'stand', staffId: 'morgan', start: time('09:00'), end: time('11:00'), zoneId: 'deep' }] } };
+  const single = await manager('/api/scheduling/rotations', 'POST', lonely);
+  await manager(`/api/scheduling/rotations/${single.draft.id}/publish`, 'POST', { version: single.draft.version, revision: before.revision, scope: 'series' }, 409);
 });
