@@ -19,3 +19,10 @@
 @media(max-width:600px){.settings-control,.notification-menu>summary,.account-menu>summary,#quick-actions>summary{min-height:44px;min-width:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}.secondary-nav>a{min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box}.navigation-menu>summary{min-height:44px}.navigation-panel a{min-height:44px}.operations-sheet>header button{min-width:44px;min-height:44px}}
 .legacy-setup-notes{padding:0;border:0;margin:14px 0}.legacy-setup-notes>summary{padding:14px;background:#f5f8fc;border:1px solid #d6e2ed;border-radius:6px;min-height:44px;box-sizing:border-box}.legacy-setup-notes[open]>summary{margin-bottom:10px}
 #message:not(:empty){display:flex;align-items:flex-start;gap:10px}#message>span{flex:1;min-width:0}#message>button{flex:none;min-width:36px;min-height:36px;padding:3px 7px;line-height:1;border:1px solid #cbd9e7;background:transparent;color:inherit;cursor:pointer;border-radius:5px}@media(max-width:600px){#message>button{min-width:44px;min-height:44px}}
+
+.teams-reminder-form { display: grid; justify-items: start; gap: .8rem; margin-block: .8rem; }
+#teams-reminder-preview .teams-reminder-form > label { display: flex; flex-direction: row; align-items: center; gap: .55rem; min-block-size: 44px; }
+#teams-reminder-preview input[name="optedIn"] { inline-size: 1.1rem; block-size: 1.1rem; min-block-size: 0; margin: 0; padding: 0; }
+.teams-reminder-card { border: 1px solid #d7e0e9; border-inline-start: .3rem solid #396da4; border-radius: .45rem; padding: .8rem 1rem; }
+.teams-reminder-card h3 { margin-block: 0 .4rem; }
+.teams-reminder-card p { margin: 0; overflow-wrap: anywhere; }
