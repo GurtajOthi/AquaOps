@@ -55,29 +55,65 @@ function createScheduling({db,load,save,transaction,audit}){
  // Publishing turns a reviewed draft into the rotation employees see. Overlapping
  // assignments and ineligible staff block it. Recorded coverage gaps do not: they
  // are published as known shortfalls the supervisor already saw in the preview.
+ // One rotation covers one shift. Publishing for a recurring series repeats the
+ // same stands and breaks on every upcoming shift of that series, one
+ // publication per shift, and reviews each shift on its own before writing.
+ const civilDay = value => value.slice(0, 10);
+ function shiftDays(from, to) {
+  return Math.round((Date.parse(civilDay(to) + 'T00:00:00Z') - Date.parse(civilDay(from) + 'T00:00:00Z')) / 86_400_000);
+ }
+ function shiftPlan(plan, anchorStart, targetStart) {
+  const days = shiftDays(anchorStart, targetStart);
+  if (!days) return structuredClone(plan);
+  const move = value => C.addDays(civilDay(value), days) + value.slice(10);
+  return { ...structuredClone(plan), start: move(plan.start), end: move(plan.end), rows: plan.rows.map(row => ({ ...row, start: move(row.start), end: move(row.end) })) };
+ }
+ function seriesShifts(state, anchor) {
+  if (!id(anchor.seriesId || '')) return [];
+  const now = Date.now(), area = String(anchor.location).trim().toLowerCase();
+  return state.shifts.filter(shift => shift.seriesId === anchor.seriesId && shift.id !== anchor.id
+    && shift.scheduleStatus !== 'Draft' && shift.scheduleStatus !== 'Cancelled' && Date.parse(shift.start) > now
+    && shift.staffId === anchor.staffId && String(shift.location).trim().toLowerCase() === area)
+    .sort((a, b) => a.start.localeCompare(b.start));
+ }
  function publishRotation(d,data,user){
   const w=load();
   if(data.revision!==w.revision)fail(409,'Workspace changed. Review this rotation again before publishing.');
-  const review=checkedRotation(w.state,d.anchorShiftId,d.plan);
-  if(review.conflicts.length)fail(409,'Resolve '+review.conflicts.length+' overlapping assignment'+(review.conflicts.length===1?'':'s')+' before publishing this rotation.');
-  if(review.rowIssues.length)fail(409,review.rowIssues.length+' row'+(review.rowIssues.length===1?'':'s')+' name staff who are not eligible for the saved shift. Correct them before publishing.');
-  if(review.warnings.length&&data.acknowledgeWarnings!==true)fail(409,'Review these rotation warnings before publishing: '+review.warnings.join(' '));
+  const scope=data.scope===undefined?'shift':data.scope;
+  if(!['shift','series'].includes(scope))fail(400,'Choose this shift or the upcoming shifts in its recurring series.');
   const anchor=w.state.shifts.find(s=>s.id===d.anchorShiftId);
   if(!anchor)fail(409,'The saved shift for this rotation is no longer published.');
-  const names=new Map(w.state.staff.map(p=>[p.id,p.name])),zones=new Map(d.plan.zones.map(z=>[z.id,z.name||'Stand'])),at=new Date().toISOString(),meta=stamp(user);
-  const publication={id:randomUUID(),draftId:d.id,title:d.title,anchorShiftId:d.anchorShiftId,location:anchor.location,plan:structuredClone(d.plan),
-   rows:d.plan.rows.map(r=>({...r,zoneName:r.zoneId?zones.get(r.zoneId)||'Stand':null,staffName:names.get(r.staffId)||'Unknown employee'})),
-   gaps:review.gaps||[],warnings:review.warnings,publishedAt:at,publishedBy:user.username,createdAt:at,createdBy:user.username,...meta};
-  validateStored('publication',publication);
-  for(const previous of all('rotation_publications').filter(p=>p.anchorShiftId===d.anchorShiftId&&p.plan.start===d.plan.start&&p.plan.end===d.plan.end)){
-   db.prepare('DELETE FROM rotation_publications WHERE id=?').run(previous.id);
-   audit(user.username,'Replace published rotation',{id:previous.id,title:previous.title},{id:publication.id,title:publication.title});
+  const targets=scope==='series'?seriesShifts(w.state,anchor):[];
+  if(scope==='series'&&!targets.length)fail(409,'No other upcoming shifts in this series share this employee and facility area. Publish this shift on its own instead.');
+  const shifts=[anchor,...targets],plans=shifts.map(shift=>shiftPlan(d.plan,anchor.start,shift.start));
+  for(const [index,shift] of shifts.entries()){
+   const plan=plans[index];
+   if(plan.start<shift.start||plan.end>shift.end)fail(409,'The rotation window does not fit the saved shift on '+civilDay(shift.start)+'. Publish that shift on its own after adjusting the window.');
   }
-  db.prepare('INSERT INTO rotation_publications VALUES(?,?)').run(publication.id,JSON.stringify(publication));
-  Object.assign(d,{status:'Published',publicationId:publication.id,publishedAt:at,publishedBy:user.username},stamp(user));
+  const reviews=shifts.map((shift,index)=>{
+   const review=checkedRotation(w.state,shift.id,plans[index]),day=civilDay(shift.start);
+   if(review.conflicts.length)fail(409,'Resolve '+review.conflicts.length+' overlapping assignment'+(review.conflicts.length===1?'':'s')+' on '+day+' before publishing this rotation.');
+   if(review.rowIssues.length)fail(409,review.rowIssues.length+' row'+(review.rowIssues.length===1?'':'s')+' on '+day+' name staff who are not eligible for that saved shift. Correct them before publishing.');
+   if(review.warnings.length&&data.acknowledgeWarnings!==true)fail(409,'Review these rotation warnings before publishing: '+review.warnings.join(' '));
+   return review;
+  });
+  const names=new Map(w.state.staff.map(p=>[p.id,p.name])),zones=new Map(d.plan.zones.map(z=>[z.id,z.name||'Stand'])),at=new Date().toISOString(),meta=stamp(user),publications=[];
+  for(const [index,shift] of shifts.entries()){
+   const plan=plans[index],publication={id:randomUUID(),draftId:d.id,title:d.title,anchorShiftId:shift.id,location:shift.location,plan,
+    rows:plan.rows.map(r=>({...r,zoneName:r.zoneId?zones.get(r.zoneId)||'Stand':null,staffName:names.get(r.staffId)||'Unknown employee'})),
+    gaps:reviews[index].gaps||[],warnings:reviews[index].warnings,publishedAt:at,publishedBy:user.username,createdAt:at,createdBy:user.username,...meta};
+   validateStored('publication',publication);
+   for(const previous of all('rotation_publications').filter(p=>p.anchorShiftId===shift.id&&p.plan.start===plan.start&&p.plan.end===plan.end)){
+    db.prepare('DELETE FROM rotation_publications WHERE id=?').run(previous.id);
+    audit(user.username,'Replace published rotation',{id:previous.id,title:previous.title},{id:publication.id,title:publication.title});
+   }
+   db.prepare('INSERT INTO rotation_publications VALUES(?,?)').run(publication.id,JSON.stringify(publication));
+   publications.push(publication);
+  }
+  Object.assign(d,{status:'Published',publicationId:publications[0].id,publicationIds:publications.map(p=>p.id),publishedAt:at,publishedBy:user.username},stamp(user));
   validateStored('rotation',d);put('rotation_drafts',d);
-  audit(user.username,'Publish rotation',{id:d.id,title:d.title,anchorShiftId:d.anchorShiftId},{id:publication.id,title:publication.title,rows:publication.rows.length,gaps:publication.gaps.length});
-  return {draft:d,publication:publicPublication(publication),revision:load().revision};
+  audit(user.username,'Publish rotation',{id:d.id,title:d.title,anchorShiftId:d.anchorShiftId},{id:publications[0].id,title:d.title,shifts:publications.map(p=>p.anchorShiftId),rows:publications[0].rows.length,gaps:publications[0].gaps.length});
+  return {draft:d,publication:publicPublication(publications[0]),publications:publications.map(publicPublication),revision:load().revision};
  }
  function plan(state,spec){
   if(!spec||typeof spec!=='object')fail(400,'Choose a scheduling source.');let generated,originals=[];
