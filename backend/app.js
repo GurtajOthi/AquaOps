@@ -121,6 +121,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
   }
   const portal=require('./portal').createPortal({db,load,save,transaction,audit,parseFile});
   const onboarding=require('./onboarding').createOnboarding({load,save,transaction});
+  const timeEntries=require('./time-entries').createTimeEntries({db,load,transaction,portal,audit});
   const employees=require('./employees').createEmployees({db,load,save,transaction,audit,portal,parseFile});
   const inspectionDrafts=require('./inspection-drafts').createInspectionDrafts({db,load,transaction,audit,portal});
   const search=require('./search').createSearch({db,load,portal});
@@ -158,6 +159,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       res.aquaUser=user;
       requestContext.getStore().user=user;
       if(mutating&&req.headers['x-csrf-token']!==user.csrf)fail(403,'Session token is missing or expired. Reload and sign in again.');
+      if(/^\/api\/(?:management|employee)\/time-entries(?:\/|$)/.test(route)){const result=timeEntries.handle(url,req,user,mutating?await body(req):null);json(res,200,result);return true;}
       if(route.startsWith('/api/connected')){const result=await connected.handle(route,req,user,mutating?await body(req):null);json(res,200,result);return true;}
       if(route.startsWith('/api/inspection-drafts')){const result=inspectionDrafts.handle(route,req,user,mutating?await body(req):null);json(res,200,result);return true;}
       if(route.startsWith('/api/employees')){const result=await employees.handle(route,req,user,mutating?await body(req):null);if(result?.image){res.writeHead(200,{'Content-Type':'image/webp','Content-Length':result.image.length,'Content-Security-Policy':"default-src 'none'"});res.end(result.image);}else json(res,200,result);return true;}
