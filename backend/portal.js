@@ -27,7 +27,7 @@ function createPortal({db,load,save,transaction,audit,parseFile}){
   let rows=[];try{rows=db.prepare('SELECT body FROM rotation_publications ORDER BY rowid DESC').all();}catch{return [];}
   return rows.map(r=>JSON.parse(r.body)).filter(p=>(p.rows||[]).some(row=>row.staffId===staffId)).map(p=>({id:p.id,title:p.title,location:p.location,start:p.plan.start,end:p.plan.end,publishedAt:p.publishedAt,publishedBy:p.publishedBy,
    stands:(p.rows||[]).filter(r=>r.staffId===staffId&&r.kind==='stand').map(r=>({zoneName:r.zoneName||'Stand',start:r.start,end:r.end})),
-   breaks:(p.rows||[]).filter(r=>r.staffId===staffId&&r.kind==='break').map(r=>({start:r.start,end:r.end}))}));
+   breaks:(p.rows||[]).filter(r=>r.staffId===staffId&&r.kind==='break').map(r=>({start:r.start,end:r.end}))})).sort((a,b)=>a.start.localeCompare(b.start));
  }
  function employeeData(user){const {state,revision}=load(),p=profile(user),mine=requests().filter(r=>r.staffId===p.id),tasks=state.tasks.filter(t=>assigned(t.id,p.id)),documents=state.documents.filter(d=>d.access!=='Supervisors'&&String(d.category).trim().toLowerCase()!=='incident records'&&!state.documents.some(other=>other.fileId&&other.fileId===d.fileId&&(other.access==='Supervisors'||String(other.category).trim().toLowerCase()==='incident records')));
     return {

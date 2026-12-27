@@ -109,7 +109,7 @@ function openRotationPreview(trigger) {
       <fieldset><legend>Stand coverage minimums</legend><p>Use your facility's reviewed minimum for each stand or zone.</p><div data-rotation-zones></div><button type="button" data-rotation-add-zone>Add a stand or zone</button></fieldset>
       <fieldset><legend>Assignments and breaks</legend><p>Enter one row per person and interval. For overnight work, choose the next date for the end time.</p><div data-rotation-rows></div><button type="button" data-rotation-add-row>Add an assignment or break</button></fieldset>
       <button type="submit">Check draft coverage</button>
-      <div class="rotation-save-row"><label>Draft name<input data-rotation-title maxlength="150" placeholder="Example: Tuesday morning rotation"></label><button type="button" data-rotation-save disabled>Save draft</button><button type="button" data-rotation-publish disabled>Publish rotation</button><button type="button" data-rotation-start-new hidden>Start a new draft</button></div>
+      <div class="rotation-save-row"><label>Draft name<input data-rotation-title maxlength="150" placeholder="Example: Tuesday morning rotation"></label><button type="button" data-rotation-save disabled>Save draft</button><button type="button" data-rotation-publish disabled>Publish rotation</button><label class="rotation-series-scope" hidden><input type="checkbox" data-rotation-series> Also publish the upcoming shifts in this recurring series</label><button type="button" data-rotation-start-new hidden>Start a new draft</button></div>
     </form><p data-rotation-status role="status" aria-live="polite"></p><section data-rotation-result aria-label="Rotation preview result" hidden></section>` : '<p role="status">No saved shifts in the displayed schedule. Change the calendar date or filters, then reopen the preview.</p>'}`;
   document.querySelector('#content').append(dialog);
   dialog.addEventListener('cancel', event => { event.preventDefault(); dialog.close(); });
@@ -127,6 +127,8 @@ function openRotationPreview(trigger) {
   const titleInput = dialog.querySelector('[data-rotation-title]');
   const saveButton = dialog.querySelector('[data-rotation-save]');
   const publishButton = dialog.querySelector('[data-rotation-publish]');
+  const seriesScope = dialog.querySelector('[data-rotation-series]'),
+    seriesLabel = dialog.querySelector('.rotation-series-scope');
   const newButton = dialog.querySelector('[data-rotation-start-new]');
   let zoneSerial = 0, rowSerial = 0, generation = 0, currentDraft = null, lastChecked = null;
   function clearResult(text = '') {
@@ -177,6 +179,8 @@ function openRotationPreview(trigger) {
   function setWindow() {
     const s = anchor();
     dialog.querySelector('#rotation-anchor-details').textContent = `${s.location}, ${person(s.staffId)}. ${period(s.start, s.end)}.`;
+    seriesLabel.hidden = !s.seriesId;
+    if (!s.seriesId) seriesScope.checked = false;
     form.elements.start.value = s.start;
     form.elements.end.value = s.end;
     for (const input of [form.elements.start, form.elements.end]) { input.min = s.start; input.max = s.end; }
@@ -187,12 +191,13 @@ function openRotationPreview(trigger) {
 
   form.addEventListener('input', event => {
     // Naming the draft does not change the plan under review.
-    if (event.target.matches('[data-rotation-title]')) return;
+    if (event.target.matches('[data-rotation-title], [data-rotation-series]')) return;
     clearResult();
     if (event.target.matches('[data-zone-name]')) updateChoices();
   });
   form.addEventListener('change', event => {
     if (event.target === form.elements.anchor) { setWindow(); clearResult('Saved shift changed. Review the window and staff selections.'); }
+    if (event.target.matches('[data-rotation-series]')) return;
     if (event.target.matches('[data-row-kind]')) updateChoices();
   });
   form.addEventListener('click', event => {
@@ -299,18 +304,18 @@ function openRotationPreview(trigger) {
   async function publishSaved() {
     if (!currentDraft || !lastChecked) { status.textContent = 'Save this rotation draft, then publish it.'; return; }
     if (!samePlan(currentDraft, lastChecked)) { status.textContent = 'Save the checked plan before publishing it.'; return; }
-    const gaps = currentDraft.summary?.gaps;
-    const prompt = `Publish "${currentDraft.title}"? Employees in this rotation will see their stands and breaks${gaps ? `, including ${gaps} recorded coverage ${gaps === 1 ? 'gap' : 'gaps'}` : ''}.`;
+    const gaps = currentDraft.summary?.gaps, series = !seriesLabel.hidden && seriesScope.checked;
+    const prompt = `Publish "${currentDraft.title}"${series ? ' for this shift and the upcoming shifts in its recurring series' : ''}? Employees in this rotation will see their stands and breaks${gaps ? `, including ${gaps} recorded coverage ${gaps === 1 ? 'gap' : 'gaps'}` : ''}.`;
     if (!confirm(prompt)) return;
     publishButton.disabled = true;
     try {
-      await publish(currentDraft, snapshotRevision, false);
-      await refreshSaved('Rotation published. Employees assigned to it can see their stands and breaks.');
+      const done = await publish(currentDraft, snapshotRevision, false);
+      await refreshSaved(done.publications?.length > 1 ? `Rotation published to ${done.publications.length} shifts. Employees assigned to them can see their stands and breaks.` : 'Rotation published. Employees assigned to it can see their stands and breaks.');
     } catch (error) {
       if (error.status === 409 && /warnings/i.test(error.message) && confirm(`${error.message}\n\nPublish anyway?`)) {
         try {
-          await publish(currentDraft, snapshotRevision, true);
-          await refreshSaved('Rotation published after confirming the time warnings.');
+          const retried = await publish(currentDraft, snapshotRevision, true);
+          await refreshSaved(retried.publications?.length > 1 ? `Rotation published to ${retried.publications.length} shifts after confirming the time warnings.` : 'Rotation published after confirming the time warnings.');
         } catch (retry) { if (dialog.open && dialog.isConnected) status.textContent = retry.message; }
       } else if (dialog.open && dialog.isConnected) status.textContent = error.status === 409 ? `${error.message} Reload the draft and check it again.` : error.message;
     } finally {
@@ -318,7 +323,8 @@ function openRotationPreview(trigger) {
     }
   }
   async function publish(draft, revision, acknowledgeWarnings) {
-    const result = await api(`/api/scheduling/rotations/${encodeURIComponent(draft.id)}/publish`, 'POST', { version: draft.version, revision, ...(acknowledgeWarnings ? { acknowledgeWarnings: true } : {}) });
+    const scope = !seriesLabel.hidden && seriesScope.checked ? 'series' : 'shift';
+    const result = await api(`/api/scheduling/rotations/${encodeURIComponent(draft.id)}/publish`, 'POST', { version: draft.version, revision, scope, ...(acknowledgeWarnings ? { acknowledgeWarnings: true } : {}) });
     currentDraft = result.draft;
     return result;
   }

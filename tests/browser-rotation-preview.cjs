@@ -18,8 +18,19 @@ async function run() {
     const db = new DatabaseSync(path.join(fixture.dataDir, 'aquaops.sqlite'));
     const state = JSON.parse(db.prepare('SELECT body FROM workspace WHERE id=1').get().body);
     state.shifts = [0, 1].map(index => ({ id: `fiction-rotation-${index}`, staffId: `demo-staff-${index}`,
-      start: at('09:00'), end: at('12:00'), location: 'Fictional Lap Pool', requirements: '' }));
+      start: at('09:00'), end: at('12:00'), location: 'Fictional Lap Pool', requirements: '',
+      ...(index === 0 ? { seriesId: 'fiction-rotation-series' } : {}) }));
+    // A second upcoming shift in the same series, so publishing can cover both.
+    state.shifts.push({ id: 'fiction-rotation-next', staffId: 'demo-staff-0', seriesId: 'fiction-rotation-series',
+      start: '2030-02-11T09:00', end: '2030-02-11T12:00', location: 'Fictional Lap Pool', requirements: '' });
+    // The relief employee must be rostered on that date too, or the series review refuses it.
+    state.shifts.push({ id: 'fiction-rotation-relief-next', staffId: 'demo-staff-1',
+      start: '2030-02-11T09:00', end: '2030-02-11T12:00', location: 'Fictional Lap Pool', requirements: '' });
     state.availability = [];
+    db.prepare('INSERT INTO schedule_series(id,body) VALUES(?,?)').run('fiction-rotation-series', JSON.stringify({
+      id: 'fiction-rotation-series', name: 'Fictional weekly rotation', rule: { frequency: 'Weekly' }, source: 'recurrence',
+      version: 'fiction-series-version', updatedAt: new Date().toISOString(), updatedBy: 'demo.manager',
+    }));
     db.prepare('UPDATE workspace SET body=? WHERE id=1').run(JSON.stringify(state));
     db.close();
     server = createServer({ dataDir: fixture.dataDir });
@@ -121,12 +132,15 @@ async function run() {
     assert.deepEqual((await preview()).gaps, []);
     // Publishing hands the checked plan to the employees named in it, and the
     // published draft becomes history rather than something to discard.
+    const series = dialog.getByRole('checkbox', { name: /recurring series/i });
+    assert.ok(await series.isVisible(), 'A shift in a recurring series offers the series scope');
+    await series.check();
     manager.once('dialog', prompt => prompt.accept());
     const published = manager.waitForResponse(response => response.url().endsWith('/publish'));
     await dialog.getByRole('button', { name: 'Publish rotation', exact: true }).click();
     const publishedResponse = await published;
     assert.equal(publishedResponse.status(), 200, await publishedResponse.text());
-    await dialog.locator('[data-rotation-status]').getByText('Rotation published', { exact: false }).waitFor();
+    await dialog.locator('[data-rotation-status]').getByText('published to 2 shifts', { exact: false }).waitFor();
     assert.match(await dialog.locator('[data-rotation-saved]').innerText(), /PUBLISHED/i);
     assert.equal(await dialog.getByRole('button', { name: 'Discard', exact: true }).count(), 0);
     if (process.env.AQUAOPS_ROTATION_SCREENSHOTS) {
@@ -145,16 +159,17 @@ async function run() {
     await require('./navigation.cjs')(employee, 'My Schedule');
     await employee.getByRole('heading', { name: 'Your Published Rotation', exact: true }).waitFor();
     const mine = employee.locator('[data-rotation-id]');
-    assert.match(await mine.innerText(), /Fictional morning rotation/);
-    assert.match(await mine.innerText(), /Deep end/);
-    assert.match(await mine.innerText(), /10:00/);
-    assert.equal(await mine.locator('li').count(), 2, 'An employee sees only their own stand and break rows');
+    assert.equal(await mine.count(), 2, 'Both published shifts in the series reach the employee');
+    assert.match(await mine.first().innerText(), /Fictional morning rotation/);
+    assert.match(await mine.first().innerText(), /Deep end/);
+    assert.match(await mine.first().innerText(), /10:00/);
+    assert.equal(await mine.first().locator('li').count(), 2, 'An employee sees only their own stand and break rows');
     if (process.env.AQUAOPS_ROTATION_SCREENSHOTS) {
-      await mine.scrollIntoViewIfNeeded();
+      await mine.first().scrollIntoViewIfNeeded();
       await employee.screenshot({ path: path.join(process.env.AQUAOPS_ROTATION_SCREENSHOTS, 'rotation-employee-mobile.png') });
     }
     assert.deepEqual(errors, []);
-    console.log('PASS supervisor rotation preview, missing relief, adjacent handoff, stale result clearing, saved draft reload, publishing to the assigned employees, keyboard focus and 320px layout; no published schedule changes');
+    console.log('PASS supervisor rotation preview, missing relief, adjacent handoff, stale result clearing, saved draft reload, publishing to the assigned employees and to a recurring series, keyboard focus and 320px layout; no published schedule changes');
   } finally {
     if (browser) await browser.close();
     if (server) await new Promise(resolve => server.close(resolve));
