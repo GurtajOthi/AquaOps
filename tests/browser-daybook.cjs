@@ -24,6 +24,10 @@ const {initializeDemo}=require('../tools/demo.cjs'),{createServer}=require('../s
       assert.equal(grid,width>840?2:1);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Overflow '+width);
     }
+    assert.equal(await page.locator('.navigation-menu').count(),0);
+    await require('./navigation.cjs')(page,'Staff');
+    await page.waitForURL('**/#staff');
+    assert.equal(await page.locator('#section-menu').getAttribute('aria-expanded'),'false');
     assert.deepEqual(errors,[]);
   }finally{await browser.close();await new Promise(r=>server.close(r));fs.rmSync(root,{recursive:true,force:true});}
 })().catch(e=>{console.error(e);process.exitCode=1;});

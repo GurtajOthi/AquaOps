@@ -9,11 +9,21 @@ const AquaPortal={
   navigation(){
     const employee=user.role==='employee',main=employee?[['my-dashboard','My Dashboard'],['my-schedule','My Schedule'],['my-tasks','My Tasks'],['my-requests','Requests']]:[['dashboard','Dashboard'],['tasks','Tasks'],['reports','Reports'],['documents','Documents'],['inventory','Inventory']];
     const other=employee?[['my-availability','Availability'],['my-certifications','Certifications'],['my-operations','Daily Operations'],['my-documents','Documents']]: [['inspections','Inspections'],['staff','Staff'],['operations','Pool Operations'],['incidents','Incidents'],...(isSupervisor()?[['schedule','Schedule'],['recommendations','Shift Recommendations'],['people','Requests & Team'],['onboarding','Facility Setup']]:[])];
-    const links=items=>items.map(([route,name])=>`<a href="#${route}" ${name==='Certifications'?'data-quick-target="qualifications"':name==='Chemistry Logs'?'data-quick-target="chemistry"':''}>${name}</a>`).join('');
-    if(employee){$('.nav-links').innerHTML=links(main);$('.secondary-nav').innerHTML=links(other);}
-    else{const groups=[['Operations',[['operations','Pool Operations'],['operations','Chemistry Logs'],['inspections','Inspections'],['incidents','Incidents']]],['People & Scheduling',[['staff','Staff'],['staff','Certifications'],...(isSupervisor()?[['schedule','Schedule'],['recommendations','Shift Recommendations'],['people','Requests & Team']]:[])]],['Maintenance',[['tasks','Tasks'],['operations','Equipment'],['inventory','Inventory']]],['Facility & Administration',[['documents','Documents'],...(isSupervisor()?[['onboarding','Facility Setup']]:[]),['settings','Settings']]]];
-      const menu=([label,items])=>`<details class="navigation-menu"><summary>${label}<span aria-hidden="true">⌄</span></summary><div class="navigation-panel">${links(items)}</div></details>`;
-      $('.nav-links').innerHTML=links([['dashboard','Dashboard']])+groups.slice(0,3).map(menu).join('')+links([['reports','Reports']])+menu(groups[3]);$('.secondary-nav').innerHTML='';}
+    const links=items=>items.map(([route,name])=>`<a href="#${route}" ${name==='Certifications'?'data-quick-target="qualifications"':name==='Equipment'?'data-quick-target="equipment"':name==='Chemistry Logs'?'data-quick-target="chemistry"':''}>${name}</a>`).join('');
+    const routes = [...main, ...other];
+    if(!employee){
+      routes.push(['operations','Chemistry Logs'],['operations','Equipment'],['staff','Certifications']);
+      if(isSupervisor())routes.push(['recurring','Recurring shifts']);
+    }
+    routes.push(['alerts','Alerts'],['settings','Settings']);
+    const nav=$('.nav-links');
+    nav.innerHTML='<button type="button" aria-controls="section-links" aria-expanded="false" id="section-menu">Menu</button><div id="section-links">'+links(routes)+'</div>';
+    const menu=nav.querySelector('button');
+    const close=()=>menu.setAttribute('aria-expanded','false');
+    menu.onclick=()=>menu.setAttribute('aria-expanded',String(menu.getAttribute('aria-expanded')!=='true'));
+    nav.querySelector('div').onclick=e=>{if(e.target.closest('a'))close();};
+    nav.onkeydown=e=>{if(e.key==='Escape'){close();menu.focus();}};
+    $('.secondary-nav').innerHTML='';
     document.body.classList.toggle('employee-experience',employee);
   },
   quick(){

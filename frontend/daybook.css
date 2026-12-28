@@ -24,3 +24,16 @@ body .app{font-size:16px}
 .app .today-list :is(button,a):hover{background:#d3eaff}
 @media(max-width:840px){.app main .original-dashboard{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:540px){.day-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.day-strip>div{padding:12px;font-size:14px}.day-strip strong{font-size:1.32rem;overflow-wrap:anywhere}}
+
+.app .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+.app .topbar .nav-links:not([hidden]){display:block;order:3;width:100%;overflow:visible}
+#section-links{display:flex;flex-wrap:wrap;gap:4px 8px}
+#section-links a{font-size:14px;padding:8px 10px;border:0;border-radius:6px;color:#243c54}
+#section-links a:hover,#section-links a.active{background:#eaf4ff;color:var(--ops-accent)}
+#section-menu{display:none}
+@media(max-width:840px){
+ #section-menu{display:block;width:100%;background:var(--ops-accent);color:white;min-height:40px}
+ #section-menu[aria-expanded=false]+#section-links{display:none}
+ #section-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #section-links a{white-space:normal;overflow-wrap:anywhere;min-height:40px}
+}
