@@ -163,6 +163,11 @@ function createScheduling({db,load,save,transaction,audit}){
    if(!id(data.clientKey))fail(400,'A request identity is required.');const existing=db.prepare('SELECT body FROM schedule_drafts WHERE clientKey=?').get(data.clientKey),hash=fingerprint({title:data.title,spec:data.spec});if(existing){const d=JSON.parse(existing.body);if(d.requestHash!==hash)fail(409,'This request identity was used for another draft.');return {draft:d,revision:load().revision};}
    const w=load();if(data.revision!==w.revision)fail(409,'Workspace changed. Preview again before saving.');const p=plan(w.state,data.spec),seriesId=data.spec.kind==='series'?data.spec.seriesId:randomUUID(),meta=stamp(user),d={id:randomUUID(),clientKey:data.clientKey,requestHash:hash,title:typeof data.title==='string'?data.title.trim():'',status:'Draft',source:data.spec.kind,rule:p.rule,rows:p.rows.map(r=>({...r,seriesId})),originals:p.originals,seriesId,createdAt:meta.updatedAt,createdBy:user.username,...meta};validateStored('draft',d);db.prepare('INSERT INTO schedule_drafts VALUES(?,?,?)').run(d.id,d.clientKey,JSON.stringify(d));audit(user.username,'Save schedule draft',null,d);return {draft:d,revision:w.revision};
   });
+  const rotationPdf=route.match(/^\/api\/scheduling\/rotations\/publications\/([a-zA-Z0-9._-]+)\/pdf$/);
+  if(rotationPdf&&req.method==='GET'){
+   const publication=get('rotation_publications',rotationPdf[1]);
+   return require('./rotation-pdf').build(publication,{demo:load().state.demo===true}).then(pdf=>({pdf,filename:'rotation-'+publication.plan.start.slice(0,10)+'.pdf'}));
+  }
   const rotationMatch=route.match(/^\/api\/scheduling\/rotations\/([a-zA-Z0-9._-]+)(?:\/(discard|publish))?$/);
   if(rotationMatch){const [,key,action]=rotationMatch,w=load(),d=get('rotation_drafts',key);
    if(req.method==='GET'){let review=null,stale=null;try{review=reviewAgainstPublishedRoster(w.state,d.anchorShiftId,d.plan);}catch(error){if(!(error instanceof RotationInputError))throw error;stale=error.message;}return {draft:d,review,stale,revision:w.revision};}
