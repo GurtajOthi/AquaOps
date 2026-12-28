@@ -17,6 +17,7 @@
     "demo:presentation": "node tools/demo.cjs start --presentation"
   },
   "dependencies": {
+    "pdfkit": "^0.21.0",
     "sharp": "0.35.5"
   },
   "devDependencies": {
