@@ -981,3 +981,8 @@ body { padding: 12px; background: #eceef2; font-size: 13px; color: #283442; }
     .original-dashboard .staff-info p { font-size: 12px; }
     .original-dashboard .pill { font-size: 10px; }
 }
+
+.demo-entry{display:block;inline-size:100%;margin-block:.6rem;padding:.8rem 1rem;border:0;border-radius:.6rem;background:#0d6b7a;color:#fff;font-size:1rem;font-weight:600;cursor:pointer}
+.demo-entry:hover{background:#0a5763}
+.demo-entry:disabled{opacity:.6;cursor:progress}
+.demo-entry-note{margin:.4rem 0 .2rem;color:#4a6266;font-size:.9rem}

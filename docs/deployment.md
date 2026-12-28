@@ -29,6 +29,14 @@ Requests must also come from their own origin: a state-changing call whose `Orig
 3. Add the environment variable `AQUAOPS_PUBLIC_HOST` with the hostname Render assigns, for example `aquaops-demo.onrender.com`.
 4. Deploy, then open the URL and sign in as `demo.manager` to confirm the demo banner appears and the schedule loads.
 
+## The demo entry button
+
+In demo mode the sign-in screen offers a single **Open the fictional demo** button. It posts to `/api/demo-entry`, which signs the visitor in as `demo.manager` without a password. The endpoint refuses any workspace that is not in demo mode, and it only succeeds when the `demo.manager` account exists, so a real facility workspace can never be opened this way. The button is not rendered outside demo mode.
+
+## Keeping the instance awake
+
+`.github/workflows/keep-demo-awake.yml` requests the landing page every ten minutes and retries for up to ninety seconds per attempt, which keeps the free instance from sleeping through the day. It can also be run by hand from the Actions tab. Scheduled workflows are best effort, so treat a cold start as possible rather than impossible.
+
 ## Caching in front of the app
 
 Render serves the demo through its own edge cache. Application files are sent with `Cache-Control: no-store, no-cache, must-revalidate, max-age=0`, plus `CDN-Cache-Control: no-store` and `Surrogate-Control: no-store`, so neither the browser nor the CDN keeps a build from before a deploy. Each file also carries an `ETag` built from its bytes, and a request that already holds the current tag gets `304 Not Modified` instead of the file again.
