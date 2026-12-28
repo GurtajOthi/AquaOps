@@ -31,6 +31,9 @@ async function run() {
       id: 'fiction-rotation-series', name: 'Fictional weekly rotation', rule: { frequency: 'Weekly' }, source: 'recurrence',
       version: 'fiction-series-version', updatedAt: new Date().toISOString(), updatedBy: 'demo.manager',
     }));
+    // The seeded demo already ships one published rotation; this scenario starts clean.
+    db.prepare('DELETE FROM rotation_publications').run();
+    db.prepare('DELETE FROM rotation_drafts').run();
     db.prepare('UPDATE workspace SET body=? WHERE id=1').run(JSON.stringify(state));
     db.close();
     server = createServer({ dataDir: fixture.dataDir });
