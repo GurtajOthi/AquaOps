@@ -95,6 +95,12 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
       if(!supervisor(user)&&input.batherLimit!==undefined&&input.batherLimit!==(old?.batherLimit??''))fail(403,'Supervisor access required.');
       record.batherLimit=input.batherLimit??old?.batherLimit??'';
     }
+    if(kind==='closures'){
+      const zone=load().state.facilityProfile?.timezone;
+      const now=new Date(),clock=new Intl.DateTimeFormat('en-GB',{timeZone:zone||undefined,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
+      const local=require('../frontend/format').day(now,{zone:zone||undefined})+'T'+clock;
+      if(record.closed>local||record.reopened>local)fail(400,'Enter actual closure and reopening times, not future times.');
+    }
     if(kind==='bathers'){
       if(input.review===true){
         if(!supervisor(user))fail(403,'Supervisor access required.');
@@ -324,7 +330,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
           if(['shifts','coverage'].includes(kind)&&old?.seriesId)fail(409,'Use Schedule → Recurring scheduling to review and publish occurrence or series changes.');
           let record=null;
           if(req.method==='DELETE'){
-            if(kind==='bathers')fail(409,'Retain count history.');
+            if(['bathers','closures'].includes(kind))fail(409,'Retain operational history.');
             if(kind==='templates'&&db.prepare("SELECT id FROM inspection_drafts WHERE templateId=? AND status='Draft' LIMIT 1").get(id))fail(409,'Retain checklists with saved inspection drafts. Submit or archive those drafts first.');
             if(kind==='staff'&&(db.prepare('SELECT staffId FROM employee_profiles WHERE staffId=?').get(id)||db.prepare("SELECT id FROM certification_reminders WHERE json_extract(body,'$.staffId')=? LIMIT 1").get(id)||db.prepare('SELECT userId FROM account_staff WHERE staffId=?').get(id)||db.prepare('SELECT taskId FROM task_staff WHERE staffId=? LIMIT 1').get(id)||db.prepare("SELECT id FROM portal_requests WHERE json_extract(body,'$.staffId')=? LIMIT 1").get(id)||state.schedulingPolicy?.eligibility.some(p=>p.staffId===id)||state.inspections.some(i=>i.staffId===id)||state.shifts.some(s=>s.staffId===id)||state.qualifications.some(s=>s.staffId===id)||state.availability.some(s=>s.staffId===id)))fail(409,'Retain linked employee history. Mark this employee inactive instead.');
             if(kind==='tasks'&&(db.prepare('SELECT id FROM task_reviews WHERE taskId=? LIMIT 1').get(id)||old.inspectionId||old.chemistryActionId||state.taskupdates.some(u=>u.taskId===id)))fail(409,'Tasks with corrective actions or progress history must be completed or reopened, not deleted.');

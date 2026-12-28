@@ -60,3 +60,16 @@ test('maintenance recurrence preserves cadence without copying evidence or dupli
   t.repeatDays=1.5;
   assert.throws(()=>M.validate(s),/whole/);
 });
+
+test('closure history requires reopening evidence, ordered times and no overlapping closures',()=>{
+  const s=M.blank(),c={id:'a',area:'Main',closed:'2026-10-01T12:00',reason:'Repair',checks:'',reopened:''};
+  s.closures.push(c);
+  M.validate(s);
+  c.reopened='2026-10-01T13:00';
+  assert.throws(()=>M.validate(s),/checks/);
+  c.checks='Recorded inspection';
+  s.closures.push({...c,id:'b',area:' main ',reopened:''});
+  assert.throws(()=>M.validate(s),/overlap/);
+  s.closures[1].closed=c.reopened;
+  M.validate(s);
+});

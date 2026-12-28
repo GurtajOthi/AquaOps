@@ -2,6 +2,7 @@
   'use strict';
   const FacilityConfig=typeof module!=='undefined'&&module.exports?require('./facility-config'):root.AquaFacilityConfig;
   const schemas = {
+    closures: {area:['Pool or area','text',true],closed:['Closed at','datetime-local',true],reason:['Closure reason','textarea',true],checks:['Checks completed before reopening','textarea'],reopened:['Reopened at (leave blank while closed)','datetime-local']},
     training: {date:['Training date','date',true],type:['Session',['In-service','Drill']],topic:['Topic','text',true],hours:['Hours','number',true,0.01,24],attendees:['Attendees','text',true]},
     bathers: {date:['Facility day','date',true],count:['Daily bather total','number',true,0,10000000],notes:['Review notes or corrective action','textarea']},
     tasks: {name:['Task name','text',true],status:['Status',['Scheduled','Confirmed','In Progress','Completed']],priority:['Priority',['Normal','Low','High']],due:['Due date','date'],repeatDays:['Maintenance repeat interval (days, optional)','number',false,1,3650],owner:['Assigned employee','text'],category:['Category',['Maintenance','Safety','Inspection','General']]},
@@ -30,6 +31,7 @@
     if (!s || s.version !== 4) throw Error('Unsupported workspace version.');
     if (s.bathers === undefined) s.bathers = [];
     if (s.training === undefined) s.training = [];
+    if (s.closures === undefined) s.closures = [];
     for(const kind of Object.keys(schemas))if(!Array.isArray(s[kind]))throw Error(`Invalid ${kind} list.`);
     (typeof module!=='undefined'&&module.exports?require('./onboarding-data'):root.AquaOnboardingData).validateStored(s);
     if(s.demo!==undefined&&typeof s.demo!=='boolean')throw Error('Invalid demo classification.');
@@ -68,6 +70,7 @@
           const ids=row.attendees.split('\n');
           if(new Set(ids).size!==ids.length||ids.some(id=>!s.staff.some(p=>p.id===id)))throw Error('Choose distinct employees on the roster.');
         }
+        if(kind==='closures'&&row.reopened&&(!row.checks.trim()||row.reopened<=row.closed))throw Error('Reopening requires documented checks and a time after closure.');
         if(['shifts','availability','coverage'].includes(kind)&&row.start>=row.end) throw Error('Shift end must be after start.');
         if(kind==='coverage'&&!Number.isInteger(row.minimum))throw Error('Minimum staffing must be a whole number.');
         if(['shifts','coverage'].includes(kind)){if(row.seriesId!==undefined&&!validId(row.seriesId))throw Error('Invalid schedule series identity.');if(row.recurring!==undefined&&typeof row.recurring!=='boolean')throw Error('Invalid recurrence marker.');if(row.position!==undefined&&(typeof row.position!=='string'||!row.position.trim()||row.position.length>150))throw Error('Invalid scheduling position.');if(row.scheduleStatus!==undefined&&row.scheduleStatus!=='Published')throw Error('Only published assignments belong in operational schedules.');}
@@ -112,6 +115,12 @@
         if(key==='taskupdates'&&(!s.tasks.some(t=>t.id===r.taskId)||typeof r.notes!=='string'||!r.notes.trim()||r.notes.length>10000||!Number.isFinite(r.completion)||r.completion<0||r.completion>100))throw Error('Invalid task progress record.');
         if(key==='assignments'&&(typeof r.staffId!=='string'||typeof r.shiftId!=='string'||typeof r.coverageId!=='string'))throw Error('Invalid assignment approval.');
       }
+    }
+    const lastClosure=new Map();
+    for(const r of [...s.closures].sort((a,b)=>a.closed.localeCompare(b.closed))){
+      const key=r.area.trim().toLowerCase(),previous=lastClosure.get(key);
+      if(previous&&(!previous.reopened||previous.reopened>r.closed))throw Error('Closure times overlap for this pool.');
+      lastClosure.set(key,r);
     }
     if(new Set(s.bathers.map(r=>r.date)).size!==s.bathers.length)throw Error('Edit the existing count for this day.');
     return s;

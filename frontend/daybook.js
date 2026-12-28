@@ -22,6 +22,7 @@ const Daybook = (() => {
     const d = summary(state,date);
     const stat = (name,value,tone='') => `<div class="${tone}"><strong>${value}</strong>${name}</div>`;
     const todo = [
+      ...state.closures.filter(r=>!r.reopened).map(r=>`<a href="#closures" class="critical">${esc(r.area)} · Closure open</a>`),
       ...d.gaps.map(g => {
         const label = esc(g.rule.location+' · '+AquaFormat.dateTime(g.start)+' · '+g.missing+' short');
         return isSupervisor() ? button('candidates','coverage',g.rule.id,label) : '<span>'+label+'</span>';
@@ -89,7 +90,12 @@ const Daybook = (() => {
       <p>Approximation using recorded alkalinity without stabilizer correction. Not a safety determination.</p>
       ${value===null?'<p>Record positive alkalinity, Calcium hardness (as CaCO₃) and TDS on the same reading. Configure “Calcium hardness” and “TDS” as additional parameters in ppm or mg/L.</p>':''}</section>`;
   }
-  return {summary,saturation,lsiPanel,totals,training,bathers,dashboard};
+  function closures(){
+    const rows=[...state.closures].sort((a,b)=>b.closed.localeCompare(a.closed));
+    return card('Pool closure log','<p>Record facility-local times. Edit an open entry to document checks and reopening. This log does not authorize reopening or change equipment status.</p>'+
+      (isSupervisor()?form('closures','Record closure'):'')+recordTable('closures',rows));
+  }
+  return {summary,closures,saturation,lsiPanel,totals,training,bathers,dashboard};
 })();
 if (typeof module === 'object') module.exports = Daybook;
 

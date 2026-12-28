@@ -17,6 +17,7 @@ const AquaPortal={
     }
     if(!employee) routes.push(['bathers','Daily bathers']);
     if(!employee && isSupervisor()) routes.push(['training','Training and drills']);
+    if(!employee) routes.push(['closures','Pool closures']);
     routes.push(['alerts','Alerts'],['settings','Settings']);
     const nav=$('.nav-links');
     nav.innerHTML='<button type="button" aria-controls="section-links" aria-expanded="false" id="section-menu">Menu</button><div id="section-links">'+links(routes)+'</div>';

@@ -69,7 +69,7 @@ const dashboardRoutes={'Staff Roster':'staff','Maintenance Schedule':'tasks','Po
 const heading=(title)=>location.hash==='#dashboard'&&dashboardRoutes[title]?`<a class="dashboard-heading" href="#${dashboardRoutes[title]}">${icon(headingIcon(title))}${title}<span aria-hidden="true"> ↗</span></a>`:icon(headingIcon(title))+title;
 const card=(title,body,meta='')=>`<section class="card"><div class="card-header"><h2>${heading(title)}</h2>${meta?`<span class="muted">${esc(meta)}</span>`:''}</div>${body}</section>`;
 const button=(action,kind,id,label)=>{const slot=action==='candidates'?state.coverage.find(c=>c.id===id):null;return slot&&!M.coverageGaps(state,slot).length?'<span class="muted">Coverage filled</span>':`<button type="button" data-action="${action}" data-kind="${kind}" data-id="${esc(id)}">${label}</button>`;};
-const actions=(kind,r)=>{const retained=r.inspectionId||r.chemistryActionId||(kind==='tasks'&&state.taskupdates.some(u=>u.taskId===r.id))||(kind==='documents'&&r.fileId&&state.taskupdates.some(u=>u.fileId===r.fileId))||(kind==='chemistry'&&state.chemistryactions.some(a=>a.readingId===r.id));return `${kind==='chemistry'?`<button type="button" data-chemistry-detail="${esc(r.id)}">Review reading</button>`:''} ${canWrite(kind)?button('edit',kind,r.id,'Edit'):''} ${canDelete(kind)?retained?'<span class="muted">History retained</span>':button('delete',kind,r.id,'Delete'):''}`;};
+const actions=(kind,r)=>{const retained=kind==='closures'||r.inspectionId||r.chemistryActionId||(kind==='tasks'&&state.taskupdates.some(u=>u.taskId===r.id))||(kind==='documents'&&r.fileId&&state.taskupdates.some(u=>u.fileId===r.fileId))||(kind==='chemistry'&&state.chemistryactions.some(a=>a.readingId===r.id));return `${kind==='chemistry'?`<button type="button" data-chemistry-detail="${esc(r.id)}">Review reading</button>`:''} ${canWrite(kind)?button('edit',kind,r.id,'Edit'):''} ${canDelete(kind)?retained?'<span class="muted">History retained</span>':button('delete',kind,r.id,'Delete'):''}`;};
 function form(kind,createLabel='Add record'){
   if(!canWrite(kind))return '';
   const record=editing?.kind===kind?state[kind].find(r=>r.id===editing.id):null;
@@ -130,7 +130,7 @@ function render({employeeFresh=false}={}){
   patternDraft=null;
   const page=location.hash.slice(1)||'dashboard';$('#content').dataset.view=page;if(page!=='onboarding')AquaOnboarding.advanced=false;
   if(user.role==='employee'&&!page.startsWith('my-')&&page!=='alerts'&&page!=='settings'){location.hash='my-dashboard';return;}
-  if(user.role!=='employee'&&!['bathers','training','dashboard','tasks','reports','documents','inventory','inspections','staff','operations','settings','incidents','people','alerts','onboarding','schedule','recommendations','recurring'].includes(page)){location.hash='dashboard';return;}
+  if(user.role!=='employee'&&!['bathers','training','closures','dashboard','tasks','reports','documents','inventory','inspections','staff','operations','settings','incidents','people','alerts','onboarding','schedule','recommendations','recurring'].includes(page)){location.hash='dashboard';return;}
   document.title=`AquaOps • ${page[0].toUpperCase()+page.slice(1)}`;
   document.querySelectorAll('nav a').forEach(a=>{const active=a.hash==='#'+page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   renderAccount();
@@ -145,6 +145,7 @@ function render({employeeFresh=false}={}){
   if(page==='schedule'){if(isSupervisor())AquaPortal.managerSchedule();else $('#content').innerHTML=card('Restricted','Supervisor access required.');return;}
   if(page==='bathers'){$('#content').innerHTML=Daybook.bathers();return;}
   if(page==='training'){$('#content').innerHTML=isSupervisor()?Daybook.training():card('Restricted','Supervisor access required.');return;}
+  if(page==='closures'){$('#content').innerHTML=Daybook.closures();return;}
   let html='';
   if(page==='dashboard'){
     html=dashboard();
