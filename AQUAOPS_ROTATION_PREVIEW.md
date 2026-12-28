@@ -43,6 +43,10 @@ Every save, update and discard is written to the audit log. Drafts are superviso
 
 The planner also lists every shift in the displayed schedule with a **Published** or **No rotation** marker, so a supervisor can see which shifts still need one before opening them one at a time. Each row has a **Plan this shift** button that moves the planner to that shift, so the supervisor does not have to find it in the calendar first. The marker reflects the publications in the workspace, not a staffing judgement.
 
+### Printing a published rotation
+
+`GET /api/scheduling/rotations/publications/:id/pdf` returns the published rotation as a one-page A4 sheet: the title, the facility area and window, the stands with times and names, the breaks, any recorded coverage gaps, and who published it. The planner offers the same sheet as a **PDF** link on a published draft in the saved list. The sheet is supervisor-only, is never cached, and is built from the publication rather than recomputed, so it matches what employees see.
+
 Publishing a rotation never edits the saved roster: shifts, coverage requirements and qualifications stay exactly as they were.
 
 ## API contract
