@@ -1,0 +1,6 @@
+.day-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:14px}
+.day-strip>div,.today-list{background:white;border:1px solid #d7e2ef;border-radius:14px;padding:18px}
+.day-strip strong{display:block;font-size:clamp(1.6rem,2.6vw,2.3rem);line-height:1.25}
+.today-list{margin:14px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-height:16rem;overflow:auto}
+.today-list h2{margin:0 1rem 0 0}
+.today-list button{white-space:normal;text-align:left;overflow-wrap:anywhere}

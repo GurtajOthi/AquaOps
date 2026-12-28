@@ -1,0 +1,43 @@
+'use strict';
+const Daybook = (() => {
+  const model = typeof module === 'object' ? require('./model') : M;
+  function summary(s, date, now = Date.now()) {
+    const start = date + 'T00:00', end = date + 'T24:00';
+    const overlaps = r => r.start < end && r.end > start;
+    const roles = new Map(s.staff.map(p => [p.id, p.role]));
+    const guards = new Set(s.shifts.filter(r => overlaps(r) && /guard/i.test(r.position || roles.get(r.staffId))).map(r => r.staffId));
+    const gaps = s.coverage.filter(overlaps).flatMap(r => model.coverageGaps(s,r).filter(overlaps).map(g => ({...g,rule:r})));
+    const due = s.tasks.filter(t => t.status !== 'Completed' && t.due && t.due <= date).sort((a,b)=>a.due.localeCompare(b.due));
+    const reading = model.latestChemistry(s), timing = model.chemistryRecency(s,now);
+    const limits = s.thresholds.length + (s.chemistryParameters || []).filter(p=>p.active).length;
+    const issues = model.chemistryAlerts(s,reading);
+    const chemistry = !reading ? 'No reading' : !limits ? 'No limits' : issues.length ? 'Review limits' :
+      timing.future || timing.overdue || s.thresholds.some(t=>!Number.isFinite(reading[t.measurement])) ? 'Review reading' :
+      !(s.thresholds.length || reading.additional?.some(r=>s.chemistryParameters?.some(p=>p.active && p.id===r.parameterId))) ? 'No match' : 'Within limits';
+    return {guards:guards.size,gaps,due,overdue:due.filter(t=>t.due<date).length,reading,chemistry,issues};
+  }
+
+  function dashboard() {
+    const date = AquaFormat.day(new Date());
+    const d = summary(state,date);
+    const stat = (name,value,tone='') => `<div class="${tone}"><strong>${value}</strong>${name}</div>`;
+    const todo = [
+      ...d.gaps.map(g => {
+        const label = esc(g.rule.location+' · '+AquaFormat.dateTime(g.start)+' · '+g.missing+' short');
+        return isSupervisor() ? button('candidates','coverage',g.rule.id,label) : '<span>'+label+'</span>';
+      }),
+      ...d.due.map(t=>button('progress','tasks',t.id,esc(t.name+' · '+AquaFormat.date(t.due)))),
+    ];
+    if (d.chemistry !== 'Within limits') todo.push(d.reading ?
+      `<button data-chemistry-detail="${esc(d.reading.id)}">Chemistry · ${d.chemistry}</button>` : '<a href="#operations">Record chemistry</a>');
+    return `<section class="day-strip" aria-label="Today’s figures">
+      ${stat('Guards scheduled today',d.guards)}
+      ${stat('Coverage gaps',d.gaps.length,d.gaps.length?'critical':'ok')}
+      ${stat('Overdue tasks',d.overdue,d.overdue?'critical':'ok')}
+      ${stat('Latest chemistry',d.chemistry,d.issues.length?'critical':d.chemistry==='Within limits'?'ok':'warning')}
+      </section><section class="today-list"><h2>Today · ${esc(AquaFormat.date(date))}</h2>
+      ${todo.length?todo.join(''):'No items due.'}</section>`;
+  }
+  return {summary,dashboard};
+})();
+if (typeof module === 'object') module.exports = Daybook;
