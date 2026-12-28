@@ -1,0 +1,33 @@
+name: Keep the hosted demo awake
+
+# The free Render instance sleeps after about fifteen minutes without traffic and
+# then answers 503 while it boots. A light ping every ten minutes keeps it warm
+# during the day so a visitor following a link does not land on a cold start.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-demo-awake
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Request the demo landing page
+        run: |
+          url="https://aquaops-demo.onrender.com/"
+          for attempt in 1 2 3; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 90 "$url" || echo 000)
+            echo "attempt $attempt: HTTP $code"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 30
+          done
+          echo "The demo did not answer with 200; it may be mid-deploy."
+          exit 1
