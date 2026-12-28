@@ -9,7 +9,7 @@ const M=require('../frontend/model');
 const derive=promisify(scrypt), sha=s=>createHash('sha256').update(s).digest('hex');
 const fail=(code,message)=>{const e=Error(message);e.status=code;throw e;};
 const roles=['admin','manager','operator','viewer','employee'];
-const operational=['tasks','reports','inventory','chemistry','chemistryactions','equipment','facility'];
+const operational=['bathers','tasks','reports','inventory','chemistry','chemistryactions','equipment','facility'];
 const supervisor=user=>['admin','manager'].includes(user.role);
 const restrictedDocument=d=>d.access==='Supervisors'||String(d.category).trim().toLowerCase()==='incident records';
 const collections=[...Object.keys(M.schemas),'adjustments','inspections','taskupdates','assignments'];
@@ -77,6 +77,21 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
     if(['chemistry','templates','equipment'].includes(kind)&&record.area&&record.area!==old?.area&&!M.operationalAreas(load().state).includes(record.area))fail(400,'Choose a reviewed facility pool / area, or leave it unassigned.');
     if(['shifts','coverage'].includes(kind)){const position=input.position??old?.position;if(position)record.position=position;}
     if(kind==='tasks'){record.maintenanceCategory=input.maintenanceCategory??old?.maintenanceCategory??'';if(record.maintenanceCategory&&record.maintenanceCategory!==old?.maintenanceCategory&&!load().state.facilityConfig?.maintenanceCategories.includes(record.maintenanceCategory))fail(400,'Choose a configured maintenance category.');}
+    if(kind==='facility'){
+      if(!supervisor(user)&&input.batherLimit!==undefined&&input.batherLimit!==(old?.batherLimit??''))fail(403,'Supervisor access required.');
+      record.batherLimit=input.batherLimit??old?.batherLimit??'';
+    }
+    if(kind==='bathers'){
+      if(input.review===true){
+        if(!supervisor(user))fail(403,'Supervisor access required.');
+        if(!old||old.reviewedBy)fail(409,'Choose a pending count.');
+        return {...old,reviewedBy:user.username,reviewedAt:new Date().toISOString()};
+      }
+      const s=load().state;
+      const day=require('../frontend/format').day(Date.now(),{zone:s.facilityProfile?.timezone});
+      if(record.date>day)fail(400,'Choose today or an earlier day.');
+      record.limit=old && old.date===record.date ? old.limit : s.facility[0]?.batherLimit??'';
+    }
     if(kind==='staff')record.status=input.status||old?.status||'Active';
     if(['chemistry','reports','chemistryactions','incidents'].includes(kind)){record.recordedAt=old?old.recordedAt:new Date().toISOString();record.legacyTime=old?.legacyTime||'';}
     record.createdBy=old?(old.createdBy||''):user.username;
@@ -295,6 +310,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
           if(['shifts','coverage'].includes(kind)&&old?.seriesId)fail(409,'Use Schedule → Recurring scheduling to review and publish occurrence or series changes.');
           let record=null;
           if(req.method==='DELETE'){
+            if(kind==='bathers')fail(409,'Retain count history.');
             if(kind==='templates'&&db.prepare("SELECT id FROM inspection_drafts WHERE templateId=? AND status='Draft' LIMIT 1").get(id))fail(409,'Retain checklists with saved inspection drafts. Submit or archive those drafts first.');
             if(kind==='staff'&&(db.prepare('SELECT staffId FROM employee_profiles WHERE staffId=?').get(id)||db.prepare("SELECT id FROM certification_reminders WHERE json_extract(body,'$.staffId')=? LIMIT 1").get(id)||db.prepare('SELECT userId FROM account_staff WHERE staffId=?').get(id)||db.prepare('SELECT taskId FROM task_staff WHERE staffId=? LIMIT 1').get(id)||db.prepare("SELECT id FROM portal_requests WHERE json_extract(body,'$.staffId')=? LIMIT 1").get(id)||state.schedulingPolicy?.eligibility.some(p=>p.staffId===id)||state.inspections.some(i=>i.staffId===id)||state.shifts.some(s=>s.staffId===id)||state.qualifications.some(s=>s.staffId===id)||state.availability.some(s=>s.staffId===id)))fail(409,'Retain linked employee history. Mark this employee inactive instead.');
             if(kind==='tasks'&&(db.prepare('SELECT id FROM task_reviews WHERE taskId=? LIMIT 1').get(id)||old.inspectionId||old.chemistryActionId||state.taskupdates.some(u=>u.taskId===id)))fail(409,'Tasks with corrective actions or progress history must be completed or reopened, not deleted.');

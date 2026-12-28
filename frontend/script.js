@@ -14,7 +14,7 @@ const when=r=>r.recordedAt?AquaFormat.dateTime(r.recordedAt):`${AquaFormat.time(
 const chemistryWhen=r=>M.chemistryTimestamp(r)===null?'Unknown measurement/save date':`${r.measuredAt?'Measured':'Saved'}: ${AquaFormat.dateTime(r.measuredAt||r.recordedAt)}`;
 const sourceTime=(kind,r)=>kind==='chemistry'?(M.chemistryTimestamp(r)===null?null:new Date(M.chemistryTimestamp(r)).toISOString()):r.recordedAt||r.updatedAt||null;
 const isSupervisor=()=>user&&['admin','manager'].includes(user.role);
-const canWrite=kind=>user&&user.role!=='viewer'&&(user.role!=='operator'||['tasks','reports','inventory','chemistry','chemistryactions','equipment','facility','inspections','incidents'].includes(kind));
+const canWrite=kind=>user&&user.role!=='viewer'&&(user.role!=='operator'||['bathers','tasks','reports','inventory','chemistry','chemistryactions','equipment','facility','inspections','incidents'].includes(kind));
 const canDelete=kind=>kind!=='chemistryactions'&&canWrite(kind)&&(user.role!=='operator'||kind==='tasks');
 async function api(url,method='GET',data){
   const epoch=sessionEpoch;
@@ -73,7 +73,7 @@ const actions=(kind,r)=>{const retained=r.inspectionId||r.chemistryActionId||(ki
 function form(kind,createLabel='Add record'){
   if(!canWrite(kind))return '';
   const record=editing?.kind===kind?state[kind].find(r=>r.id===editing.id):null;
-  return `<form data-kind="${kind}" data-id="${esc(record?.id||'')}" class="editor"><p class="form-required-hint">Required fields are marked * or identified in the label.</p>${kind==='chemistry'?'<p class="muted chemistry-help">Enter observed measurement time for an earlier reading when known. Blank keeps the measurement time unknown; history sorts it by the separate save timestamp. Recorded civil time is retained. Saved time and user remain in history; readings are not automatically verified.</p>':''}${Object.entries(M.schemas[kind]).filter(([key])=>!(kind==='facility'&&key==='chemistryInterval'&&!isSupervisor())).map(([key,[label,type,required,min,max]])=>{
+  return `<form data-kind="${kind}" data-id="${esc(record?.id||'')}" class="editor"><p class="form-required-hint">Required fields are marked * or identified in the label.</p>${kind==='chemistry'?'<p class="muted chemistry-help">Enter observed measurement time for an earlier reading when known. Blank keeps the measurement time unknown; history sorts it by the separate save timestamp. Recorded civil time is retained. Saved time and user remain in history; readings are not automatically verified.</p>':''}${Object.entries(M.schemas[kind]).filter(([key])=>!(kind==='facility'&&['batherLimit','chemistryInterval'].includes(key)&&!isSupervisor())).map(([key,[label,type,required,min,max]])=>{
     const v=record?.[key]??'', attrs=`name="${key}" ${required&&!(kind==='shifts'&&!record&&key==='staffId')?'required':''}`;
     let input;
     if(['chemistry','templates','equipment'].includes(kind)&&key==='area')input=`<select ${attrs}><option value="">Facility / area not recorded</option>${[...new Set([...M.operationalAreas(state),...(v?[v]:[])])].map(area=>`<option value="${esc(area)}" ${area===v?'selected':''}>${esc(area)}</option>`).join('')}</select>`;
@@ -128,7 +128,7 @@ function render({employeeFresh=false}={}){
   patternDraft=null;
   const page=location.hash.slice(1)||'dashboard';$('#content').dataset.view=page;if(page!=='onboarding')AquaOnboarding.advanced=false;
   if(user.role==='employee'&&!page.startsWith('my-')&&page!=='alerts'&&page!=='settings'){location.hash='my-dashboard';return;}
-  if(user.role!=='employee'&&!['dashboard','tasks','reports','documents','inventory','inspections','staff','operations','settings','incidents','people','alerts','onboarding','schedule','recommendations','recurring'].includes(page)){location.hash='dashboard';return;}
+  if(user.role!=='employee'&&!['bathers','dashboard','tasks','reports','documents','inventory','inspections','staff','operations','settings','incidents','people','alerts','onboarding','schedule','recommendations','recurring'].includes(page)){location.hash='dashboard';return;}
   document.title=`AquaOps • ${page[0].toUpperCase()+page.slice(1)}`;
   document.querySelectorAll('nav a').forEach(a=>{const active=a.hash==='#'+page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   renderAccount();
@@ -141,6 +141,7 @@ function render({employeeFresh=false}={}){
   if(page==='onboarding'){if(isSupervisor())AquaPortal.loadOnboarding();else $('#content').innerHTML=card('Restricted','Supervisor access required.');return;}
   if(page==='recurring'){if(isSupervisor())AquaRecurring.load();else $('#content').innerHTML=card('Restricted','Supervisor access required.');return;}
   if(page==='schedule'){if(isSupervisor())AquaPortal.managerSchedule();else $('#content').innerHTML=card('Restricted','Supervisor access required.');return;}
+  if(page==='bathers'){$('#content').innerHTML=Daybook.bathers();return;}
   let html='';
   if(page==='dashboard'){
     html=dashboard();

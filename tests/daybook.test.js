@@ -13,3 +13,14 @@ test('today counts distinct guards across midnight, due work and missing chemist
   s.thresholds=[{measurement:'ph',minimum:7,maximum:8}];
   assert.equal(D.summary(s,'2026-10-03').chemistry,'Review limits');
 });
+
+test('daily totals upgrade older workspaces and reject duplicate days or fractional counts',()=>{
+  const old=M.blank();delete old.bathers;
+  const s=M.upgrade(old);
+  s.bathers.push({id:'first',date:'2026-10-01',count:52,limit:50,notes:''});
+  assert.equal(M.upgrade(s).bathers[0].limit,50);
+  s.bathers.push({...s.bathers[0],id:'second'});
+  assert.throws(()=>M.validate(s),/existing count/);
+  s.bathers.pop();s.bathers[0].count=1.5;
+  assert.throws(()=>M.validate(s),/whole/);
+});

@@ -15,6 +15,7 @@ const AquaPortal={
       routes.push(['operations','Chemistry Logs'],['operations','Equipment'],['staff','Certifications']);
       if(isSupervisor())routes.push(['recurring','Recurring shifts']);
     }
+    if(!employee) routes.push(['bathers','Daily bathers']);
     routes.push(['alerts','Alerts'],['settings','Settings']);
     const nav=$('.nav-links');
     nav.innerHTML='<button type="button" aria-controls="section-links" aria-expanded="false" id="section-menu">Menu</button><div id="section-links">'+links(routes)+'</div>';

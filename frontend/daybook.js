@@ -38,6 +38,27 @@ const Daybook = (() => {
       </section><section class="today-list"><h2>Today · ${esc(AquaFormat.date(date))}</h2>
       ${todo.length?todo.join(''):'No items due.'}</section>`;
   }
-  return {summary,dashboard};
+  function bathers(){
+    const limit=state.facility[0]?.batherLimit;
+    const rows=[...state.bathers].sort((a,b)=>b.date.localeCompare(a.date));
+    return card('Daily bathers',`<p>One total per facility day. Current maximum: ${limit||'not configured'}. <a href="#operations">Facility settings</a></p>`+
+      form('bathers','Save daily count')+pagedTable('bathers',['Day','Total / saved limit','Check','Notes','Supervisor review','Actions'],rows,r=>{
+        const over=r.limit && r.count>r.limit;
+        const review=r.reviewedBy?esc(r.reviewedBy)+' · '+esc(AquaFormat.dateTime(r.reviewedAt)):
+          isSupervisor()?`<button data-count-review="${esc(r.id)}">Mark reviewed</button>`:'Pending';
+        return `<tr><td>${esc(AquaFormat.date(r.date))}</td><td>${r.count} / ${r.limit||'—'}</td><td>${!r.limit?'No limit':over?'Above maximum':'Within limit'}</td>
+          <td>${esc(r.notes)}</td><td>${review}</td><td>${canWrite('bathers')?button('edit','bathers',r.id,'Edit'):''}</td></tr>`;
+      }));
+  }
+  return {summary,bathers,dashboard};
 })();
 if (typeof module === 'object') module.exports = Daybook;
+
+if(typeof document!=='undefined') document.addEventListener('click',async event=>{
+  const review=event.target.closest('[data-count-review]');
+  if(!review||busy||hasUnsavedChanges())return;
+  try{
+    await mutate('/api/records/bathers/'+review.dataset.countReview,'PUT',{record:{review:true}});
+    render();
+  }catch(e){notice(e.message);}
+});
