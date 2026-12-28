@@ -37,3 +37,11 @@ body .app{font-size:16px}
  #section-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  #section-links a{white-space:normal;overflow-wrap:anywhere;min-height:40px}
 }
+.guard-home{display:none}
+@media(max-width:840px){
+ .guard-home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+ .guard-home a{padding:14px;background:white;border:1px solid #d7e2ef;border-radius:10px;overflow-wrap:anywhere}
+ .guard-home strong{display:block;color:#142f4a;margin-bottom:5px}
+ .employee-welcome .employee-shortcuts{display:none}
+}
+@media(max-width:370px){.guard-home{grid-template-columns:1fr}}

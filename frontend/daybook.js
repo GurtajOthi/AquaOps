@@ -95,7 +95,31 @@ const Daybook = (() => {
     return card('Pool closure log','<p>Record facility-local times. Edit an open entry to document checks and reopening. This log does not authorize reopening or change equipment status.</p>'+
       (isSupervisor()?form('closures','Record closure'):'')+recordTable('closures',rows));
   }
-  return {summary,closures,saturation,lsiPanel,totals,training,bathers,dashboard};
+  function guardDay(d,now=new Date()){
+    const format=typeof module==='object'?require('./format'):AquaFormat;
+    const zone=d.timezone||undefined, date=format.day(now,{zone});
+    const clock=new Intl.DateTimeFormat('en-GB',{timeZone:zone,hourCycle:'h23',hour:'2-digit',minute:'2-digit'});
+    const at=date+'T'+clock.format(now);
+    const current=(d.rotations||[]).flatMap(r=>[
+      ...r.stands.map(s=>({...s,label:s.zoneName})),
+      ...r.breaks.map(s=>({...s,label:'Break'}))
+    ]).filter(s=>s.start<=at&&at<s.end);
+    const station=current.length>1?'Conflicting rotations · check with supervisor':current[0]?.label||'No published station now';
+    const next=d.shifts.filter(s=>s.start>at).sort((a,b)=>a.start.localeCompare(b.start))[0];
+    const checks=d.permissions.inspections?d.templates.filter(t=>t.nextDue&&t.nextDue<=date):[];
+    const expiring=model.currentQualifications(d).filter(q=>Date.parse(q.expiry)-Date.parse(date)<=30*86400000);
+    return {station,next,checks,expiring,date};
+  }
+  function guardHome(d){
+    const {station,next,checks,expiring,date}=guardDay(d);
+    return `<section class="guard-home" aria-label="Guard workday">
+      <a href="#my-schedule"><strong>Current station</strong>${esc(station)}</a>
+      <a href="#my-schedule"><strong>Next shift</strong>${next?esc(next.location+' · '+AquaFormat.dateTime(next.start)):'No upcoming shift'}</a>
+      ${d.permissions.inspections?`<a href="#my-operations"><strong>${checks.length} checklists due</strong>${checks.map(t=>esc(t.name)).join(' · ')||'View daily operations'}</a>`:''}
+      <a href="#my-certifications"><strong>Certification expiry</strong>${expiring.map(q=>esc(q.name+(q.expiry<date?' expired ':' expires ')+AquaFormat.date(q.expiry))).join(' · ')||'No recorded expiries within 30 days'}</a>
+    </section>`;
+  }
+  return {summary,guardDay,guardHome,closures,saturation,lsiPanel,totals,training,bathers,dashboard};
 })();
 if (typeof module === 'object') module.exports = Daybook;
 

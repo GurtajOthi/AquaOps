@@ -73,3 +73,17 @@ test('closure history requires reopening evidence, ordered times and no overlapp
   s.closures[1].closed=c.reopened;
   M.validate(s);
 });
+
+test('guard day uses published personal breaks, local boundaries, expiry and permission-gated checks',()=>{
+  const d={timezone:'America/Toronto',shifts:[{start:'2026-11-03T14:00'}],
+    rotations:[{stands:[{start:'2026-11-03T12:00',end:'2026-11-03T13:00',zoneName:'Tower'}],
+      breaks:[{start:'2026-11-03T13:00',end:'2026-11-03T13:30'}]}],
+    permissions:{inspections:true},templates:[{nextDue:'2026-11-03'}],
+    qualifications:[{name:'Guard',expiry:'2026-11-25'}]};
+  const view=D.guardDay(d,new Date('2026-11-03T18:00Z'));
+  assert.deepEqual([view.station,view.checks.length,view.expiring.length,view.next.start],['Break',1,1,d.shifts[0].start]);
+  d.permissions.inspections=false;
+  const before=D.guardDay(d,new Date('2026-11-03T17:59Z'));
+  assert.equal(before.station,'Tower');
+  assert.equal(before.checks.length,0);
+});
