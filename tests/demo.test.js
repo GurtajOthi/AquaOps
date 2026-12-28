@@ -32,6 +32,15 @@ test('fictional demo generations, private roles, import isolation and recovered 
     const reset=await initializeDemo({root:demoRoot,reset:true});assert.notEqual(reset.dataDir,first.dataDir);assert.ok(fs.existsSync(path.join(first.dataDir,'aquaops.sqlite')));assert.equal(fs.existsSync(path.join(realDir,'demo-marker.json')),false);
   }finally{if(demo?.listening)await new Promise(r=>demo.close(r));await new Promise(r=>real.close(r));}
 });
+test('the seeded coverage offer stays valid at any hour of the day',()=>{
+  const {makeState,upcomingShift}=require('../tools/demo.cjs'),day=Date.parse('2026-12-28T00:00:00Z');
+  for(const hour of [0,6,8,11,12,13,16,20,23]){
+    const clock=day+hour*3600000,state=makeState(clock).state,target=upcomingShift(state,'demo-staff-0',clock);
+    assert.ok(target,'no shift was left to offer at '+hour+':00');
+    assert.ok(Date.parse(target.start)>clock,'the offered shift had already started at '+hour+':00');
+    assert.ok(state.shifts.some(s=>s.id===target.id&&s.staffId==='demo-staff-0'),'the offer must belong to the demo employee');
+  }
+});
 test('presentation generations reset independently without changing the retained normal demo',async()=>{
   const base=path.join(__dirname,'../test-data');fs.mkdirSync(base,{recursive:true});const root=fs.mkdtempSync(path.join(base,'presentation-isolation-')),normal=await initializeDemo({root}),manifest=fs.readFileSync(path.join(root,'current.json')),presentation=await initializeDemo({root:path.join(root,'presentation')});
   assert.notEqual(presentation.dataDir,normal.dataDir);const replay=await initializeDemo({root:path.join(root,'presentation'),reset:true});assert.notEqual(replay.dataDir,presentation.dataDir);assert.deepEqual(fs.readFileSync(path.join(root,'current.json')),manifest);assert.equal((await initializeDemo({root})).dataDir,normal.dataDir);assert.ok(fs.existsSync(path.join(presentation.dataDir,'aquaops.sqlite')));
