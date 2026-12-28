@@ -56,7 +56,12 @@ async function initializeDemo({root=defaultRoot,reset=false}={}){
     // instead of an empty planner. It goes through the same publish path a manager uses.
     const adminSession={cookie,csrf};
     await req('/api/login',{username:'demo.manager',password});
-    const anchor=seeded.state.shifts.find(shift=>shift.staffId==='demo-staff-0'&&Date.parse(shift.start)>Date.now())||seeded.state.shifts[0];
+    // Prefer the shift running right now, so the rotation is visible on the first visit
+    // whatever time the demo is opened; otherwise the next one, then the latest.
+    const nowMs=Date.now(),mine=seeded.state.shifts.filter(shift=>shift.staffId==='demo-staff-0');
+    const anchor=mine.find(shift=>Date.parse(shift.start)<=nowMs&&Date.parse(shift.end)>nowMs)
+      ||mine.filter(shift=>Date.parse(shift.start)>nowMs).sort((a,b)=>a.start.localeCompare(b.start))[0]
+      ||mine.slice().sort((a,b)=>b.start.localeCompare(a.start))[0]||seeded.state.shifts[0];
     const rotationDraft=await req('/api/scheduling/rotations',{clientKey:'demo-published-rotation',revision:result.revision,title:'Fictional demonstration rotation',anchorShiftId:anchor.id,plan:{start:anchor.start,end:anchor.end,zones:[{id:'z1',name:'Main pool deep end',minimum:1}],rows:[{id:'r1',kind:'stand',staffId:'demo-staff-0',start:anchor.start,end:anchor.end,zoneId:'z1'}]}});
     result=await req('/api/scheduling/rotations/'+rotationDraft.draft.id+'/publish',{version:rotationDraft.draft.version,revision:rotationDraft.revision});
     cookie=adminSession.cookie;csrf=adminSession.csrf;
