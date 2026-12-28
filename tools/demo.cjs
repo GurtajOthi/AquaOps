@@ -10,8 +10,8 @@ function canonicalPath(value){const candidate=path.resolve(value);let ancestor=c
 function within(candidate,parent){return candidate===parent||candidate.startsWith(parent+path.sep);}
 function resolveGeneration(root){const manifest=path.join(root,'current.json');if(!fs.existsSync(manifest))return null;const config=JSON.parse(fs.readFileSync(manifest,'utf8'));if(!/^run-[a-f0-9-]{36}$/.test(config.generation))throw Error('Invalid demo generation.');const dataDir=path.join(root,config.generation),marker=JSON.parse(fs.readFileSync(path.join(dataDir,'demo-marker.json'),'utf8'));if(marker.kind!=='aquaops-fictional-demo')throw Error('This directory is not an AquaOps demo.');return dataDir;}
 const local=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-function makeState(){
-  const state=M.blank();state.demo=true;const now=new Date(),at=now.toISOString(),date=local(now).slice(0,10),dateAt=(days,hour)=>{const d=new Date(now);d.setDate(d.getDate()+days);d.setHours(hour,0,0,0);return local(d);},meta={createdAt:at,updatedAt:at,createdBy:'demo.manager',updatedBy:'demo.manager'};
+function makeState(clock=Date.now()){
+  const state=M.blank();state.demo=true;const now=new Date(clock),at=now.toISOString(),date=local(now).slice(0,10),dateAt=(days,hour)=>{const d=new Date(now);d.setDate(d.getDate()+days);d.setHours(hour,0,0,0);return local(d);},meta={createdAt:at,updatedAt:at,createdBy:'demo.manager',updatedBy:'demo.manager'};
   const names=['Alex Morgan','Jordan Patel','Taylor Chen','Casey Brooks','Riley Singh','Morgan Ellis','Jamie Rivera','Cameron Lee','Avery Wilson','Quinn Parker','Reese Campbell','Skyler Bennett'];
   state.staff=names.map((name,i)=>({id:'demo-staff-'+i,name,role:i===0?'Head Lifeguard':i>8?'Aquatic Instructor':'Lifeguard',email:'employee'+i+'@aquaops.example.test',notes:'Fictional demonstration employee',status:'Active',...meta}));
   for(const [i,p] of state.staff.entries())for(const name of ['Lifeguard','First Aid'])state.qualifications.push({id:randomUUID(),staffId:p.id,name,expiry:i===10?date:new Date(now.getTime()+(i===11?12:365)*86400000).toISOString().slice(0,10),reference:'DEMO-NOT-A-CREDENTIAL-'+i,...meta});
@@ -51,6 +51,7 @@ async function initializeDemo({root=defaultRoot,reset=false}={}){
   const generation='run-'+randomUUID(),dataDir=path.join(absolute,generation);fs.mkdirSync(dataDir);fs.writeFileSync(path.join(dataDir,'demo-marker.json'),JSON.stringify({kind:'aquaops-fictional-demo',createdAt:new Date().toISOString()}));
   const server=createServer({dataDir});await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;let cookie='',csrf='';
   async function req(route,data){const r=await fetch(base+route,{method:'POST',headers:{Cookie:cookie,'Content-Type':'application/json','X-AquaOps-Client':'1','X-CSRF-Token':csrf},body:JSON.stringify(data)});if(r.headers.get('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];const body=await r.json();if(!r.ok)throw Error(body.error);if(body.csrf)csrf=body.csrf;return body;}
+  async function optional(route,data){try{return await req(route,data);}catch(error){console.warn('Demo seed skipped '+route+': '+error.message);return null;}}
   try{
     await req('/api/setup',{token:fs.readFileSync(path.join(dataDir,'setup-token.txt'),'utf8'),username:'demo.admin',name:'Demo Administrator',password});const seeded=makeState();let result=await req('/api/import',{revision:0,...seeded});
     await req('/api/users',{username:'demo.manager',name:'Demo Manager',role:'manager',password});
@@ -71,7 +72,14 @@ async function initializeDemo({root=defaultRoot,reset=false}={}){
     result=await req('/api/management/task-assignment',{revision:result.revision,taskId:'demo-task-0',staffId:'demo-staff-0'});
     result=await req('/api/tasks/demo-task-4/progress',{revision:result.revision,notes:'Fictional demonstration completion; not real facility evidence.',completion:100});
     await req('/api/management/permissions',{staffId:'demo-staff-0',chemistry:true,inspections:true});await req('/api/management/announcements',{title:'Welcome to the fictional demo',body:'Try scheduling, coverage offers and employee tasks. These are fictional records, never facility data.'});
-    const original={cookie,csrf},requestedShift=seeded.state.shifts.find(s=>s.staffId==='demo-staff-0'&&Date.parse(s.start)>Date.now())||seeded.state.shifts[0];await req('/api/login',{username:'demo.employee',password});await req('/api/employee/request',{kind:'Coverage',targetId:seeded.state.shifts[0].id,notes:'Fictional coverage request for demonstration'});await req('/api/employee/request',{kind:'Time off',start:requestedShift.start,end:requestedShift.end,notes:'Fictional pending time off'});cookie=original.cookie;csrf=original.csrf;
+    const original={cookie,csrf},upcoming=upcomingShift(seeded.state,'demo-staff-0',Date.now()),requestedShift=upcoming||seeded.state.shifts[0];
+    await req('/api/login',{username:'demo.employee',password});
+    // A coverage offer only exists for a shift that has not started yet, so this must hold at
+    // any hour. Both requests are fictional flavour: a refusal is logged and never stops the
+    // demo from booting, because the hosted demo re-seeds every time it starts.
+    if(upcoming)await optional('/api/employee/request',{kind:'Coverage',targetId:upcoming.id,notes:'Fictional coverage request for demonstration'});
+    await optional('/api/employee/request',{kind:'Time off',start:requestedShift.start,end:requestedShift.end,notes:'Fictional pending time off'});
+    cookie=original.cookie;csrf=original.csrf;
     const pending=path.join(absolute,generation+'.pending');fs.writeFileSync(pending,JSON.stringify({generation},null,2));fs.renameSync(pending,path.join(absolute,'current.json'));return {dataDir,created:true,accounts:['demo.admin','demo.manager','demo.employee'],password};
   }finally{await new Promise(r=>server.close(r));}
 }
@@ -82,4 +90,7 @@ if(require.main===module){const command=process.argv[2]||'init';Promise.resolve(
     server.listen(port,host,()=>console.log('FICTIONAL DEMO on http://'+host+':'+server.address().port+'\nAccounts: '+result.accounts.join(', ')+'\nFictional records only.'));
     for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(()=>process.exit(0)));
   }else console.log(JSON.stringify(result,null,2));}).catch(e=>{console.error(e.message);process.exitCode=1;});}
-module.exports={initializeDemo,resolveGeneration,makeState,password};
+function upcomingShift(state,staffId,clock=Date.now()){
+  return state.shifts.filter(s=>s.staffId===staffId&&Date.parse(s.start)>clock).sort((a,b)=>a.start.localeCompare(b.start))[0]||null;
+}
+module.exports={initializeDemo,resolveGeneration,makeState,upcomingShift,password};
