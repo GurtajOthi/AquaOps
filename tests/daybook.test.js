@@ -36,3 +36,13 @@ test('training counts each attendee once per session and validates roster links'
     assert.throws(()=>M.validate(s),/distinct/);
   }
 });
+
+test('LSI uses one snapshot and rejects missing, zero and incompatible units',()=>{
+  const r={ph:7.5,alkalinity:100,temperature:25,additional:[
+    {name:'TDS',unit:'mg/L',value:1000},{name:'Calcium hardness',unit:'ppm',value:250}]};
+  assert.equal(D.saturation(r).value.toFixed(2),'-0.09');
+  assert.equal(D.saturation({...r,alkalinity:0}).value,null);
+  r.additional[0].unit='mV';
+  assert.equal(D.saturation(r).value,null);
+  assert.equal(D.saturation({...r,additional:[]}).value,null);
+});

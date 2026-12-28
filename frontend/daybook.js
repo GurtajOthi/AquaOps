@@ -62,7 +62,34 @@ const Daybook = (() => {
       card('Total training hours by employee',table(['Staff member','Recorded training hours'],state.staff.map(p=>
         `<tr><td>${esc(p.name)}</td><td>${(hours.get(p.id)||0).toFixed(2)}</td></tr>`)));
   }
-  return {summary,totals,training,bathers,dashboard};
+  // TCEQ, Langelier Saturation Index, DAM-11 RTCR L1A student guide p.225.
+  // Use only snapshots on this reading; never substitute a later measurement.
+  function saturation(r){
+    function measurement(names,units){
+      const matches=(r.additional||[]).filter(x=>names.includes(x.name.trim().toLowerCase()));
+      if(matches.length!==1 || !units.includes(matches[0].unit.trim().toLowerCase().replaceAll('₃','3')))return null;
+      return matches[0].value;
+    }
+    const calcium=measurement(['calcium hardness','calcium hardness as caco3'],['ppm','mg/l','ppm as caco3','mg/l as caco3']);
+    const tds=measurement(['tds','total dissolved solids'],['mg/l','ppm']);
+    const {ph,temperature,alkalinity}=r;
+    let value=null;
+    if([calcium,tds,alkalinity].every(n=>Number.isFinite(n)&&n>0)&&Number.isFinite(temperature)&&temperature>-273&&Number.isFinite(ph)&&ph>=0&&ph<=14){
+      const a=(Math.log10(tds)-1)/10, b=34.55-13.12*Math.log10(temperature+273);
+      const c=Math.log10(calcium)-0.4, d=Math.log10(alkalinity);
+      value=ph-(9.3+a+b-c-d);
+    }
+    return {calcium,tds,value};
+  }
+  function lsiPanel(r){
+    const {calcium,tds,value}=saturation(r);
+    return `<section class="today-list"><h3>Langelier Saturation Index · calculation</h3>
+      <strong>${value===null?'Unavailable':value.toFixed(2)}</strong>
+      <p>pH ${r.ph} · ${r.temperature} °C · Alkalinity ${r.alkalinity} ppm as CaCO₃ · Calcium hardness ${calcium??'—'} ppm as CaCO₃ · TDS ${tds??'—'} ppm</p>
+      <p>Approximation using recorded alkalinity without stabilizer correction. Not a safety determination.</p>
+      ${value===null?'<p>Record positive alkalinity, Calcium hardness (as CaCO₃) and TDS on the same reading. Configure “Calcium hardness” and “TDS” as additional parameters in ppm or mg/L.</p>':''}</section>`;
+  }
+  return {summary,saturation,lsiPanel,totals,training,bathers,dashboard};
 })();
 if (typeof module === 'object') module.exports = Daybook;
 
