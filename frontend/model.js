@@ -4,7 +4,7 @@
   const schemas = {
     training: {date:['Training date','date',true],type:['Session',['In-service','Drill']],topic:['Topic','text',true],hours:['Hours','number',true,0.01,24],attendees:['Attendees','text',true]},
     bathers: {date:['Facility day','date',true],count:['Daily bather total','number',true,0,10000000],notes:['Review notes or corrective action','textarea']},
-    tasks: {name:['Task name','text',true],status:['Status',['Scheduled','Confirmed','In Progress','Completed']],priority:['Priority',['Normal','Low','High']],due:['Due date','date'],owner:['Assigned employee','text'],category:['Category',['Maintenance','Safety','Inspection','General']]},
+    tasks: {name:['Task name','text',true],status:['Status',['Scheduled','Confirmed','In Progress','Completed']],priority:['Priority',['Normal','Low','High']],due:['Due date','date'],repeatDays:['Maintenance repeat interval (days, optional)','number',false,1,3650],owner:['Assigned employee','text'],category:['Category',['Maintenance','Safety','Inspection','General']]},
     reports: {category:['Category',['Incident','Maintenance','Inspection']],title:['Title','text',true],owner:['Recorded by','text',true],notes:['Details','textarea',true]},
     documents: {name:['Document name','text',true],category:['Category','text',true],url:['Document URL (http or https)','url',true]},
     inventory: {name:['Supply or equipment','text',true],quantity:['Quantity','number',true,0],unit:['Unit','text',true],threshold:['Restock threshold','number',true,0]},
@@ -48,7 +48,7 @@
         if(!row || !validId(row.id) || ids.has(row.id)) throw Error(`Invalid ${kind} ID.`); ids.add(row.id);
         for(const [key,[label,type,required,min,max]] of Object.entries(schema)){
           const v=row[key];
-          if(v===undefined&&((key==='area'&&['chemistry','templates','equipment'].includes(kind))||key==='requirements'||(kind==='staff'&&key==='status')||(kind==='chemistry'&&key==='measuredAt')||(kind==='facility'&&['batherLimit','chemistryInterval'].includes(key))))continue;
+          if(v===undefined&&((kind==='tasks'&&key==='repeatDays')||(key==='area'&&['chemistry','templates','equipment'].includes(kind))||key==='requirements'||(kind==='staff'&&key==='status')||(kind==='chemistry'&&key==='measuredAt')||(kind==='facility'&&['batherLimit','chemistryInterval'].includes(key))))continue;
           if(Array.isArray(type)){if(!type.includes(v)) throw Error(`Invalid ${label}.`);}
           else if(type==='number'){if(v===''&&!required)continue;if(typeof v!=='number'||!Number.isFinite(v)||(min!==undefined&&v<min)||(max!==undefined&&v>max)) throw Error(`Invalid ${label}.`);}
           else {if(typeof v!=='string'||v.length>10000||(required&&!v.trim()&&!(kind==='documents'&&key==='url'&&typeof row.fileId==='string'))) throw Error(`Invalid ${label}.`);
@@ -73,6 +73,8 @@
         if(['shifts','coverage'].includes(kind)){if(row.seriesId!==undefined&&!validId(row.seriesId))throw Error('Invalid schedule series identity.');if(row.recurring!==undefined&&typeof row.recurring!=='boolean')throw Error('Invalid recurrence marker.');if(row.position!==undefined&&(typeof row.position!=='string'||!row.position.trim()||row.position.length>150))throw Error('Invalid scheduling position.');if(row.scheduleStatus!==undefined&&row.scheduleStatus!=='Published')throw Error('Only published assignments belong in operational schedules.');}
         if(['chemistry','templates'].includes(kind)&&row.area!==undefined&&(typeof row.area!=='string'||row.area.length>150))throw Error('Invalid operational pool / area.');
         if(kind==='equipment'&&((row.archived!==undefined&&typeof row.archived!=='boolean')||(row.area!==undefined&&(typeof row.area!=='string'||row.area.length>150))))throw Error('Invalid equipment configuration.');
+        if(kind==='tasks'&&row.repeatDays && (row.category!=='Maintenance'||!row.due||!Number.isInteger(row.repeatDays)))throw Error('Repeating maintenance needs a due date and a whole number of days.');
+        if(kind==='tasks'&&row.previousMaintenance!==undefined&&(!validId(row.previousMaintenance)||row.previousMaintenance===row.id||!s.tasks.some(t=>t.id===row.previousMaintenance)))throw Error('Retain the previous maintenance task.');
         if(kind==='tasks'&&row.maintenanceCategory!==undefined&&(typeof row.maintenanceCategory!=='string'||row.maintenanceCategory.length>150))throw Error('Invalid maintenance category.');
         if(kind==='tasks'&&row.equipmentId!==undefined&&(typeof row.equipmentId!=='string'||(row.equipmentId&&!s.equipment.some(e=>e.id===row.equipmentId))))throw Error('Select existing equipment for this maintenance task.');
         if(kind==='chemistry'&&row.additional!==undefined){if(!Array.isArray(row.additional)||row.additional.length>30||new Set(row.additional.map(r=>r?.parameterId)).size!==row.additional.length)throw Error('Invalid additional measurement list.');for(const r of row.additional)if(!r||!validId(r.parameterId)||typeof r.name!=='string'||!r.name.trim()||r.name.length>150||typeof r.unit!=='string'||!r.unit.trim()||r.unit.length>40||![r.value,r.minimum,r.maximum].every(Number.isFinite)||r.minimum>r.maximum||typeof r.notes!=='string'||r.notes.length>2000)throw Error('Invalid saved additional measurement snapshot.');}

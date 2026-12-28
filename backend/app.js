@@ -44,6 +44,16 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
   const audit=(actor,action,before,after)=>db.prepare('INSERT INTO audit(at,actor,action,before,after) VALUES(?,?,?,?,?)').run(new Date().toISOString(),actor,action,before==null?null:JSON.stringify(before),after==null?null:JSON.stringify(after));
   function transaction(fn){db.exec('BEGIN IMMEDIATE');try{const context=requestContext.getStore();if(context?.user){const current=session(context.req);if(!current||current.id!==context.user.id||current.role!==context.user.role)fail(401,'Your account or session changed. Sign in again before saving.');}const value=fn();db.exec('COMMIT');return value;}catch(e){db.exec('ROLLBACK');throw e;}}
   function save(next,revision,user,action,before,after){
+    if(['POST tasks','PUT tasks','Record task progress','Employee task progress'].includes(action) &&
+       after?.status==='Completed' && before?.status!=='Completed'){
+      const source=next.tasks.find(t=>t.id===(before?.id||after.id));
+      if(source?.repeatDays)M.validate(next);
+      const follow=require('./maintenance').nextMaintenance(next.tasks,source,user.username);
+      if(follow){
+        next.tasks.push(follow);
+        audit(user.username,'Schedule repeating maintenance',source,follow);
+      }
+    }
     M.validate(next);
     const result=db.prepare('UPDATE workspace SET body=?,revision=revision+1 WHERE id=1 AND revision=?').run(JSON.stringify(next),revision);
     if(!result.changes)fail(409,'Another user changed the workspace. Refresh data before retrying; your form has been kept.');
@@ -76,6 +86,10 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
     for(const key of Object.keys(M.schemas[kind]))record[key]=input[key]??(key==='area'?old?.area||'':'');
     if(['chemistry','templates','equipment'].includes(kind)&&record.area&&record.area!==old?.area&&!M.operationalAreas(load().state).includes(record.area))fail(400,'Choose a reviewed facility pool / area, or leave it unassigned.');
     if(['shifts','coverage'].includes(kind)){const position=input.position??old?.position;if(position)record.position=position;}
+    if(kind==='tasks'){
+      record.repeatDays=input.repeatDays??old?.repeatDays??'';
+      if(old?.previousMaintenance)record.previousMaintenance=old.previousMaintenance;
+    }
     if(kind==='tasks'){record.maintenanceCategory=input.maintenanceCategory??old?.maintenanceCategory??'';if(record.maintenanceCategory&&record.maintenanceCategory!==old?.maintenanceCategory&&!load().state.facilityConfig?.maintenanceCategories.includes(record.maintenanceCategory))fail(400,'Choose a configured maintenance category.');}
     if(kind==='facility'){
       if(!supervisor(user)&&input.batherLimit!==undefined&&input.batherLimit!==(old?.batherLimit??''))fail(403,'Supervisor access required.');

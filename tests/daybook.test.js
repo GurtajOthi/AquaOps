@@ -46,3 +46,17 @@ test('LSI uses one snapshot and rejects missing, zero and incompatible units',()
   assert.equal(D.saturation(r).value,null);
   assert.equal(D.saturation({...r,additional:[]}).value,null);
 });
+
+test('maintenance recurrence preserves cadence without copying evidence or duplicating a successor',()=>{
+  const {nextMaintenance}=require('../backend/maintenance');
+  const s=M.blank(),t={id:'t',name:'Backwash',owner:'',category:'Maintenance',priority:'Normal',due:'2028-02-01',status:'Completed',repeatDays:30};
+  s.tasks=[t];
+  const next=nextMaintenance(s.tasks,t,'reviewer');
+  assert.equal(next.due,'2028-03-02');
+  assert.equal(next.status,'Scheduled');
+  s.tasks.push(next);
+  assert.equal(nextMaintenance(s.tasks,t,'reviewer'),null);
+  assert.equal(D.summary(M.validate(s),'2028-03-03').overdue,1);
+  t.repeatDays=1.5;
+  assert.throws(()=>M.validate(s),/whole/);
+});

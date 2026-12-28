@@ -26,7 +26,7 @@ const Daybook = (() => {
         const label = esc(g.rule.location+' · '+AquaFormat.dateTime(g.start)+' · '+g.missing+' short');
         return isSupervisor() ? button('candidates','coverage',g.rule.id,label) : '<span>'+label+'</span>';
       }),
-      ...d.due.map(t=>button('progress','tasks',t.id,esc(t.name+' · '+AquaFormat.date(t.due)))),
+      ...d.due.map(t=>button('progress','tasks',t.id,esc(t.name+' · '+AquaFormat.date(t.due)+(t.repeatDays?' · every '+t.repeatDays+' days':'')))),
     ];
     if (d.chemistry !== 'Within limits') todo.push(d.reading ?
       `<button data-chemistry-detail="${esc(d.reading.id)}">Chemistry · ${d.chemistry}</button>` : '<a href="#operations">Record chemistry</a>');
