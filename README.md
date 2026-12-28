@@ -45,11 +45,11 @@ Shift recommendations are deterministic, not generative AI. An accepted offer do
 <details>
 <summary>See the mobile employee portal</summary>
 
-<img src="docs/portfolio/employee.png" width="390" alt="Fictional employee portal showing the next shift, announcements, and workday actions">
+<img src="docs/portfolio/employee.png" width="390" alt="Fictional employee portal showing station, shift, checklists and certification reminders">
 
 </details>
 
-The manager view links today’s gaps and tasks to their records. The employee image shows an earlier fictional build. Run the demo above to see the current build.
+The manager view links today’s gaps and tasks to their records. On phones, guards can check their current station, next shift, due checklists and certificate expiries. Both views use fictional data.
 
 ## Architecture
 

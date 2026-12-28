@@ -8,7 +8,7 @@
 :root{--ops-accent:#075fae;--ops-ok:#087251;--ops-warning:#905600;--ops-critical:#b32132}
 body .app{font-size:16px}
 .app a,.app a:hover,.app a:visited{text-decoration:none!important}
-.app main a:not(.btn){color:var(--ops-accent);font-weight:650}
+.app main a:not(.btn,.employee-welcome a,.water-panel a){color:var(--ops-accent);font-weight:650}
 .app :is(a,button):focus-visible{outline:3px solid var(--ops-accent);outline-offset:3px}
 .app main :is(label,td,th,button,input,textarea,select,summary,.card p,.card small,.card a,.pill,.badge,.muted){font-size:max(14px,.93rem);line-height:1.45}
 .app main .card-header h2{font-size:1.16rem}
@@ -42,6 +42,6 @@ body .app{font-size:16px}
  .guard-home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
  .guard-home a{padding:14px;background:white;border:1px solid #d7e2ef;border-radius:10px;overflow-wrap:anywhere}
  .guard-home strong{display:block;color:#142f4a;margin-bottom:5px}
- .employee-welcome .employee-shortcuts{display:none}
+ .app main .employee-welcome.employee-compact .employee-shortcuts{display:none!important}
 }
 @media(max-width:370px){.guard-home{grid-template-columns:1fr}}
