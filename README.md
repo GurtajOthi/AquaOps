@@ -40,7 +40,7 @@ Shift recommendations are deterministic, not generative AI. An accepted offer do
 
 ### Manager dashboard
 
-[![Fictional manager dashboard showing the staff roster, maintenance schedule, and pool status](docs/portfolio/manager.png)](docs/portfolio/manager.png)
+[![Fictional manager dashboard with daily guard coverage, overdue work and chemistry status above the two-column workspace](docs/portfolio/manager.png)](docs/portfolio/manager.png)
 
 <details>
 <summary>See the mobile employee portal</summary>
@@ -49,7 +49,7 @@ Shift recommendations are deterministic, not generative AI. An accepted offer do
 
 </details>
 
-These screenshots show an earlier fictional demo build. Run the demo above to see the current build.
+The manager view links today’s gaps and tasks to their records. The employee image shows an earlier fictional build. Run the demo above to see the current build.
 
 ## Architecture
 
