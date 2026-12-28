@@ -175,3 +175,20 @@ test('time-entry API uses a linked employee session and includes persisted histo
     assert.deepEqual(JSON.parse(copy.prepare('SELECT history FROM time_entries WHERE id=?').get(entry.id).history), pending.history);
   } finally { copy.close(); }
 });
+
+test('recorded hours clip at Toronto midnight, include repeated hour and apply only approved changes',t=>{
+  const f=fixture(t,iso('01','03:00'));
+  const path=managementPath+'/recorded-hours?from=2026-11-01&through=2026-11-01';
+  const hours=()=>f.call(manager,path).rows;
+  const entry=clockIn(f);
+  assert.deepEqual(hours(),[]);
+  f.time(iso('01','08:00'));
+  const closed=clockOut(f,entry);
+  assert.equal(hours()[0].hours,4);
+  const pending=correction(f,closed,iso('01','05:00'),iso('01','07:00'));
+  assert.equal(hours()[0].hours,4);
+  review(f,pending,'approve');
+  assert.equal(hours()[0].hours,2);
+  assert.throws(()=>f.call(alice,path),{status:403});
+  assert.throws(()=>f.call(manager,managementPath+'/recorded-hours'),{status:400});
+});

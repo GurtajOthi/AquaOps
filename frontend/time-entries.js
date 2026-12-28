@@ -22,6 +22,21 @@ function openTimeEntries(trigger) {
   close.addEventListener('click', () => { if (!writing) dialog.close(); });
   const content = dialog.querySelector('[data-time-content]');
   const toolbar = dialog.querySelector('[data-time-toolbar]');
+  if(!employee){
+    const period=document.createElement('div');
+    period.className='toolbar';
+    period.innerHTML='<label>Pay period start<input type="date" required></label><label>Through (inclusive)<input type="date" required></label><button type="button">Export recorded hours CSV</button><small>Closed punches only, with approved changes. Facility dates (UTC if unset). Excludes open entries.</small>';
+    dialog.querySelector('header').after(period);
+    period.querySelector('button').onclick=()=>operate(async()=>{
+      const [from,through]=Array.from(period.querySelectorAll('input'),el=>el.value);
+      const result=await api(root+'/recorded-hours?'+new URLSearchParams({from,through}));
+      if(!activeDialog())return;
+      exportCsv('recorded-hours-'+from+'-'+through+'.csv',
+        ['Staff ID','Staff member','From','Through','Time zone','Recorded hours'],
+        result.rows.map(r=>[r.staffId,names.get(r.staffId)||'Former employee',from,through,result.zone,r.hours.toFixed(4)]));
+      status.textContent=result.rows.length+' recorded hours rows exported.';
+    },'Preparing recorded hours…');
+  }
   const status = dialog.querySelector('[data-time-status]');
   const activeDialog = () => dialog.open && dialog.isConnected;
   const timestamp = (value, zone) => value ? AquaFormat.instant(value, { zone: zone || 'UTC' }) : 'Not clocked out';
