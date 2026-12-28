@@ -52,6 +52,14 @@ async function initializeDemo({root=defaultRoot,reset=false}={}){
     await req('/api/setup',{token:fs.readFileSync(path.join(dataDir,'setup-token.txt'),'utf8'),username:'demo.admin',name:'Demo Administrator',password});const seeded=makeState();let result=await req('/api/import',{revision:0,...seeded});
     await req('/api/users',{username:'demo.manager',name:'Demo Manager',role:'manager',password});
     for(let i=0;i<12;i++)await req('/api/users',{username:i===0?'demo.employee':'demo.employee'+(i+1),name:seeded.state.staff[i].name,role:'employee',staffId:seeded.state.staff[i].id,password});
+    // A published rotation, so the rotation view shows real content on the first visit
+    // instead of an empty planner. It goes through the same publish path a manager uses.
+    const adminSession={cookie,csrf};
+    await req('/api/login',{username:'demo.manager',password});
+    const anchor=seeded.state.shifts.find(shift=>shift.staffId==='demo-staff-0'&&Date.parse(shift.start)>Date.now())||seeded.state.shifts[0];
+    const rotationDraft=await req('/api/scheduling/rotations',{clientKey:'demo-published-rotation',revision:result.revision,title:'Fictional demonstration rotation',anchorShiftId:anchor.id,plan:{start:anchor.start,end:anchor.end,zones:[{id:'z1',name:'Main pool deep end',minimum:1}],rows:[{id:'r1',kind:'stand',staffId:'demo-staff-0',start:anchor.start,end:anchor.end,zoneId:'z1'}]}});
+    result=await req('/api/scheduling/rotations/'+rotationDraft.draft.id+'/publish',{version:rotationDraft.draft.version,revision:rotationDraft.revision});
+    cookie=adminSession.cookie;csrf=adminSession.csrf;
     result=await req('/api/management/task-assignment',{revision:result.revision,taskId:'demo-task-0',staffId:'demo-staff-0'});
     result=await req('/api/tasks/demo-task-4/progress',{revision:result.revision,notes:'Fictional demonstration completion; not real facility evidence.',completion:100});
     await req('/api/management/permissions',{staffId:'demo-staff-0',chemistry:true,inspections:true});await req('/api/management/announcements',{title:'Welcome to the fictional demo',body:'Try scheduling, coverage offers and employee tasks. These are fictional records, never facility data.'});
