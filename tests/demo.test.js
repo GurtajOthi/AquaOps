@@ -7,6 +7,13 @@ test('fictional demo generations, private roles, import isolation and recovered 
   try{
     const before=fs.readFileSync(path.join(realDir,'aquaops.sqlite')),first=await initializeDemo({root:demoRoot}),again=await initializeDemo({root:demoRoot});assert.equal(again.dataDir,first.dataDir);assert.equal(again.created,false);assert.deepEqual(fs.readFileSync(path.join(realDir,'aquaops.sqlite')),before);
     demo=createServer({dataDir:first.dataDir});await new Promise(r=>demo.listen(0,'127.0.0.1',r));let c=makeClient(`http://127.0.0.1:${demo.address().port}`);assert.equal((await c.req('/api/session')).demo,true);const demoEntry=await c.req('/api/demo-entry','POST',{});assert.equal(demoEntry.user.username,'demo.manager');assert.equal(demoEntry.user.role,'manager');assert.ok(demoEntry.csrf);assert.equal((await c.req('/api/session')).user.username,'demo.manager');await c.req('/api/login','POST',{username:'demo.admin',password});const backup=await c.req('/api/backup');assert.equal(backup.state.staff.length,12);assert.equal(backup.state.demo,true);assert.ok(backup.state.chemistry.length>10);assert.ok(backup.state.inspections.length&&backup.files.length);assert.ok(backup.state.coverage.length);assert.equal(backup.state.tasks.find(t=>t.id==='demo-task-2').equipmentId,backup.state.equipment[1].id);
+    // A visitor opens the demo at an arbitrary hour, so the seeded day needs every block,
+    // not only the one around seeding time, and readings must not claim a measurement time
+    // the browser will read as being in the future.
+    const seedDay=backup.state.shifts[0].start.slice(0,10),seedDayBlocks=[...new Set(backup.state.shifts.filter(r=>r.start.slice(0,10)===seedDay).map(r=>r.start.slice(11)))].sort();
+    assert.deepEqual(seedDayBlocks,['08:00','12:00','16:00']);
+    assert.ok(backup.state.chemistry.every(r=>r.measuredAt===undefined));
+    assert.equal(require('../frontend/model').chemistryRecency(backup.state).future,false);
     const realClient=makeClient(`http://127.0.0.1:${real.address().port}`);await realClient.req('/api/setup','POST',{token:fs.readFileSync(path.join(realDir,'setup-token.txt'),'utf8'),username:'actual.admin',name:'Actual admin test',password:'real-test-password'});await realClient.req('/api/demo-entry','POST',{},404);await realClient.req('/api/import','POST',backup,409);assert.equal((await realClient.req('/api/workspace')).state.staff.length,0);
     // Simulate a browser's shared cookie jar across localhost ports.
     assert.notEqual(c.cookie.split('=')[0],realClient.cookie.split('=')[0]);
