@@ -17,7 +17,7 @@ function publicState(state,user){
   if(user.role==='employee')return M.blank();
   if(supervisor(user))return state;
   const restrictedFiles=new Set(state.documents.filter(restrictedDocument).map(d=>d.fileId).filter(Boolean));
-  const filtered=structuredClone(state);filtered.incidents=[];filtered.reports=filtered.reports.filter(r=>r.category!=='Incident');filtered.documents=filtered.documents.filter(d=>!restrictedDocument(d)&&!restrictedFiles.has(d.fileId));
+  const filtered=structuredClone(state);filtered.training=[];filtered.incidents=[];filtered.reports=filtered.reports.filter(r=>r.category!=='Incident');filtered.documents=filtered.documents.filter(d=>!restrictedDocument(d)&&!restrictedFiles.has(d.fileId));
   filtered.taskupdates=filtered.taskupdates.map(update=>{if(!restrictedFiles.has(update.fileId))return update;const {fileId,fileName,...shared}=update;return {...shared,attachmentRestricted:true};});return filtered;
 }
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);

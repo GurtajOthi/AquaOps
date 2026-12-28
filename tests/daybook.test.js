@@ -24,3 +24,15 @@ test('daily totals upgrade older workspaces and reject duplicate days or fractio
   s.bathers.pop();s.bathers[0].count=1.5;
   assert.throws(()=>M.validate(s),/whole/);
 });
+
+test('training counts each attendee once per session and validates roster links',()=>{
+  const s=M.blank();
+  s.staff=['a','b'].map(id=>({id,name:id,role:'Guard',notes:'',email:''}));
+  const entry={id:'t',date:'2026-10-01',topic:'Rescue',type:'Drill',hours:1.5,attendees:'a\nb'};
+  s.training=[entry,{...entry,id:'x',hours:2,attendees:'b'}];
+  assert.deepEqual([...D.totals(M.validate(s).training)],[['a',1.5],['b',3.5]]);
+  for(const value of ['a\na','c']){
+    entry.attendees=value;
+    assert.throws(()=>M.validate(s),/distinct/);
+  }
+});

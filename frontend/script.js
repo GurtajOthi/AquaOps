@@ -79,6 +79,7 @@ function form(kind,createLabel='Add record'){
     if(['chemistry','templates','equipment'].includes(kind)&&key==='area')input=`<select ${attrs}><option value="">Facility / area not recorded</option>${[...new Set([...M.operationalAreas(state),...(v?[v]:[])])].map(area=>`<option value="${esc(area)}" ${area===v?'selected':''}>${esc(area)}</option>`).join('')}</select>`;
     else if(['shifts','coverage'].includes(kind)&&key==='location')input=`<input ${attrs} type="text" value="${esc(v)}" list="facility-areas-${kind}" maxlength="200"><datalist id="facility-areas-${kind}">${(state.facilityConfig?.areas||[]).map(area=>`<option value="${esc(area)}">`).join('')}</datalist>`;
     else if(kind==='qualifications'&&key==='name')input=`<input ${attrs} type="text" value="${esc(v)}" list="facility-certification-types" maxlength="150"><datalist id="facility-certification-types">${[...new Set([...(state.facilityProfile?.certificationTypes||[]),...state.qualifications.map(q=>q.name)])].map(name=>`<option value="${esc(name)}">`).join('')}</datalist>`;
+    else if(kind==='training'&&key==='attendees')input=`<select multiple size="6" ${attrs}>${state.staff.map(p=>`<option value="${esc(p.id)}" ${v.split('\n').includes(p.id)?'selected':''}>${esc(p.name)}</option>`).join('')}</select><small>Select all attendees. Use Ctrl or Command for multiple selections.</small>`;
     else if(key==='staffId')input=`<select ${attrs}><option value="">Select employee</option>${state.staff.map(p=>`<option value="${esc(p.id)}" ${p.id===v?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`;
     else if(key==='readingId')input=`<select ${attrs}><option value="">Select reading</option>${[...state.chemistry].reverse().map(r=>`<option value="${esc(r.id)}" ${r.id===v?'selected':''}>${esc(when(r))} · Cl ${r.chlorine} · pH ${r.ph}</option>`).join('')}</select>`;
     else if(kind==='tasks'&&key==='owner')input=`<select ${attrs}><option value="">Unassigned</option>${[...new Set([...state.staff.filter(p=>p.status!=='Inactive').map(p=>p.name),...(v?[v]:[])])].map(name=>`<option ${name===v?'selected':''}>${esc(name)}</option>`).join('')}</select>`;
@@ -104,6 +105,7 @@ function recordTable(kind,rows=state[kind]){
       if(kind==='staff'&&key==='role'){const q=M.currentQualifications(state,r.id),unverified=q.filter(q=>q.verificationStatus!=='Verified').length;value=`<span class="directory-role">${value}</span><small class="directory-qualifications">${q.length} qualification records${unverified?' · '+unverified+' unverified':''}</small>`;}
       if(kind==='staff'&&key==='status')value=`<span class="employee-status employee-employment ${r.status==='Inactive'?'inactive':''}">${esc(r.status||'Active')}</span>`;
       if(type==='url')value=r.fileId?`<a href="/api/files/${esc(r.fileId)}" target="_blank" rel="noopener">View file</a> <a href="/api/files/${esc(r.fileId)}?download">Download</a>`:`<a href="${esc(r[key])}" target="_blank" rel="noopener noreferrer">Open document ↗</a>`;
+      else if(kind==='training'&&key==='attendees')value=r.attendees.split('\n').map(id=>esc(state.staff.find(p=>p.id===id)?.name)).join(', ');
       else if(key==='staffId')value=esc(state.staff.find(p=>p.id===r[key])?.name||'Unknown employee');
       else if(key==='readingId')value=esc(when(state.chemistry.find(c=>c.id===r[key])||{}));
       else if(type==='number')value=`<span class="numeric-value">${value}</span>`;
@@ -128,7 +130,7 @@ function render({employeeFresh=false}={}){
   patternDraft=null;
   const page=location.hash.slice(1)||'dashboard';$('#content').dataset.view=page;if(page!=='onboarding')AquaOnboarding.advanced=false;
   if(user.role==='employee'&&!page.startsWith('my-')&&page!=='alerts'&&page!=='settings'){location.hash='my-dashboard';return;}
-  if(user.role!=='employee'&&!['bathers','dashboard','tasks','reports','documents','inventory','inspections','staff','operations','settings','incidents','people','alerts','onboarding','schedule','recommendations','recurring'].includes(page)){location.hash='dashboard';return;}
+  if(user.role!=='employee'&&!['bathers','training','dashboard','tasks','reports','documents','inventory','inspections','staff','operations','settings','incidents','people','alerts','onboarding','schedule','recommendations','recurring'].includes(page)){location.hash='dashboard';return;}
   document.title=`AquaOps • ${page[0].toUpperCase()+page.slice(1)}`;
   document.querySelectorAll('nav a').forEach(a=>{const active=a.hash==='#'+page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   renderAccount();
@@ -142,6 +144,7 @@ function render({employeeFresh=false}={}){
   if(page==='recurring'){if(isSupervisor())AquaRecurring.load();else $('#content').innerHTML=card('Restricted','Supervisor access required.');return;}
   if(page==='schedule'){if(isSupervisor())AquaPortal.managerSchedule();else $('#content').innerHTML=card('Restricted','Supervisor access required.');return;}
   if(page==='bathers'){$('#content').innerHTML=Daybook.bathers();return;}
+  if(page==='training'){$('#content').innerHTML=isSupervisor()?Daybook.training():card('Restricted','Supervisor access required.');return;}
   let html='';
   if(page==='dashboard'){
     html=dashboard();
@@ -354,6 +357,7 @@ async function submitForm(e){
   if(kind==='adjustment'){
     await mutate('/api/inventory/'+f.dataset.id+'/adjust','POST',{delta:Number(data.delta),reason:data.reason});
   }else{
+    if(kind==='training')data.attendees=new FormData(f).getAll('attendees').join('\n');
     if(kind==='chemistry')data.additional=collectAdditional(data,state.chemistryParameters);
     for(const [k,[,type,required]] of Object.entries(M.schemas[kind]))if(type==='number'&&data[k]!==undefined&&(data[k]!==''||required))data[k]=Number(data[k]);
     const result=await mutate('/api/records/'+kind+(f.dataset.id?'/'+f.dataset.id:''),f.dataset.id?'PUT':'POST',{record:data});if(kind==='tasks'&&f.dataset.equipmentContext){await AquaUX.openEquipment(f.dataset.equipmentContext,document.querySelector('[data-equipment-details="'+CSS.escape(f.dataset.equipmentContext)+'"]'));notice('Linked maintenance task created. Equipment operational status is unchanged.');}if(kind==='incidents'&&user.role==='operator')notice('Saved confidential incident. Reference: '+result.reference+'. Only supervisors can review it; no external notification was sent.');

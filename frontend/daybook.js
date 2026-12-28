@@ -50,7 +50,19 @@ const Daybook = (() => {
           <td>${esc(r.notes)}</td><td>${review}</td><td>${canWrite('bathers')?button('edit','bathers',r.id,'Edit'):''}</td></tr>`;
       }));
   }
-  return {summary,bathers,dashboard};
+  function totals(rows){
+    const result=new Map();
+    for(const row of rows)for(const id of row.attendees.split('\n')) result.set(id,(result.get(id)||0)+row.hours);
+    return result;
+  }
+  function training(){
+    const hours=totals(state.training);
+    return card('In-service training and drills',form('training','Log session')+
+      recordTable('training',[...state.training].sort((a,b)=>b.date.localeCompare(a.date))))+
+      card('Total training hours by employee',table(['Staff member','Recorded training hours'],state.staff.map(p=>
+        `<tr><td>${esc(p.name)}</td><td>${(hours.get(p.id)||0).toFixed(2)}</td></tr>`)));
+  }
+  return {summary,totals,training,bathers,dashboard};
 })();
 if (typeof module === 'object') module.exports = Daybook;
 

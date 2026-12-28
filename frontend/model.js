@@ -2,6 +2,7 @@
   'use strict';
   const FacilityConfig=typeof module!=='undefined'&&module.exports?require('./facility-config'):root.AquaFacilityConfig;
   const schemas = {
+    training: {date:['Training date','date',true],type:['Session',['In-service','Drill']],topic:['Topic','text',true],hours:['Hours','number',true,0.01,24],attendees:['Attendees','text',true]},
     bathers: {date:['Facility day','date',true],count:['Daily bather total','number',true,0,10000000],notes:['Review notes or corrective action','textarea']},
     tasks: {name:['Task name','text',true],status:['Status',['Scheduled','Confirmed','In Progress','Completed']],priority:['Priority',['Normal','Low','High']],due:['Due date','date'],owner:['Assigned employee','text'],category:['Category',['Maintenance','Safety','Inspection','General']]},
     reports: {category:['Category',['Incident','Maintenance','Inspection']],title:['Title','text',true],owner:['Recorded by','text',true],notes:['Details','textarea',true]},
@@ -28,6 +29,7 @@
   function validate(s){
     if (!s || s.version !== 4) throw Error('Unsupported workspace version.');
     if (s.bathers === undefined) s.bathers = [];
+    if (s.training === undefined) s.training = [];
     for(const kind of Object.keys(schemas))if(!Array.isArray(s[kind]))throw Error(`Invalid ${kind} list.`);
     (typeof module!=='undefined'&&module.exports?require('./onboarding-data'):root.AquaOnboardingData).validateStored(s);
     if(s.demo!==undefined&&typeof s.demo!=='boolean')throw Error('Invalid demo classification.');
@@ -61,6 +63,10 @@
         if(kind==='bathers'){
           if(!Number.isInteger(row.count)||!(row.limit===''||Number.isInteger(row.limit)&&row.limit>0))throw Error('Use whole bather counts and a valid maximum.');
           if(row.reviewedBy && (typeof row.reviewedBy!=='string'||!Number.isFinite(Date.parse(row.reviewedAt))))throw Error('Invalid bather review.');
+        }
+        if(kind==='training'){
+          const ids=row.attendees.split('\n');
+          if(new Set(ids).size!==ids.length||ids.some(id=>!s.staff.some(p=>p.id===id)))throw Error('Choose distinct employees on the roster.');
         }
         if(['shifts','availability','coverage'].includes(kind)&&row.start>=row.end) throw Error('Shift end must be after start.');
         if(kind==='coverage'&&!Number.isInteger(row.minimum))throw Error('Minimum staffing must be a whole number.');
