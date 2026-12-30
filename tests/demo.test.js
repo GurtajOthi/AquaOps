@@ -14,6 +14,11 @@ test('fictional demo generations, private roles, import isolation and recovered 
     assert.deepEqual(seedDayBlocks,['08:00','12:00','16:00']);
     assert.ok(backup.state.chemistry.every(r=>r.measuredAt===undefined));
     assert.equal(require('../frontend/model').chemistryRecency(backup.state).future,false);
+    // The demo has to show a working water balance index and a bather maximum, not empty states.
+    assert.equal(backup.state.facility[0].batherLimit,120);
+    assert.deepEqual(backup.state.chemistryParameters.map(p=>p.name).sort(),['Calcium hardness','TDS','Total chlorine']);
+    assert.ok(backup.state.chemistry.every(r=>r.additional&&r.additional.length===3));
+    assert.ok(Number.isFinite(require('../frontend/daybook').saturation(backup.state.chemistry.at(-1)).value));
     const realClient=makeClient(`http://127.0.0.1:${real.address().port}`);await realClient.req('/api/setup','POST',{token:fs.readFileSync(path.join(realDir,'setup-token.txt'),'utf8'),username:'actual.admin',name:'Actual admin test',password:'real-test-password'});await realClient.req('/api/demo-entry','POST',{},404);await realClient.req('/api/import','POST',backup,409);assert.equal((await realClient.req('/api/workspace')).state.staff.length,0);
     // Simulate a browser's shared cookie jar across localhost ports.
     assert.notEqual(c.cookie.split('=')[0],realClient.cookie.split('=')[0]);
