@@ -33,7 +33,7 @@ const Daybook = (() => {
       `<button data-chemistry-detail="${esc(d.reading.id)}">Chemistry · ${d.chemistry}</button>` : '<a href="#operations">Record chemistry</a>');
     return `<section class="day-strip" aria-label="Today’s figures">
       ${stat('Guards scheduled today',d.guards)}
-      ${stat('Coverage gaps',d.gaps.length,d.gaps.length?'critical':'ok')}
+      ${stat('Uncovered intervals',d.gaps.length,d.gaps.length?'critical':'ok')}
       ${stat('Overdue tasks',d.overdue,d.overdue?'critical':'ok')}
       ${stat('Chemistry alerts · '+d.chemistry,d.issues.length || (d.chemistry==='Within limits' ? 0 : '—'),d.issues.length?'critical':d.chemistry==='Within limits'?'ok':'warning')}
       </section><section class="today-list"><h2>Today · ${esc(AquaFormat.date(date))}</h2>
