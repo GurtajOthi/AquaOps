@@ -40,16 +40,16 @@ Shift recommendations are deterministic, not generative AI. An accepted offer do
 
 ### Manager dashboard
 
-[![Fictional manager dashboard showing the staff roster, maintenance schedule, and pool status](docs/portfolio/manager.png)](docs/portfolio/manager.png)
+[![Fictional manager dashboard with daily guard coverage, overdue work and chemistry status above the two-column workspace](docs/portfolio/manager.png)](docs/portfolio/manager.png)
 
 <details>
 <summary>See the mobile employee portal</summary>
 
-<img src="docs/portfolio/employee.png" width="390" alt="Fictional employee portal showing the next shift, announcements, and workday actions">
+<img src="docs/portfolio/employee.png" width="390" alt="Fictional employee portal showing station, shift, checklists and certification reminders">
 
 </details>
 
-These screenshots show an earlier fictional demo build. Run the demo above to see the current build.
+The manager view links today’s gaps and tasks to their records. On phones, guards can check their current station, next shift, due checklists and certificate expiries. Both views use fictional data.
 
 ## Architecture
 

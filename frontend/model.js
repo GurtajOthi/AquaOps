@@ -2,7 +2,10 @@
   'use strict';
   const FacilityConfig=typeof module!=='undefined'&&module.exports?require('./facility-config'):root.AquaFacilityConfig;
   const schemas = {
-    tasks: {name:['Task name','text',true],status:['Status',['Scheduled','Confirmed','In Progress','Completed']],priority:['Priority',['Normal','Low','High']],due:['Due date','date'],owner:['Assigned employee','text'],category:['Category',['Maintenance','Safety','Inspection','General']]},
+    closures: {area:['Pool or area','text',true],closed:['Closed at','datetime-local',true],reason:['Closure reason','textarea',true],checks:['Checks completed before reopening','textarea'],reopened:['Reopened at (leave blank while closed)','datetime-local']},
+    training: {date:['Training date','date',true],type:['Session',['In-service','Drill']],topic:['Topic','text',true],hours:['Hours','number',true,0.01,24],attendees:['Attendees','text',true]},
+    bathers: {date:['Facility day','date',true],count:['Daily bather total','number',true,0,10000000],notes:['Review notes or corrective action','textarea']},
+    tasks: {name:['Task name','text',true],status:['Status',['Scheduled','Confirmed','In Progress','Completed']],priority:['Priority',['Normal','Low','High']],due:['Due date','date'],repeatDays:['Maintenance repeat interval (days, optional)','number',false,1,3650],owner:['Assigned employee','text'],category:['Category',['Maintenance','Safety','Inspection','General']]},
     reports: {category:['Category',['Incident','Maintenance','Inspection']],title:['Title','text',true],owner:['Recorded by','text',true],notes:['Details','textarea',true]},
     documents: {name:['Document name','text',true],category:['Category','text',true],url:['Document URL (http or https)','url',true]},
     inventory: {name:['Supply or equipment','text',true],quantity:['Quantity','number',true,0],unit:['Unit','text',true],threshold:['Restock threshold','number',true,0]},
@@ -17,7 +20,7 @@
     incidents: {title:['Incident title','text',true],occurredAt:['Occurred at','datetime-local',true],location:['Location','text',true],severity:['Severity',['Low','Moderate','High']],description:['Incident details (minimum necessary)','textarea',true],response:['Immediate response','textarea',true],status:['Status',['Open','Under review','Closed']]},
     templates: {name:['Checklist name','text',true],area:['Pool / area (optional)','text'],items:['Checklist items (one per line)','textarea',true],nextDue:['Next inspection due','date',true]},
     equipment: {name:['Equipment name','text',true],area:['Pool / area (optional)','text'],status:['Status',['Running','Needs attention','Out of service']],notes:['Maintenance / status notes','textarea'],nextDue:['Next maintenance due','date']},
-    facility: {name:['Facility name','text',true],status:['Operating status',['Not assessed','Open','Restricted','Closed']],notes:['Status / restriction notes','textarea',true],chemistryInterval:['Chemistry reminder interval (minutes, optional)','number',false,1,10080]}
+    facility: {batherLimit:['Maximum daily bathers (optional)','number',false,1,10000000],name:['Facility name','text',true],status:['Operating status',['Not assessed','Open','Restricted','Closed']],notes:['Status / restriction notes','textarea',true],chemistryInterval:['Chemistry reminder interval (minutes, optional)','number',false,1,10080]}
   };
   const blank = () => ({version:4,...Object.fromEntries(Object.keys(schemas).map(k=>[k,[]])),adjustments:[],inspections:[],taskupdates:[],assignments:[]});
   const id = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
@@ -26,6 +29,9 @@
   const safeUrl = s => {try{return ['http:','https:'].includes(new URL(s).protocol);}catch{return false;}};
   function validate(s){
     if (!s || s.version !== 4) throw Error('Unsupported workspace version.');
+    if (s.bathers === undefined) s.bathers = [];
+    if (s.training === undefined) s.training = [];
+    if (s.closures === undefined) s.closures = [];
     for(const kind of Object.keys(schemas))if(!Array.isArray(s[kind]))throw Error(`Invalid ${kind} list.`);
     (typeof module!=='undefined'&&module.exports?require('./onboarding-data'):root.AquaOnboardingData).validateStored(s);
     if(s.demo!==undefined&&typeof s.demo!=='boolean')throw Error('Invalid demo classification.');
@@ -44,7 +50,7 @@
         if(!row || !validId(row.id) || ids.has(row.id)) throw Error(`Invalid ${kind} ID.`); ids.add(row.id);
         for(const [key,[label,type,required,min,max]] of Object.entries(schema)){
           const v=row[key];
-          if(v===undefined&&((key==='area'&&['chemistry','templates','equipment'].includes(kind))||key==='requirements'||(kind==='staff'&&key==='status')||(kind==='chemistry'&&key==='measuredAt')||(kind==='facility'&&key==='chemistryInterval')))continue;
+          if(v===undefined&&((kind==='tasks'&&key==='repeatDays')||(key==='area'&&['chemistry','templates','equipment'].includes(kind))||key==='requirements'||(kind==='staff'&&key==='status')||(kind==='chemistry'&&key==='measuredAt')||(kind==='facility'&&['batherLimit','chemistryInterval'].includes(key))))continue;
           if(Array.isArray(type)){if(!type.includes(v)) throw Error(`Invalid ${label}.`);}
           else if(type==='number'){if(v===''&&!required)continue;if(typeof v!=='number'||!Number.isFinite(v)||(min!==undefined&&v<min)||(max!==undefined&&v>max)) throw Error(`Invalid ${label}.`);}
           else {if(typeof v!=='string'||v.length>10000||(required&&!v.trim()&&!(kind==='documents'&&key==='url'&&typeof row.fileId==='string'))) throw Error(`Invalid ${label}.`);
@@ -55,11 +61,23 @@
             if(type==='url'&&!safeUrl(v)&&!(kind==='documents'&&row.fileId&&v==='')) throw Error('Document link must use http or https.');
           }
         }
+        if(kind==='facility' && row.batherLimit && !Number.isInteger(row.batherLimit))throw Error('Use a whole daily maximum.');
+        if(kind==='bathers'){
+          if(!Number.isInteger(row.count)||!(row.limit===''||Number.isInteger(row.limit)&&row.limit>0))throw Error('Use whole bather counts and a valid maximum.');
+          if(row.reviewedBy && (typeof row.reviewedBy!=='string'||!Number.isFinite(Date.parse(row.reviewedAt))))throw Error('Invalid bather review.');
+        }
+        if(kind==='training'){
+          const ids=row.attendees.split('\n');
+          if(new Set(ids).size!==ids.length||ids.some(id=>!s.staff.some(p=>p.id===id)))throw Error('Choose distinct employees on the roster.');
+        }
+        if(kind==='closures'&&row.reopened&&(!row.checks.trim()||row.reopened<=row.closed))throw Error('Reopening requires documented checks and a time after closure.');
         if(['shifts','availability','coverage'].includes(kind)&&row.start>=row.end) throw Error('Shift end must be after start.');
         if(kind==='coverage'&&!Number.isInteger(row.minimum))throw Error('Minimum staffing must be a whole number.');
         if(['shifts','coverage'].includes(kind)){if(row.seriesId!==undefined&&!validId(row.seriesId))throw Error('Invalid schedule series identity.');if(row.recurring!==undefined&&typeof row.recurring!=='boolean')throw Error('Invalid recurrence marker.');if(row.position!==undefined&&(typeof row.position!=='string'||!row.position.trim()||row.position.length>150))throw Error('Invalid scheduling position.');if(row.scheduleStatus!==undefined&&row.scheduleStatus!=='Published')throw Error('Only published assignments belong in operational schedules.');}
         if(['chemistry','templates'].includes(kind)&&row.area!==undefined&&(typeof row.area!=='string'||row.area.length>150))throw Error('Invalid operational pool / area.');
         if(kind==='equipment'&&((row.archived!==undefined&&typeof row.archived!=='boolean')||(row.area!==undefined&&(typeof row.area!=='string'||row.area.length>150))))throw Error('Invalid equipment configuration.');
+        if(kind==='tasks'&&row.repeatDays && (row.category!=='Maintenance'||!row.due||!Number.isInteger(row.repeatDays)))throw Error('Repeating maintenance needs a due date and a whole number of days.');
+        if(kind==='tasks'&&row.previousMaintenance!==undefined&&(!validId(row.previousMaintenance)||row.previousMaintenance===row.id||!s.tasks.some(t=>t.id===row.previousMaintenance)))throw Error('Retain the previous maintenance task.');
         if(kind==='tasks'&&row.maintenanceCategory!==undefined&&(typeof row.maintenanceCategory!=='string'||row.maintenanceCategory.length>150))throw Error('Invalid maintenance category.');
         if(kind==='tasks'&&row.equipmentId!==undefined&&(typeof row.equipmentId!=='string'||(row.equipmentId&&!s.equipment.some(e=>e.id===row.equipmentId))))throw Error('Select existing equipment for this maintenance task.');
         if(kind==='chemistry'&&row.additional!==undefined){if(!Array.isArray(row.additional)||row.additional.length>30||new Set(row.additional.map(r=>r?.parameterId)).size!==row.additional.length)throw Error('Invalid additional measurement list.');for(const r of row.additional)if(!r||!validId(r.parameterId)||typeof r.name!=='string'||!r.name.trim()||r.name.length>150||typeof r.unit!=='string'||!r.unit.trim()||r.unit.length>40||![r.value,r.minimum,r.maximum].every(Number.isFinite)||r.minimum>r.maximum||typeof r.notes!=='string'||r.notes.length>2000)throw Error('Invalid saved additional measurement snapshot.');}
@@ -98,6 +116,13 @@
         if(key==='assignments'&&(typeof r.staffId!=='string'||typeof r.shiftId!=='string'||typeof r.coverageId!=='string'))throw Error('Invalid assignment approval.');
       }
     }
+    const lastClosure=new Map();
+    for(const r of [...s.closures].sort((a,b)=>a.closed.localeCompare(b.closed))){
+      const key=r.area.trim().toLowerCase(),previous=lastClosure.get(key);
+      if(previous&&(!previous.reopened||previous.reopened>r.closed))throw Error('Closure times overlap for this pool.');
+      lastClosure.set(key,r);
+    }
+    if(new Set(s.bathers.map(r=>r.date)).size!==s.bathers.length)throw Error('Edit the existing count for this day.');
     return s;
   }
   function upgrade(input){

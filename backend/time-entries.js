@@ -101,6 +101,32 @@ function createTimeEntries({ db, load, transaction, portal, audit, now = Date.no
     const staffId = employeePath ? portal.profile(user).id : null;
     const at = () => new Date(now()).toISOString();
     const actor = user.username;
+    if (!employeePath && req.method==='GET' && route==='/recorded-hours') {
+      const from=url.searchParams.get('from'), through=url.searchParams.get('through');
+      if (![from,through].every(d=>instant(d+'T00:00:00.000Z')) || through<from || Date.parse(through)-Date.parse(from)>365*86400000)
+        fail(400,'Select a pay period of 1 to 366 days.');
+      const state=load().state, zone=state.facilityProfile?.timezone || 'UTC';
+      const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'});
+      // Find the first instant on each side of the civil period, including 23/25-hour days.
+      function boundary(date,after) {
+        let lo=Date.parse(date)-86400000,hi=lo+3*86400000;
+        while(lo<hi){
+          const mid=Math.floor((lo+hi)/2),local=fmt.format(mid);
+          if(local<date || (after && local===date))lo=mid+1;else hi=mid;
+        }
+        return lo;
+      }
+      const start=boundary(from,false),end=boundary(through,true);
+      const rows=db.prepare(`SELECT staffId,start,end FROM time_entries
+        WHERE end IS NOT NULL AND start<? AND end>? ORDER BY staffId`)
+        .all(new Date(end).toISOString(),new Date(start).toISOString());
+      const totals=new Map();
+      for(const r of rows){
+        const elapsed=Math.min(end,Date.parse(r.end))-Math.max(start,Date.parse(r.start));
+        totals.set(r.staffId,(totals.get(r.staffId)||0)+elapsed);
+      }
+      return {zone,rows:Array.from(totals,([staffId,ms])=>({staffId,hours:ms/3600000}))};
+    }
 
     if (req.method === 'GET' && route === '') {
       const requestedStaff = staffId || url.searchParams.get('staffId');

@@ -85,6 +85,16 @@ async function run() {
     assert.equal(approved.start.slice(0,19), earlier.slice(0,19));
     assert.equal(approved.end, closed.end);
     await review.getByText('Decision recorded.', { exact: true }).waitFor();
+    const day = (instant, offset) => new Date(Date.parse(instant)+offset*86400000).toISOString().slice(0,10);
+    await review.getByLabel('Pay period start').fill(day(approved.start,-1));
+    await review.getByLabel('Through (inclusive)').fill(day(approved.end,1));
+    const download = manager.waitForEvent('download');
+    await review.getByRole('button',{name:'Export recorded hours CSV'}).click();
+    const csv = fs.readFileSync(await (await download).path(),'utf8');
+    assert.match(csv,/Recorded hours/);
+    const record = csv.split('\n').find(line=>line.includes('Alex Morgan'));
+    assert.ok(record?.includes(((Date.parse(approved.end)-Date.parse(approved.start))/3600000).toFixed(4)));
+
     if (process.env.AQUAOPS_TIME_SCREENSHOTS) await manager.screenshot({ path: path.join(process.env.AQUAOPS_TIME_SCREENSHOTS, 'time-entry-review.png') });
     await own.getByRole('button', { name: 'Reload entry', exact: true }).click();
     await own.getByText('Correction approved', { exact: true }).waitFor();

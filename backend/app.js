@@ -9,7 +9,7 @@ const M=require('../frontend/model');
 const derive=promisify(scrypt), sha=s=>createHash('sha256').update(s).digest('hex');
 const fail=(code,message)=>{const e=Error(message);e.status=code;throw e;};
 const roles=['admin','manager','operator','viewer','employee'];
-const operational=['tasks','reports','inventory','chemistry','chemistryactions','equipment','facility'];
+const operational=['bathers','tasks','reports','inventory','chemistry','chemistryactions','equipment','facility'];
 const supervisor=user=>['admin','manager'].includes(user.role);
 const restrictedDocument=d=>d.access==='Supervisors'||String(d.category).trim().toLowerCase()==='incident records';
 const collections=[...Object.keys(M.schemas),'adjustments','inspections','taskupdates','assignments'];
@@ -17,7 +17,7 @@ function publicState(state,user){
   if(user.role==='employee')return M.blank();
   if(supervisor(user))return state;
   const restrictedFiles=new Set(state.documents.filter(restrictedDocument).map(d=>d.fileId).filter(Boolean));
-  const filtered=structuredClone(state);filtered.incidents=[];filtered.reports=filtered.reports.filter(r=>r.category!=='Incident');filtered.documents=filtered.documents.filter(d=>!restrictedDocument(d)&&!restrictedFiles.has(d.fileId));
+  const filtered=structuredClone(state);filtered.training=[];filtered.incidents=[];filtered.reports=filtered.reports.filter(r=>r.category!=='Incident');filtered.documents=filtered.documents.filter(d=>!restrictedDocument(d)&&!restrictedFiles.has(d.fileId));
   filtered.taskupdates=filtered.taskupdates.map(update=>{if(!restrictedFiles.has(update.fileId))return update;const {fileId,fileName,...shared}=update;return {...shared,attachmentRestricted:true};});return filtered;
 }
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -44,6 +44,16 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
   const audit=(actor,action,before,after)=>db.prepare('INSERT INTO audit(at,actor,action,before,after) VALUES(?,?,?,?,?)').run(new Date().toISOString(),actor,action,before==null?null:JSON.stringify(before),after==null?null:JSON.stringify(after));
   function transaction(fn){db.exec('BEGIN IMMEDIATE');try{const context=requestContext.getStore();if(context?.user){const current=session(context.req);if(!current||current.id!==context.user.id||current.role!==context.user.role)fail(401,'Your account or session changed. Sign in again before saving.');}const value=fn();db.exec('COMMIT');return value;}catch(e){db.exec('ROLLBACK');throw e;}}
   function save(next,revision,user,action,before,after){
+    if(['POST tasks','PUT tasks','Record task progress','Employee task progress'].includes(action) &&
+       after?.status==='Completed' && before?.status!=='Completed'){
+      const source=next.tasks.find(t=>t.id===(before?.id||after.id));
+      if(source?.repeatDays)M.validate(next);
+      const follow=require('./maintenance').nextMaintenance(next.tasks,source,user.username);
+      if(follow){
+        next.tasks.push(follow);
+        audit(user.username,'Schedule repeating maintenance',source,follow);
+      }
+    }
     M.validate(next);
     const result=db.prepare('UPDATE workspace SET body=?,revision=revision+1 WHERE id=1 AND revision=?').run(JSON.stringify(next),revision);
     if(!result.changes)fail(409,'Another user changed the workspace. Refresh data before retrying; your form has been kept.');
@@ -76,7 +86,32 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
     for(const key of Object.keys(M.schemas[kind]))record[key]=input[key]??(key==='area'?old?.area||'':'');
     if(['chemistry','templates','equipment'].includes(kind)&&record.area&&record.area!==old?.area&&!M.operationalAreas(load().state).includes(record.area))fail(400,'Choose a reviewed facility pool / area, or leave it unassigned.');
     if(['shifts','coverage'].includes(kind)){const position=input.position??old?.position;if(position)record.position=position;}
+    if(kind==='tasks'){
+      record.repeatDays=input.repeatDays??old?.repeatDays??'';
+      if(old?.previousMaintenance)record.previousMaintenance=old.previousMaintenance;
+    }
     if(kind==='tasks'){record.maintenanceCategory=input.maintenanceCategory??old?.maintenanceCategory??'';if(record.maintenanceCategory&&record.maintenanceCategory!==old?.maintenanceCategory&&!load().state.facilityConfig?.maintenanceCategories.includes(record.maintenanceCategory))fail(400,'Choose a configured maintenance category.');}
+    if(kind==='facility'){
+      if(!supervisor(user)&&input.batherLimit!==undefined&&input.batherLimit!==(old?.batherLimit??''))fail(403,'Supervisor access required.');
+      record.batherLimit=input.batherLimit??old?.batherLimit??'';
+    }
+    if(kind==='closures'){
+      const zone=load().state.facilityProfile?.timezone;
+      const now=new Date(),clock=new Intl.DateTimeFormat('en-GB',{timeZone:zone||undefined,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
+      const local=require('../frontend/format').day(now,{zone:zone||undefined})+'T'+clock;
+      if(record.closed>local||record.reopened>local)fail(400,'Enter actual closure and reopening times, not future times.');
+    }
+    if(kind==='bathers'){
+      if(input.review===true){
+        if(!supervisor(user))fail(403,'Supervisor access required.');
+        if(!old||old.reviewedBy)fail(409,'Choose a pending count.');
+        return {...old,reviewedBy:user.username,reviewedAt:new Date().toISOString()};
+      }
+      const s=load().state;
+      const day=require('../frontend/format').day(Date.now(),{zone:s.facilityProfile?.timezone});
+      if(record.date>day)fail(400,'Choose today or an earlier day.');
+      record.limit=old && old.date===record.date ? old.limit : s.facility[0]?.batherLimit??'';
+    }
     if(kind==='staff')record.status=input.status||old?.status||'Active';
     if(['chemistry','reports','chemistryactions','incidents'].includes(kind)){record.recordedAt=old?old.recordedAt:new Date().toISOString();record.legacyTime=old?.legacyTime||'';}
     record.createdBy=old?(old.createdBy||''):user.username;
@@ -295,6 +330,7 @@ function createApp({dataDir=path.join(__dirname,'../data')}={}){
           if(['shifts','coverage'].includes(kind)&&old?.seriesId)fail(409,'Use Schedule → Recurring scheduling to review and publish occurrence or series changes.');
           let record=null;
           if(req.method==='DELETE'){
+            if(['bathers','closures'].includes(kind))fail(409,'Retain operational history.');
             if(kind==='templates'&&db.prepare("SELECT id FROM inspection_drafts WHERE templateId=? AND status='Draft' LIMIT 1").get(id))fail(409,'Retain checklists with saved inspection drafts. Submit or archive those drafts first.');
             if(kind==='staff'&&(db.prepare('SELECT staffId FROM employee_profiles WHERE staffId=?').get(id)||db.prepare("SELECT id FROM certification_reminders WHERE json_extract(body,'$.staffId')=? LIMIT 1").get(id)||db.prepare('SELECT userId FROM account_staff WHERE staffId=?').get(id)||db.prepare('SELECT taskId FROM task_staff WHERE staffId=? LIMIT 1').get(id)||db.prepare("SELECT id FROM portal_requests WHERE json_extract(body,'$.staffId')=? LIMIT 1").get(id)||state.schedulingPolicy?.eligibility.some(p=>p.staffId===id)||state.inspections.some(i=>i.staffId===id)||state.shifts.some(s=>s.staffId===id)||state.qualifications.some(s=>s.staffId===id)||state.availability.some(s=>s.staffId===id)))fail(409,'Retain linked employee history. Mark this employee inactive instead.');
             if(kind==='tasks'&&(db.prepare('SELECT id FROM task_reviews WHERE taskId=? LIMIT 1').get(id)||old.inspectionId||old.chemistryActionId||state.taskupdates.some(u=>u.taskId===id)))fail(409,'Tasks with corrective actions or progress history must be completed or reopened, not deleted.');
