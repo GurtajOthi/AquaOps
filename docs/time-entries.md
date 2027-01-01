@@ -26,8 +26,18 @@ A proposal does not change the current punch record. An employee can propose an 
 
 Send JSON with the existing `X-AquaOps-Client: 1` and the signed-in session's `X-CSRF-Token` on POST requests. Reload if a version conflict occurs. Approval rechecks for overlaps and keeps the original punches, the proposal, and the decision in the entry's history. A rejection keeps the current effective times. Copy both `before` and `beforeId` from `next` to request the next page when needed.
 
+## Recorded hours and the pay period review
+
+| Method and path | Request |
+| --- | --- |
+| `GET /api/management/time-entries/recorded-hours?from=YYYY-MM-DD&through=YYYY-MM-DD` | Supervisors only. Facility calendar dates, inclusive, at most 366 days apart. Returns `{ zone, rows: [{ staffId, hours }] }`. |
+
+Only closed entries count. Each entry is clipped to the facility day boundaries, so the 23-hour and 25-hour days of a daylight-saving change are measured correctly, and approved corrections apply. Open entries and entries still awaiting a decision are excluded. `hours` is elapsed recorded time, not payable hours: there is no rounding, break deduction, overtime or rate. The response carries staff identifiers and no names, so the client maps them to the roster.
+
+In the **Review time entries** sheet the pay period opens on this week so far. **Review recorded hours** lists the same rows the CSV contains, with a total, before anything is downloaded. **Export recorded hours CSV** writes `Staff ID, Staff member, From, Through, Time zone, Recorded hours` for the selected period. A period that ends before it starts is refused on the page without a request; a missing, malformed or longer-than-366-day period is refused by the server with a 400.
+
 `overnight` reports whether the effective start and end fall on different dates in the facility time zone recorded at clock-in. It is `null` when the recorded time zone or clock-out is missing. UTC timestamps are still retained.
 
 Time entries are included in verified full SQLite backups, not the operational JSON export. Keep full backups in authorized storage; they include employee time records and correction notes.
 
-The Chromium scenario (`node tests/browser-time-entries.cjs`, with Playwright installed) uses two fictional employee accounts and a manager to verify punch capture, privacy, correction review, the preserved punch history, and a narrow display.
+The Chromium scenario (`node tests/browser-time-entries.cjs`, with Playwright installed) uses two fictional employee accounts and a manager to verify punch capture, privacy, correction review, the preserved punch history, the reviewed pay period before export, and a narrow display.
