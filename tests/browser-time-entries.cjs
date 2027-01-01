@@ -95,6 +95,25 @@ async function run() {
     const record = csv.split('\n').find(line=>line.includes('Alex Morgan'));
     assert.ok(record?.includes(((Date.parse(approved.end)-Date.parse(approved.start))/3600000).toFixed(4)));
 
+    // The pay period opens filled in, and the same rows can be reviewed before anything is downloaded.
+    assert.ok(await review.getByLabel('Pay period start').inputValue());
+    assert.ok(await review.getByLabel('Through (inclusive)').inputValue());
+    let hoursRequests = 0;
+    manager.on('request', request => { if (request.url().includes('/recorded-hours')) hoursRequests += 1; });
+    await review.getByRole('button', { name: 'Review recorded hours', exact: true }).click();
+    await review.getByRole('heading', { name: /^Recorded hours · / }).waitFor();
+    const reviewed = await review.locator('.time-entry-reviewed').innerText();
+    assert.match(reviewed, /Alex Morgan/);
+    assert.match(reviewed, /not payable hours/);
+    assert.ok(reviewed.includes(((Date.parse(approved.end)-Date.parse(approved.start))/3600000).toFixed(2)), reviewed);
+    // An inverted period is refused on the page, without a request.
+    const beforeInverted = hoursRequests;
+    await review.getByLabel('Pay period start').fill(day(approved.end, 2));
+    await review.getByLabel('Through (inclusive)').fill(day(approved.start, -2));
+    await review.getByRole('button', { name: 'Review recorded hours', exact: true }).click();
+    await review.getByText('The pay period must end on or after the day it starts.', { exact: true }).waitFor();
+    assert.equal(hoursRequests, beforeInverted);
+
     if (process.env.AQUAOPS_TIME_SCREENSHOTS) await manager.screenshot({ path: path.join(process.env.AQUAOPS_TIME_SCREENSHOTS, 'time-entry-review.png') });
     await own.getByRole('button', { name: 'Reload entry', exact: true }).click();
     await own.getByText('Correction approved', { exact: true }).waitFor();
@@ -102,7 +121,7 @@ async function run() {
     await own.waitFor({ state: 'hidden' });
     assert.ok(await worker.getByRole('button', { name: 'My time entries', exact: true }).evaluate(el => el === document.activeElement));
     assert.deepEqual(errors, []);
-    console.log('PASS employee punch and correction, employee isolation, supervisor review, retained punch history, and 320px drawer layout');
+    console.log('PASS employee punch and correction, employee isolation, supervisor review, retained punch history, reviewed pay period before export, and 320px drawer layout');
   } finally {
     if (browser) await browser.close();
     if (server) await new Promise(resolve => server.close(resolve));
