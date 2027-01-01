@@ -742,7 +742,7 @@ button:disabled { opacity: .55; cursor: wait; }
 #session-bar { justify-content: flex-end; }
 #session-bar > span { margin-right: auto; }
 @media (max-width: 639px) { .dashboard-grid { grid-template-columns: 1fr; } }
-@media (max-width: 500px) { body { padding: 10px; } .card { padding: 14px; } .topbar { padding: 14px; } .nav-links { gap: 14px; } .editor { grid-template-columns: 1fr; padding: 12px; } .toolbar > label { width: 100%; } }
+@media (max-width: 500px) { body { padding: 10px; } .card { padding: 14px; } .topbar { padding: 14px; } .nav-links { gap: 14px; } .editor { grid-template-columns: minmax(0, 1fr); padding: 12px; } .editor > * { min-width: 0; } .editor :is(input, select, textarea) { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; } .toolbar > label { width: 100%; } }
 
 /* Original dashboard identity, recovered from checkpoints/initial/frontend.
    The base styles above retain its exact palette, Arial typography and card geometry. */

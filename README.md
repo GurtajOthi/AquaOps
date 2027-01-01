@@ -81,7 +81,7 @@ npm run test:scale
 
 `npm test` runs the unit and integration suite, including coverage calculations, schedule publication, access rules, and snapshot recovery. GitHub Actions runs that suite on Linux for pull requests to `main` and pushes to `main`; Windows launcher checks run only on Windows. The scale check is separate.
 
-GitHub Actions runs the Node suite and a focused Chromium smoke suite for narrow-screen chemistry, rotation previews, and employee time-entry review. The browser scenarios use fictional records.
+GitHub Actions runs the Node suite and a focused Chromium smoke suite for narrow-screen chemistry, narrow manager forms, rotation previews, and employee time-entry review. The browser scenarios use fictional records.
 
 The lockfile includes Playwright for development. After the regular dependency install, install Chromium and run the same smoke suite:
 
