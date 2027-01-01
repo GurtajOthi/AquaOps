@@ -25,17 +25,39 @@ function openTimeEntries(trigger) {
   if(!employee){
     const period=document.createElement('div');
     period.className='toolbar';
-    period.innerHTML='<label>Pay period start<input type="date" required></label><label>Through (inclusive)<input type="date" required></label><button type="button">Export recorded hours CSV</button><small>Closed punches only, with approved changes. Facility dates (UTC if unset). Excludes open entries.</small>';
+    period.innerHTML='<label>Pay period start<input type="date" required></label><label>Through (inclusive)<input type="date" required></label><button type="button" data-time-review>Review recorded hours</button><button type="button" data-time-export>Export recorded hours CSV</button><small>Closed punches only, with approved changes. Facility dates (UTC if unset). Excludes open entries. Reviewing shows the same rows the CSV contains.</small>';
     dialog.querySelector('header').after(period);
-    period.querySelector('button').onclick=()=>operate(async()=>{
-      const [from,through]=Array.from(period.querySelectorAll('input'),el=>el.value);
+    const reviewed=document.createElement('div');
+    reviewed.className='time-entry-reviewed';
+    reviewed.hidden=true;
+    period.after(reviewed);
+    const [fromField,throughField]=Array.from(period.querySelectorAll('input'));
+    // A pay period is normally this week so far, not an empty form the supervisor has to type twice.
+    const facilityDay=()=>AquaFormat.day(Date.now(),{zone:AquaFormat.timeZone})||today();
+    const mondayOf=day=>{const date=new Date(day+'T12:00');date.setDate(date.getDate()-((date.getDay()+6)%7));return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;};
+    fromField.value=mondayOf(facilityDay());
+    throughField.value=facilityDay();
+    for(const field of [fromField,throughField])field.addEventListener('change',()=>{reviewed.hidden=true;reviewed.innerHTML='';});
+    const readPeriod=async(download)=>{
+      const from=fromField.value,through=throughField.value;
+      if(!from||!through){status.textContent='Choose both pay period dates.';return;}
+      if(through<from){status.textContent='The pay period must end on or after the day it starts.';return;}
       const result=await api(root+'/recorded-hours?'+new URLSearchParams({from,through}));
       if(!activeDialog())return;
+      const hours=result.rows.reduce((total,row)=>total+row.hours,0);
+      reviewed.hidden=false;
+      reviewed.innerHTML=`<h4>Recorded hours · ${esc(from)} to ${esc(through)}</h4>
+        <p>${result.rows.length} employee${result.rows.length===1?'':'s'} with closed punches · ${hours.toFixed(2)} hours in total · ${esc(result.zone)}</p>
+        ${result.rows.length?table(['Staff member','Recorded hours'],result.rows.map(row=>`<tr><td>${esc(names.get(row.staffId)||'Former employee')}</td><td>${row.hours.toFixed(2)}</td></tr>`)):'<p>No closed punches fall inside this pay period.</p>'}
+        <p class="muted">These are recorded hours, not payable hours: no rounding, breaks or overtime. Approving a correction changes them.</p>`;
+      if(!download){status.textContent='Reviewed recorded hours for '+from+' to '+through+'.';return;}
       exportCsv('recorded-hours-'+from+'-'+through+'.csv',
         ['Staff ID','Staff member','From','Through','Time zone','Recorded hours'],
         result.rows.map(r=>[r.staffId,names.get(r.staffId)||'Former employee',from,through,result.zone,r.hours.toFixed(4)]));
       status.textContent=result.rows.length+' recorded hours rows exported.';
-    },'Preparing recorded hours…');
+    };
+    period.querySelector('[data-time-review]').onclick=()=>operate(()=>readPeriod(false),'Reading recorded hours…');
+    period.querySelector('[data-time-export]').onclick=()=>operate(()=>readPeriod(true),'Preparing recorded hours…');
   }
   const status = dialog.querySelector('[data-time-status]');
   const activeDialog = () => dialog.open && dialog.isConnected;
