@@ -2,6 +2,7 @@
 [hidden] { display: none !important; }
 #demo-indicator { background: #fff1be; color: #58410a; border: 1px solid #dfc060; padding: 8px 12px; margin-bottom: 10px; border-radius: 4px; font-weight: 700; font-size: 12px; }
 #quick-actions { position: relative; border: 0; padding: 0; margin: 0; font-size: 11px; align-self: center; }
+#session-bar #quick-actions .quick-menu { left: 0; right: auto; }
 #quick-actions > summary { cursor: pointer; color: #285a91; font-weight: 700; padding: 4px 8px; list-style: none; border: 1px solid #d3dde8; background: #fff; border-radius: 4px; }
 .quick-menu { position: absolute; right: 0; top: 30px; width: 250px; padding: 10px; background: #fff; border: 1px solid #dce0e6; border-radius: 5px; box-shadow: 0 5px 20px #26364b30; z-index: 8; display: flex; flex-direction: column; gap: 5px; }
 .quick-menu a { display: block; padding: 7px; font-size: 12px; }
@@ -59,7 +60,7 @@
 .additional-reading p { line-height: 1.5; margin: 5px 0; }
 .coverage-gap-marker { font-size: 10px; font-weight: 700; color: #b72335; margin-left: 2px; }
 @media(max-width: 800px) { .employee-week { grid-template-columns: 1fr; } .employee-week > section { display: grid; grid-template-columns: 80px 1fr; align-items: start; gap: 6px; } }
-@media(max-width: 600px) { .employee-grid { grid-template-columns: 1fr; } .employee-welcome { padding: 20px; } .employee-welcome h2 { font-size: 24px; } .employee-shortcuts { flex-direction: column; } .employee-portal .editor { grid-template-columns: 1fr; } #quick-actions { margin-left: auto; } .employee-experience .nav-links a { padding: 8px 0; } }
+@media(max-width: 600px) { .employee-grid { grid-template-columns: 1fr; } .employee-welcome { padding: 20px; } .employee-welcome h2 { font-size: 24px; } .employee-shortcuts { flex-direction: column; } .employee-portal .editor { grid-template-columns: 1fr; } #session-bar #quick-actions { margin-left: 0; } .employee-experience .nav-links a { padding: 8px 0; } }
 @media(max-width: 1000px) { .team-calendar { grid-template-columns: 1fr 1fr; } }
 @media(max-width: 600px) { .team-calendar { grid-template-columns: 1fr; } }
 /* Scoped staffing review: the original manager and employee dashboards keep their layout. */
