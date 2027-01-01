@@ -50,6 +50,7 @@ async function run() {
     await go(worker, 'My Schedule');
     const own = await open(worker, 'My time entries');
     await own.getByText('No entries to show.', { exact: true }).waitFor();
+    assert.match(await own.locator('.time-entry-week').innerText(), /0\.00 hours recorded this week/);
     const punch = await post(worker, 'Clock in now', '/time-entries/clock-in');
     await own.getByText('Clock-in recorded.', { exact: true }).waitFor();
     const closed = await post(worker, 'Clock out now', `/time-entries/${punch.id}/clock-out`);
@@ -117,6 +118,12 @@ async function run() {
     if (process.env.AQUAOPS_TIME_SCREENSHOTS) await manager.screenshot({ path: path.join(process.env.AQUAOPS_TIME_SCREENSHOTS, 'time-entry-review.png') });
     await own.getByRole('button', { name: 'Reload entry', exact: true }).click();
     await own.getByText('Correction approved', { exact: true }).waitFor();
+    // The employee sees their own recorded hours for the week, after the approved correction.
+    await own.getByRole('button', { name: 'Back to entries', exact: true }).click();
+    await own.locator('.time-entry-week').waitFor();
+    const week = await own.locator('.time-entry-week').innerText();
+    assert.ok(week.includes(((Date.parse(approved.end)-Date.parse(approved.start))/3600000).toFixed(2)), week);
+    assert.match(week, /not payable hours/);
     await worker.keyboard.press('Escape');
     await own.waitFor({ state: 'hidden' });
     assert.ok(await worker.getByRole('button', { name: 'My time entries', exact: true }).evaluate(el => el === document.activeElement));
