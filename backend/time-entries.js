@@ -93,6 +93,33 @@ function createTimeEntries({ db, load, transaction, portal, audit, now = Date.no
     return publicEntry(next, true);
   };
 
+  // Facility civil periods: the first instant on each side of a local day, so 23- and 25-hour
+  // days are measured correctly. Shared by the recorded-hours report and the employee week total.
+  const facilityZone = () => { const configured = load().state.facilityProfile?.timezone; return validZone(configured) ? configured : 'UTC'; };
+  function periodBounds(from, through) {
+    const zone = facilityZone(), fmt = new Intl.DateTimeFormat('sv-SE', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' });
+    function boundary(date, after) {
+      let lo = Date.parse(date) - 86400000, hi = lo + 3 * 86400000;
+      while (lo < hi) {
+        const mid = Math.floor((lo + hi) / 2), local = fmt.format(mid);
+        if (local < date || (after && local === date)) lo = mid + 1; else hi = mid;
+      }
+      return lo;
+    }
+    return { zone, start: boundary(from, false), end: boundary(through, true) };
+  }
+  const facilityDay = at => new Intl.DateTimeFormat('sv-SE', { timeZone: facilityZone(), year: 'numeric', month: '2-digit', day: '2-digit' }).format(at);
+  const mondayOf = day => { const date = new Date(day + 'T12:00:00Z'); date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7)); return date.toISOString().slice(0, 10); };
+  // One staff member's closed hours inside a facility period, clipped to the period edges.
+  function staffHours(staffId, from, through) {
+    const { start, end } = periodBounds(from, through);
+    const rows = db.prepare('SELECT start,end FROM time_entries WHERE staffId=? AND end IS NOT NULL AND start<? AND end>?')
+      .all(staffId, new Date(end).toISOString(), new Date(start).toISOString());
+    let ms = 0;
+    for (const row of rows) ms += Math.min(end, Date.parse(row.end)) - Math.max(start, Date.parse(row.start));
+    return { from, through, entries: rows.length, hours: ms / 3600000 };
+  }
+
   function handle(url, req, user, data) {
     const employeePath = url.pathname.startsWith('/api/employee/time-entries');
     const prefix = employeePath ? '/api/employee/time-entries' : '/api/management/time-entries';
@@ -105,18 +132,7 @@ function createTimeEntries({ db, load, transaction, portal, audit, now = Date.no
       const from=url.searchParams.get('from'), through=url.searchParams.get('through');
       if (![from,through].every(d=>instant(d+'T00:00:00.000Z')) || through<from || Date.parse(through)-Date.parse(from)>365*86400000)
         fail(400,'Select a pay period of 1 to 366 days.');
-      const state=load().state, zone=state.facilityProfile?.timezone || 'UTC';
-      const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'});
-      // Find the first instant on each side of the civil period, including 23/25-hour days.
-      function boundary(date,after) {
-        let lo=Date.parse(date)-86400000,hi=lo+3*86400000;
-        while(lo<hi){
-          const mid=Math.floor((lo+hi)/2),local=fmt.format(mid);
-          if(local<date || (after && local===date))lo=mid+1;else hi=mid;
-        }
-        return lo;
-      }
-      const start=boundary(from,false),end=boundary(through,true);
+      const { zone, start, end } = periodBounds(from, through);
       const rows=db.prepare(`SELECT staffId,start,end FROM time_entries
         WHERE end IS NOT NULL AND start<? AND end>? ORDER BY staffId`)
         .all(new Date(end).toISOString(),new Date(start).toISOString());
@@ -139,7 +155,9 @@ function createTimeEntries({ db, load, transaction, portal, audit, now = Date.no
       const where = [requestedStaff && 'staffId=?', before && '(start<? OR (start=? AND id<?))', pendingOnly && 'pending=1'].filter(Boolean);
       const params = [...(requestedStaff ? [requestedStaff] : []), ...(before ? [before, before, beforeId] : [])];
       const rows = db.prepare(`SELECT id,staffId,start,end,zone,version,pending FROM time_entries ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY start DESC,id DESC LIMIT 51`).all(...params);
+      const today = facilityDay(now());
       return { entries: rows.slice(0, 50).map(row => publicEntry(row)),
+        ...(employeePath ? { week: staffHours(staffId, mondayOf(today), today) } : {}),
         next: rows.length === 51 ? { before: rows[49].start, beforeId: rows[49].id } : null };
     }
 
