@@ -14,7 +14,7 @@ The signed-in employee can only read and change entries for their linked staff r
 | `POST /api/employee/time-entries/:id/clock-out` | `{ "version": 1 }`. Use the current version from the entry. |
 | `POST /api/employee/time-entries/:id/correction` | Current `version`, proposed `start` and `end`, and an explanation in `note`. The timestamps must be full UTC ISO strings such as `2026-06-09T20:00:00.000Z`. |
 
-The sheet also shows the employee their own recorded hours for the current week: closed entries from this week's Monday to today, labelled as recorded hours rather than payable hours. Open entries and pending corrections are not counted until they close.
+The employee list also returns `week`: `{ from, through, entries, hours }` for the current facility week, Monday to today, totalled by the server so it stays right past the first page of entries. It counts closed entries clipped to those day boundaries, so an open entry or a correction still awaiting a decision is excluded until it closes, and the sheet labels the figure as recorded hours rather than payable hours. Supervisors do not receive this field on the management list.
 
 A proposal does not change the current punch record. An employee can propose an end time for a missed clock-out. While that correction to the open entry is pending, a supervisor must decide it before the employee can clock out of the entry. Overlapping times are refused with a conflict response; adjacent entries are allowed.
 
