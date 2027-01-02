@@ -24,13 +24,9 @@ function openTimeEntries(trigger) {
   const toolbar = dialog.querySelector('[data-time-toolbar]');
   const facilityDay=()=>AquaFormat.day(Date.now(),{zone:AquaFormat.timeZone})||today();
   const mondayOf=day=>{const date=new Date(day+'T12:00');date.setDate(date.getDate()-((date.getDay()+6)%7));return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;};
-  // An employee checking their own hours before payday: closed entries only, from this week's Monday.
-  const weekSoFar=(entries)=>{
-    const today=facilityDay(),monday=mondayOf(today);
-    const closed=entries.filter(entry=>entry.end&&AquaFormat.day(entry.start,{zone:entry.zone||AquaFormat.timeZone})>=monday&&AquaFormat.day(entry.start,{zone:entry.zone||AquaFormat.timeZone})<=today);
-    const hours=closed.reduce((total,entry)=>total+(Date.parse(entry.end)-Date.parse(entry.start))/3600000,0);
-    return `<p class="time-entry-week"><strong>${hours.toFixed(2)} hours recorded this week</strong> · ${closed.length} closed entr${closed.length===1?'y':'ies'} since ${esc(monday)}. Recorded hours, not payable hours.</p>`;
-  };
+  // An employee checking their own hours before payday. The server totals the facility week, so the
+  // figure stays right beyond the first page of entries.
+  const weekLine=week=>week?`<p class="time-entry-week"><strong>${week.hours.toFixed(2)} hours recorded this week</strong> · ${week.entries} closed entr${week.entries===1?'y':'ies'} since ${esc(week.from)}. Recorded hours, not payable hours.</p>`:'';
   if(!employee){
     const period=document.createElement('div');
     period.className='toolbar';
@@ -110,7 +106,7 @@ function openTimeEntries(trigger) {
     if (!append) {
       openEntry = employee ? page.entries.find(entry => !entry.end) : null;
       listToolbar();
-      if(employee) toolbar.insertAdjacentHTML('beforeend', weekSoFar(page.entries));
+      if(employee) toolbar.insertAdjacentHTML('beforeend', weekLine(page.week));
       content.innerHTML = `<h3 tabindex="-1">${filterPending ? 'Pending corrections' : 'Recorded entries'}</h3><ul class="time-entry-list"></ul>${page.entries.length ? '' : '<p>No entries to show.</p>'}`;
     }
     content.querySelector('ul').insertAdjacentHTML('beforeend', page.entries.map(listItem).join(''));

@@ -192,3 +192,29 @@ test('recorded hours clip at Toronto midnight, include repeated hour and apply o
   assert.throws(()=>f.call(alice,path),{status:403});
   assert.throws(()=>f.call(manager,managementPath+'/recorded-hours'),{status:400});
 });
+
+test('the employee list reports this facility week from the server, not from one page of entries',t=>{
+  const f=fixture(t,'2026-10-30T14:00:00.000Z');
+  const earlier=clockIn(f);
+  f.time('2026-10-30T18:00:00.000Z');
+  clockOut(f,earlier);
+  f.time(iso('02','10:00'));
+  // Last week's closed entry is outside this week.
+  assert.deepEqual(f.call(alice,employeePath).week,{from:'2026-11-02',through:'2026-11-02',entries:0,hours:0});
+  const entry=clockIn(f);
+  // An open entry is not counted.
+  assert.equal(f.call(alice,employeePath).week.hours,0);
+  f.time(iso('02','14:00'));
+  clockOut(f,entry);
+  const week=f.call(alice,employeePath).week;
+  assert.deepEqual(week,{from:'2026-11-02',through:'2026-11-02',entries:1,hours:4});
+  // A second employee sees only their own week.
+  assert.equal(f.call(bob,employeePath).week.hours,0);
+  // Supervisors do not receive an employee week on the management list.
+  assert.equal(f.call(manager,managementPath).week,undefined);
+  // A pending correction does not change the total until it is approved.
+  const pending=correction(f,{...entry,version:f.call(alice,`${employeePath}/${entry.id}`).version},iso('02','11:00'),iso('02','13:00'));
+  assert.equal(f.call(alice,employeePath).week.hours,4);
+  review(f,pending,'approve');
+  assert.equal(f.call(alice,employeePath).week.hours,2);
+});
